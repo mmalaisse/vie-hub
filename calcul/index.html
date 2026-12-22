@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr" data-app="calcul">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calcul & mémoire</title>
+<meta name="theme-color" content="#a16207">
+<link rel="manifest" href="../manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f1ea;--card:#fffdf9;--ink:#1c1a17;--mute:#6f685e;--line:#e4ddd1;--acc:#a16207;--ok:#15803d;--ko:#b91c1c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 90px}
+h1{font:400 clamp(34px,6vw,50px)/1 "Instrument Serif",Georgia,serif;margin:0}
+h2{font:600 19px Inter;margin:0 0 6px}
+.sub{color:var(--mute);margin:6px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}@media(max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.kpi small{display:block;color:var(--mute);font-size:13px}.kpi b{font:700 24px Inter}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--acc)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:620px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mode{border:1px solid var(--line);border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 6%,#fff);border-radius:14px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.mode b{display:block;font-size:16px}.mode span{color:var(--mute);font-size:14px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:600 15px Inter;cursor:pointer;min-height:46px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:600 14px Inter;cursor:pointer;min-height:40px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.play{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.q{font:700 clamp(40px,11vw,64px)/1.1 Inter;letter-spacing:-.02em;min-height:1.2em}
+.ans{font:700 34px Inter;min-height:48px;border-bottom:3px solid var(--line);min-width:160px;padding:0 10px}
+.ans.ok{color:var(--ok);border-color:var(--ok)}.ans.ko{color:var(--ko);border-color:var(--ko)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(330px,100%)}
+.pad button{min-height:58px;border-radius:14px;border:1px solid var(--line);background:#fff;font:600 24px Inter;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.pad button:active{background:#fef3c7}
+.timer{font:600 15px Inter;color:var(--mute)}
+.grid{display:grid;gap:8px;width:min(330px,100%)}
+.grid button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:background .15s}
+.grid button.on{background:var(--acc)}.grid button.ok{background:#bbf7d0}.grid button.ko{background:#fecaca}
+.hist{display:flex;gap:4px;align-items:flex-end;height:70px;margin-top:8px}.hist i{flex:1;background:var(--acc);border-radius:4px 4px 2px 2px;min-height:3px;opacity:.85}
+.hist i.v{background:var(--line)}
+.lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calcul & mémoire</h1>
+  <p class="sub">10 minutes par jour pour un esprit rapide : calcul mental, mémoire des chiffres et des positions. Tout reste sur ton téléphone.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Aujourd'hui</h2><span class="timer" id="tday"></span></div><div class="bar"><i id="tbar"></i></div>
+    <p class="sub" style="margin:6px 0 12px" id="tsub"></p>
+    <div class="modes">
+      <button class="mode" style="--c:#a16207" data-m="calc"><b>⚡ Calcul rapide</b><span>60 secondes, un maximum de bonnes réponses</span></button>
+      <button class="mode" style="--c:#7c3aed" data-m="span"><b>🔢 Mémoire des chiffres</b><span>Retiens une suite qui s'allonge</span></button>
+      <button class="mode" style="--c:#c2410c" data-m="grid"><b>🟦 Mémoire des cases</b><span>Retiens l'ordre des cases qui s'allument</span></button>
+    </div>
+  </div>
+  <div class="card" id="zone" hidden></div>
+  <div class="card"><h2>Mes 14 derniers jours</h2><p class="sub" style="margin:0">Minutes d'entraînement par jour (objectif : 10).</p><div class="hist" id="hist"></div><div class="lab" id="hlab"></div></div>
+</div>
+<script src="../commun/store.js"></script>
+<script>
+const $=id=>document.getElementById(id);const ds=today();
+let S={},R={};// S: séances par jour {min, calc, span, grid, n}, R: records
+const sec=()=>{const d=S[ds]||{};return d.sec||0};
+function renderTop(){const d=S[ds]||{};const m=Math.floor(sec()/60);
+  $('tday').textContent=m+' / 10 min';$('tbar').style.width=Math.min(100,sec()/6)+'%';
+  $('tsub').textContent=m>=10?'✓ Tes 10 minutes sont faites. Bravo !':'Enchaîne les 3 exercices : environ 3 minutes chacun.';
+  const serie=(()=>{let n=0,x=ds;if(!((S[x]||{}).sec>=60))x=addDays(x,-1);while((S[x]||{}).sec>=60){n++;x=addDays(x,-1)}return n})();
+  $('kpis').innerHTML=[['Série',serie+' j'],['Record calcul',(R.calc&&Math.max(...Object.values(R.calc)))||0],['Record chiffres',(R.span||0)+' chiffres'],['Record cases',(R.grid||0)+' cases']].map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join('');
+  const days=[...Array(14)].map((_,i)=>addDays(ds,i-13));$('hist').innerHTML=days.map(x=>{const v=((S[x]||{}).sec||0)/60;return `<i class="${v?'':'v'}" style="height:${Math.max(4,Math.min(100,v*10))}%" title="${x} : ${Math.round(v)} min"></i>`}).join('');
+  $('hlab').innerHTML=`<span>${days[0].slice(8)}/${days[0].slice(5,7)}</span><span>aujourd'hui</span>`}
+async function ajoute(secondes,patch){const d={...(S[ds]||{date:ds,sec:0,n:0})};d.sec=(d.sec||0)+Math.round(secondes);d.min=Math.floor(d.sec/60);d.n=(d.n||0)+1;Object.assign(d,patch||{});S[ds]=d;renderTop();await Store.put('sessions',ds,d);await Store.put('records','tout',R)}
+
+// ---------- calcul rapide ----------
+const NIV={facile:'Facile',moyen:'Moyen',dur:'Difficile'};let niv=localStorage.getItem('vie:calcul:niv')||'moyen';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function question(){const o=niv==='facile'?['+','−']:niv==='moyen'?['+','−','×']:['+','−','×','÷','%'];const op=o[rnd(0,o.length-1)];let a,b,r;
+  if(op==='+'){a=niv==='facile'?rnd(2,20):niv==='moyen'?rnd(12,99):rnd(120,999);b=niv==='facile'?rnd(2,20):niv==='moyen'?rnd(12,99):rnd(45,999);r=a+b}
+  if(op==='−'){a=niv==='facile'?rnd(5,20):niv==='moyen'?rnd(30,150):rnd(200,999);b=rnd(2,a-1);r=a-b}
+  if(op==='×'){a=niv==='dur'?rnd(12,25):rnd(2,12);b=niv==='dur'?rnd(3,19):rnd(2,12);r=a*b}
+  if(op==='÷'){b=rnd(3,15);r=rnd(3,25);a=b*r}
+  if(op==='%'){const p=[10,20,25,50,15,30][rnd(0,5)];b=rnd(2,40)*10;a=p;r=p*b/100;return {t:`${p} % de ${b}`,r}}
+  return {t:`${a} ${op} ${b}`,r}}
+function calc(){const z=$('zone');let q=question(),saisie='',ok=0,faux=0,fin=Date.now()+60000,tid;
+  z.innerHTML=`<div class="row" style="justify-content:space-between"><h2>⚡ Calcul rapide</h2><div class="chips" id="nv">${Object.entries(NIV).map(([k,v])=>`<button class="chip" data-nv="${k}" aria-pressed="${k===niv}">${v}</button>`).join('')}</div></div>
+  <div class="play"><div class="timer" id="ct">60 s · 0 juste</div><div class="q" id="cq"></div><div class="ans" id="ca"></div>
+  <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,'−',0,'⌫'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><button class="btn ghost" id="cskip">Passer</button></div>`;
+  const show=()=>{$('cq').textContent=q.t;$('ca').textContent=saisie||' ';$('ca').className='ans'};show();
+  const check=()=>{if(String(q.r)===saisie){ok++;$('ca').className='ans ok';setTimeout(()=>{q=question();saisie='';show()},180)}else if(saisie.replace('-','').length>=String(Math.abs(q.r)).length){faux++;$('ca').className='ans ko';setTimeout(()=>{saisie='';show()},400)}$('ct').textContent=Math.max(0,Math.ceil((fin-Date.now())/1000))+' s · '+ok+' juste'+(ok>1?'s':'')};
+  const key=k=>{if(Date.now()>fin)return;if(k==='⌫')saisie=saisie.slice(0,-1);else if(k==='−'){saisie=saisie.startsWith('-')?saisie.slice(1):'-'+saisie}else saisie+=k;$('ca').textContent=saisie||' ';check()};
+  $('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(String(b.dataset.k))};
+  onkeydown=e=>{if(/^[0-9]$/.test(e.key))key(e.key);if(e.key==='Backspace')key('⌫');if(e.key==='-')key('−')};
+  $('cskip').onclick=()=>{faux++;q=question();saisie='';show()};
+  $('nv').onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;niv=b.dataset.nv;localStorage.setItem('vie:calcul:niv',niv);clearInterval(tid);calc()};
+  tid=setInterval(async()=>{const r=Math.ceil((fin-Date.now())/1000);$('ct').textContent=Math.max(0,r)+' s · '+ok+' juste'+(ok>1?'s':'');if(r>0)return;clearInterval(tid);onkeydown=null;
+    R.calc=R.calc||{};const rec=ok>(R.calc[niv]||0);if(rec)R.calc[niv]=ok;const best=Math.max((S[ds]||{}).calc||0,ok);
+    z.querySelector('.play').innerHTML=`<div class="q">${ok}</div><p>bonne${ok>1?'s':''} réponse${ok>1?'s':''} en 60 s (${NIV[niv]})${faux?` · ${faux} erreur${faux>1?'s':''}`:''}</p><p>${rec?'🏆 Nouveau record !':`Ton record : ${R.calc[niv]}`}</p><div class="row" style="justify-content:center"><button class="btn" id="again">Encore 60 s</button><button class="btn ghost" data-m="span">Mémoire des chiffres ›</button></div>`;
+    $('again').onclick=calc;await ajoute(60,{calc:best})},250)}
+
+// ---------- mémoire des chiffres ----------
+function span(){const z=$('zone');let n=Math.max(4,(R.spanDernier||5)-1),rate=0,t0=Date.now();
+  z.innerHTML=`<h2>🔢 Mémoire des chiffres</h2><p class="sub" style="margin:0 0 10px">Regarde la suite, puis tape-la. Juste : +1 chiffre. Deux erreurs de suite : −1.</p><div class="play"><div class="timer" id="sn"></div><div class="q" id="sq"></div><div class="ans" id="sa"></div><div class="pad" id="spad" hidden>${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}">${k}</button>`).join('')}</div><div class="row" id="sbtn"><button class="btn" id="sgo">Commencer</button></div></div>`;
+  let seq='',saisie='';
+  const tour=async()=>{$('sbtn').hidden=true;$('spad').hidden=true;$('sa').textContent='';saisie='';seq=[...Array(n)].map(()=>rnd(0,9)).join('');$('sn').textContent=n+' chiffres';
+    for(const c of seq){$('sq').textContent=c;await new Promise(r=>setTimeout(r,750));$('sq').textContent='';await new Promise(r=>setTimeout(r,200))}
+    $('sq').textContent='?';$('spad').hidden=false};
+  const fin=async()=>{const ok=saisie===seq;$('sa').className='ans '+(ok?'ok':'ko');$('sq').textContent=ok?'✓':seq;
+    if(ok){if(n>(R.span||0))R.span=n;n++;rate=0}else{rate++;if(rate>=2){n=Math.max(3,n-1);rate=0}}R.spanDernier=n;ajoute((Date.now()-t0)/1000,{span:Math.max((S[ds]||{}).span||0,R.span||0)});t0=Date.now();
+    $('spad').hidden=true;$('sbtn').hidden=false;$('sbtn').innerHTML=`<button class="btn" id="snext">${ok?'Suivant : '+n+' chiffres':'Réessayer'}</button><button class="btn ghost" id="sstop">J'arrête</button>`;
+    $('snext').onclick=tour;$('sstop').onclick=()=>{$('zone').hidden=true;scrollTo({top:0,behavior:'smooth'})}};
+  $('spad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=String(b.dataset.k);if(k==='⌫')saisie=saisie.slice(0,-1);else saisie+=k;$('sa').textContent=saisie;if(saisie.length>=seq.length)fin()};
+  onkeydown=e=>{if($('spad').hidden)return;if(/^[0-9]$/.test(e.key)){saisie+=e.key;$('sa').textContent=saisie;if(saisie.length>=seq.length)fin()}if(e.key==='Backspace'){saisie=saisie.slice(0,-1);$('sa').textContent=saisie}};
+  $('sgo').onclick=tour}
+
+// ---------- mémoire des cases ----------
+function grid(){const z=$('zone');let n=Math.max(3,(R.gridDernier||4)-1),rate=0,t0=Date.now(),seq=[],pos=0,actif=false;
+  const taille=()=>n<=5?3:n<=8?4:5;
+  z.innerHTML=`<h2>🟦 Mémoire des cases</h2><p class="sub" style="margin:0 0 10px">Les cases s'allument une par une. Touche-les dans le même ordre.</p><div class="play"><div class="timer" id="gn"></div><div class="grid" id="gg"></div><div class="row" id="gbtn"><button class="btn" id="ggo">Commencer</button></div></div>`;
+  const dessine=()=>{const t=taille();$('gg').style.gridTemplateColumns=`repeat(${t},minmax(0,1fr))`;$('gg').innerHTML=[...Array(t*t)].map((_,i)=>`<button data-c="${i}" aria-label="Case ${i+1}"></button>`).join('')};dessine();
+  const tour=async()=>{$('gbtn').hidden=true;dessine();const t=taille();seq=[];while(seq.length<n){const c=rnd(0,t*t-1);if(seq[seq.length-1]!==c)seq.push(c)}pos=0;actif=false;$('gn').textContent=n+' cases';
+    const B=[...$('gg').children];for(const c of seq){B[c].classList.add('on');await new Promise(r=>setTimeout(r,600));B[c].classList.remove('on');await new Promise(r=>setTimeout(r,220))}actif=true;$('gn').textContent='À toi : '+n+' cases'};
+  const fin=ok=>{actif=false;if(ok){if(n>(R.grid||0))R.grid=n;n++;rate=0}else{rate++;if(rate>=2){n=Math.max(3,n-1);rate=0}}R.gridDernier=n;ajoute((Date.now()-t0)/1000,{grid:Math.max((S[ds]||{}).grid||0,R.grid||0)});t0=Date.now();
+    $('gn').textContent=ok?'✓ Bravo':'Raté : voici l\'ordre';if(!ok)seq.forEach((c,i)=>setTimeout(()=>{const b=$('gg').children[c];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),350)},i*450));
+    $('gbtn').hidden=false;$('gbtn').innerHTML=`<button class="btn" id="gnext">${ok?'Suivant : '+n+' cases':'Réessayer'}</button><button class="btn ghost" id="gstop">J'arrête</button>`;$('gnext').onclick=tour;
+    $('gstop').onclick=()=>{$('zone').hidden=true;scrollTo({top:0,behavior:'smooth'})}};
+  $('gg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!actif)return;const c=+b.dataset.c;if(c===seq[pos]){b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),250);pos++;if(pos>=seq.length)fin(true)}else{b.classList.add('ko');fin(false)}};
+  $('ggo').onclick=tour}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;onkeydown=null;$('zone').hidden=false;({calc,span,grid})[b.dataset.m]();$('zone').scrollIntoView({behavior:'smooth',block:'start'})});
+(async()=>{S=await Store.list('sessions');R=(await Store.list('records')).tout||{};renderTop();Store.onLive(async()=>{S=await Store.list('sessions');renderTop()})})();
+</script>
+</body>
+</html>

@@ -27,9 +27,13 @@ The repository is public. Never commit mails, agenda entries, second-brain notes
 The apps run as a PWA on GitHub Pages (`https://mmalaisse.github.io/vie-hub/hub/` is the entry). Data lives in the browser's localStorage under `vie:<data-app>:<collection>`; all apps share one origin, so the hub reads and writes the other apps' data (`Store.peek` / `Store.poke`).
 - `commun/store.js`: storage (artifact database when inside Claude, else localStorage), `Reglages`, `askIA` (Claude sample inside Claude, else free Gemini with the user's own key), "← Ma vie" link, service worker registration.
 - `commun/google.js`: Google sign-in (user's own OAuth client ID), Calendar, Gmail, Drive appData sync (`ma-vie.json`), export/import JSON.
+- `commun/objectifs.js`: the 2027 goals (photo, steps, my notes), the goal sheet opened from any page, the 3 daily actions and the month-by-month goal agenda. Data in `annee2027` (`objectifs`, `photos`, `actions`).
+- `commun/routine.js`: the daily 30-minute routine (10 min clarity in Parole, 10 min translation in Italiano, 10 min calcul), auto-checked from each app's sessions.
+- `commun/cerveau-auto.js`: turns what is written in the apps (goals, dossiers, journal, bilans, library, stories, sport, wishes, trips) into `auto-…` notes of the second brain; a note edited or deleted by hand is left alone.
 - `hub/moteur.js`: the in-app daily engine (weather via Open-Meteo, stats, habits, syntheses, pistes, recap).
 - Keys (Gemini, OAuth client ID) are typed by the user in Ma vie → Réglages, stay in localStorage, and are stripped from the sync. Never commit them.
-- Pages load shared files from `../commun/`. Apps without a slug (italien, repas, focus, voyages, journal, style, dossiers) exist only in the PWA.
+- Pages load shared files from `../commun/`. Apps without a slug (italien, repas, focus, voyages, journal, style, dossiers, calcul) exist only in the PWA. Focus is kept for the screen-time reminder but is no longer in the menus.
+- Goals, their steps and photos are personal: they come only from the private import file `ma-vie-vision.json` on the user's Drive, never from this repository.
 - `dossiers`: open files (démarches, bank claim, jobs, associations, LinkedIn, lead gen, courses). Its content is personal: it comes only from the private import file `ma-vie-dossiers.json` on the user's Drive, never from this repository.
 
 ### Republishing a Claude artifact

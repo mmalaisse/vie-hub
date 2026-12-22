@@ -224,7 +224,7 @@
     ['Aujourd\'hui', [['annee-2027', '#4338ca', '🗓️', 'Mon année 2027'], ['dossiers', '#0e7490', '🗂️', 'Mes dossiers'], ['bilan', '#5b21b6', '🌙', 'Bilan'], ['journal', '#9a3412', '📓', 'Journal']]],
     ['Corps & santé', [['sport', '#c2410c', '🥊', 'Athlete OS'], ['repas', '#b45309', '🥗', 'Repas & courses']]],
     ['Argent & vie', [['budget', '#0f766e', '💶', 'Budget Erasmus'], ['voyages', '#0369a1', '✈️', 'Voyages'], ['style', '#57534e', '🧥', 'Style & envies']]],
-    ['Apprendre', [['__blocus', '#1e3a5f', '🎓', 'Blocus Hub'], ['italien', '#15803d', '🇮🇹', 'Italiano'], ['parole-fr', '#be123c', '🎙️', 'Parole'], ['parole-en', '#1d4ed8', '🇬🇧', 'Speak English'], ['bibliotheque', '#7c2d12', '📚', 'Bibliothèque'], ['entretiens', '#4d5b23', '💼', 'Banque d\'histoires'], ['cerveau', '#a21caf', '🧠', 'Second cerveau']]]
+    ['Apprendre', [['__blocus', '#1e3a5f', '🎓', 'Blocus Hub'], ['calcul', '#ca8a04', '🧮', 'Calcul & mémoire'], ['italien', '#15803d', '🇮🇹', 'Italiano'], ['parole-fr', '#be123c', '🎙️', 'Parole'], ['parole-en', '#1d4ed8', '🇬🇧', 'Speak English'], ['bibliotheque', '#7c2d12', '📚', 'Bibliothèque'], ['entretiens', '#4d5b23', '💼', 'Banque d\'histoires'], ['cerveau', '#a21caf', '🧠', 'Second cerveau']]]
   ];
   if (!inClaude && APP !== 'hub') {
     addEventListener('DOMContentLoaded', () => {
@@ -266,6 +266,8 @@ body.vie-on nav.side h1{display:none}body.vie-on nav.side a{flex:none}
     for (const [n, c] of [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-title', 'Ma vie'], ['apple-mobile-web-app-status-bar-style', 'default']]) if (!document.querySelector(`meta[name="${n}"]`)) { const x = document.createElement('meta'); x.name = n; x.content = c; document.head.appendChild(x); }
     if (!document.querySelector('link[rel=apple-touch-icon]')) { const x = document.createElement('link'); x.rel = 'apple-touch-icon'; x.href = '../icons/icon-192.png'; document.head.appendChild(x); }
     if (!document.querySelector('link[rel=manifest]')) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = '../manifest.webmanifest'; document.head.appendChild(l); }
+    // demande au navigateur de ne jamais effacer les données de l'app
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => { });
   }
 

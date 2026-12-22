@@ -145,8 +145,10 @@ label{font-size:13px;color:var(--mute);display:block}
 .collage .t span{font-size:28px;position:absolute;top:8px;left:10px;text-shadow:none}
 .collage .add{display:grid;place-items:center;background:var(--card);border:1.5px dashed var(--line);color:var(--mute);font:600 13px Inter;cursor:pointer;text-align:center;padding:6px}
 .collage .add:hover{color:var(--ink);border-color:var(--mute)}
+.collage button.t{border:0;cursor:pointer;text-align:left;font:inherit}.collage .pg{position:absolute;left:0;bottom:0;height:4px;background:#fff;opacity:.85}
 .collage .x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:#0009;color:#fff;cursor:pointer;opacity:0;transition:.2s}
 .collage>*:hover .x,.collage>*:focus-within .x{opacity:1}
+.obj2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}@media(max-width:860px){.obj2{grid-template-columns:minmax(0,1fr)}}
 .kicker{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!important;letter-spacing:-.01em}
 @media(max-width:1100px) and (min-width:721px){.shell{grid-template-columns:200px minmax(0,1fr)!important}}
@@ -186,6 +188,15 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
     <div class="note"><b>Aujourd'hui</b><p id="recap">Je prépare ton récap…</p><p class="status" id="recapSrc" style="color:#7a5a48"></p></div>
   </section>
 
+
+  <section class="obj2" aria-label="Mes objectifs aujourd'hui et mon agenda">
+    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Aujourd'hui pour mes objectifs</h3><button class="btn ghost sm" id="actIA">✨ Autres idées</button></div>
+      <p class="status" style="margin:4px 0 10px">3 actions pour avancer, proposées chaque matin. Touche le nom d'un objectif pour voir toutes ses étapes.</p>
+      <div id="act3"></div><div id="routine"></div></div>
+    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Mon agenda d'objectifs</h3><button class="btn ghost sm" id="agG" hidden>📅 Mettre dans Google Agenda</button></div>
+      <p class="status" style="margin:4px 0 10px">Les étapes de chaque objectif, mois par mois, jusqu'à la ligne d'arrivée 🏁.</p>
+      <div id="agObj" style="max-height:460px;overflow:auto"></div></div>
+  </section>
 
   <section class="mode card" id="modeCard" aria-label="Mode">
     <div class="mtop"><div><b id="modeT">🏙️ Mode normal</b><p class="status" id="modeD" style="margin:2px 0 0"></p></div>
@@ -264,6 +275,9 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
 <div class="toast" id="toast" role="status"></div>
 <script src="../commun/store.js"></script>
 <script src="../commun/google.js"></script>
+<script src="../commun/objectifs.js"></script>
+<script src="../commun/routine.js"></script>
+<script src="../commun/cerveau-auto.js"></script>
 <script src="moteur.js"></script>
 <script>
 {
@@ -288,6 +302,7 @@ const APPS=[
  ['bilan','#5b21b6','🌙','Bilan','Bilan du soir et de la semaine'],
  ['journal','#9a3412','📓','Journal','Une page par jour, gratitude, idées'],
  ['cerveau','#a21caf','🧠','Second cerveau','Tout ce qui compte, relié'],
+ ['calcul','#ca8a04','🧮','Calcul & mémoire','Calcul mental rapide, mémoire, 10 min par jour'],
  ['biblio','#7c2d12','📚','Bibliothèque','Livres, articles, vidéos'],
  ['style','#292524','🧥','Style & envies','Garde-robe, parfums, liste d\'envies'],
 ];
@@ -375,7 +390,7 @@ $('redo').onclick=async()=>{await weather(true);if(!Store.inClaude&&Google.ready
 $('listen').onclick=()=>{if(!window.speechSynthesis){toast('Lecture vocale non disponible ici');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('recap').textContent.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,''));u.lang='fr-FR';u.rate=1.05;speechSynthesis.speak(u)};
 
 // ---------- habitudes (cochées automatiquement quand une app le prouve) ----------
-const HAB_ALL=[['reveil','Réveil à heure fixe + 20 min de marche','annee'],['sport','Bouger (séance ou 8 000 pas)','sport'],['parole','5 min d\'oral','parolefr'],['italien','10 min d\'italien','italien'],['lecture','Lire 10 pages','biblio'],['ecran','Moins de 1 h 20 d\'écran perso','focus'],['etude','Un bloc d\'étude sans téléphone','blocus'],['bilan','Bilan du soir','bilan']];
+const HAB_ALL=[['reveil','Réveil à heure fixe + 20 min de marche','annee'],['sport','Bouger (séance ou 8 000 pas)','sport'],['parole','10 min de clarté à l\'oral','parolefr'],['italien','10 min de traduction','italien'],['calcul','10 min de calcul rapide','calcul'],['lecture','Lire 10 pages','biblio'],['ecran','Moins de 1 h 20 d\'écran perso','focus'],['etude','Un bloc d\'étude sans téléphone','blocus'],['bilan','Bilan du soir','bilan']];
 const HAB_VAC=[['sport','Bouger un peu (marche, nage, vélo)','sport'],['journal','Une photo et 3 lignes de journal','journal'],['lecture','Lire 10 pages','biblio']];
 let HAB_DEF=HAB_ALL;
 let H={},PI={},pf='tout',AUTO={};
@@ -441,9 +456,11 @@ $('modeF').onsubmit=e=>{e.preventDefault();Reglages.set({vacances:{on:true,ville
 // g = groupe ; smart = envoyé seulement si la chose n'est pas encore faite (dans l'app)
 const RAP_DEF=[
  {id:'matin',vac:true,g:'Matin',h:'07:30',t:'☀️ Ton récap du jour est prêt',j:'',u:'hub',on:true},
- {id:'oral',g:'Matin',h:'08:00',t:'🎙️ 5 min d\'oral (Parole ou Speak English)',j:'L-V',u:'parolefr',on:true},
+ {id:'oral',g:'Routine 30 min',h:'08:15',t:'🎙️ 10 min de clarté à l\'oral (Parole)',j:'',u:'parolefr',on:true},
  {id:'obj',g:'Objectifs',h:'08:30',t:'🎯 Tes objectifs de la semaine',j:'L',u:'annee',on:true},
- {id:'italien',g:'Journée',h:'12:45',t:'🇮🇹 10 min d\'italien',j:'',u:'italien',on:true},
+ {id:'italien',g:'Routine 30 min',h:'12:45',t:'🔁 10 min de traduction (Italiano)',j:'',u:'italien',on:true},
+ {id:'calcul',g:'Routine 30 min',h:'18:15',t:'🧮 10 min de calcul rapide et mémoire',j:'',u:'calcul',on:true},
+ {id:'lecture',g:'Soir',h:'22:30',t:'📚 10 pages avant de dormir',j:'',u:'biblio',on:true},
  {id:'repasmidi',vac:true,g:'Repas',h:'13:30',t:'📷 Photo de ton déjeuner',j:'',u:'repas',on:true,smart:'repas'},
  {id:'kick',g:'Sport',h:'16:15',t:'🥊 Kick boxing à 17 h : prépare ton sac',j:'Ma',u:'sport',on:true},
  {id:'repassoir',vac:true,g:'Repas',h:'20:30',t:'📷 Photo de ton dîner',j:'',u:'repas',on:true,smart:'repas2'},
@@ -528,7 +545,7 @@ async function renderLock(){const b=$('lockBox');if(!b)return;
 renderLock();
 
 // ---------- menu sur le côté ----------
-const GROUPES=[['Aujourd\'hui',['annee','dossiers','bilan','journal']],['Corps & santé',['sport','repas']],['Argent & vie',['budget','voyages','style']],['Apprendre',['blocus','italien','parolefr','paroleen','biblio','entretiens','cerveau']]];
+const GROUPES=[['Aujourd\'hui',['annee','dossiers','bilan','journal']],['Corps & santé',['sport','repas']],['Argent & vie',['budget','voyages','style']],['Apprendre',['blocus','calcul','italien','parolefr','paroleen','biblio','entretiens','cerveau']]];
 function renderSide(badges){const A=Object.fromEntries(APPS.map(a=>[a[0],a]));const lien=k=>{if(k==='blocus')return `<a href="${Moteur.BLOCUS}" target="_blank" rel="noopener"><i style="--c:#1e3a5f">🎓</i>Blocus Hub${badges&&badges.blocus?`<small>•</small>`:''}</a>`;const [, c,i,n]=A[k];return `<a href="${L(k)}"${Store.inClaude?' target="_blank" rel="noopener"':''}><i style="--c:${c}">${i}</i>${esc(n)}${badges&&badges[k]?`<small>${/^\d/.test(badges[k])?esc(String(badges[k]).split(' ')[0]):'•'}</small>`:''}</a>`};
   $('sideL').innerHTML=`<a href="#top" class="on"><i style="--c:#d9603f">🏠</i>Accueil</a>`+GROUPES.map(([g,l])=>`<div class="grp">${g}</div>`+l.filter(k=>A[k]||k==='blocus').map(lien).join('')).join('')}
 const fermeMenu=()=>{$('side').classList.remove('open');$('scrim').classList.remove('on');$('menuB').setAttribute('aria-expanded','false')};
@@ -540,21 +557,21 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fermeMenu()});
 // ---------- collage de mes objectifs (photos de Mon année 2027) ----------
 const OBJ_DEF=[['🏊','Finir un Ironman','#1d4ed8,#0ea5e9'],['♟️','Progresser aux échecs','#334155,#64748b'],['🚴','Mon vélo, plus de sorties','#15803d,#84cc16'],['🎧','Mixer mon premier set','#7c3aed,#ec4899'],['📚','Lire plus','#9a3412,#f59e0b'],['🥗','Bien manger, cuisiner','#b45309,#fbbf24'],['⛵','Permis bateau','#0369a1,#67e8f9'],['🌸','Les parfums','#be185d,#f9a8d4']];
 const TMOB=[[4,4],[2,2],[2,2],[3,3],[3,3],[2,2],[2,2],[2,2],[2,2]];const TAILLES=[[4,4],[3,2],[2,2],[3,4],[3,2],[2,2],[2,2],[3,2],[2,2],[2,2],[2,2],[3,2],[3,2],[2,2]];
-function renderCollage(){const ph=Object.entries(Store.peek('annee2027','photos')||{}).filter(([,p])=>p&&p.url).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,14);
-  const goals=Object.values(Store.peek('annee2027','objectifs')||{}).filter(g=>g&&g.titre&&!g.fait).map(g=>g.titre);
-  const mob=matchMedia('(max-width:720px)').matches,col=mob?6:12;
-  const T=[];// [balise, attributs, style, contenu]
-  ph.slice(0,mob?8:14).forEach(([id,p])=>T.push(['div',`class="${p.obj?'t':''}" role="img" aria-label="${esc(p.obj||'Photo d\'objectif')}"`,`background-image:${p.obj?'linear-gradient(180deg,#0000 45%,#000a),':''}url('${p.url.replace(/'/g,'%27')}')`,`${p.obj?`<span>${esc(p.emoji||'')}</span><b>${esc(p.obj)}</b>`:''}<button class="x" data-dph="${id}" aria-label="Retirer la photo">×</button>`]));
-  const libres=(goals.length?goals.map((g,i)=>[OBJ_DEF[i%OBJ_DEF.length][0],g,OBJ_DEF[i%OBJ_DEF.length][2]]):OBJ_DEF).slice(0,Math.max(0,(mob?6:8)-T.length));
-  libres.forEach(([e,t,g])=>T.push(['a',`class="t" href="${L('annee')}"`,`background:linear-gradient(135deg,${g});text-decoration:none`,`<span>${e}</span><b>${esc(t)}</b>`]));
-  T.push(['label','class="add"','',`<input type="file" accept="image/*" multiple hidden id="colIn">＋ Ajouter une photo de mes objectifs`]);
-  let used=0;$('collage').innerHTML=T.map(([tag,at,st,c],i)=>{let [w,h]=(mob?TMOB:TAILLES)[i%(mob?TMOB:TAILLES).length];
-    if(i===T.length-1){w=2;h=2}used+=w;
+function renderCollage(){const mob=matchMedia('(max-width:720px)').matches;const L0=Objectifs.liste().filter(([,g])=>!g.fait);
+  const T=L0.slice(0,mob?9:14).map(([id,g],i)=>{const ph=Objectifs.photoDe(g),oc=Objectifs.couleur(id),p=Math.round(Objectifs.avance(g)*100);
+    return ['button',`class="t" data-obj="${esc(id)}" aria-label="${esc(g.titre)} : voir les étapes"`,ph?`background-image:linear-gradient(180deg,#0000 40%,#000b),url('${ph.replace(/'/g,'%27')}')`:`background:linear-gradient(135deg,${oc},#111)`,`<span>${esc(g.emoji||'🎯')}</span><b>${esc(g.court||g.titre)}</b>${p?`<i class="pg" style="width:${p}%"></i>`:''}`]});
+  if(!T.length)OBJ_DEF.slice(0,6).forEach(([e,t,g])=>T.push(['button',`class="t" data-newobj="${esc(t)}"`,`background:linear-gradient(135deg,${g})`,`<span>${e}</span><b>${esc(t)}</b>`]));
+  T.push(['button','class="add" data-newobj=""','','＋ Nouvel objectif']);
+  $('collage').innerHTML=T.map(([tag,at,st,c],i)=>{let [w,h]=(mob?TMOB:TAILLES)[i%(mob?TMOB:TAILLES).length];if(i===T.length-1){w=2;h=2}
     return `<${tag} ${at} style="grid-column:span ${w};grid-row:span ${h};${st}">${c}</${tag}>`}).join('')}
-$('collage').addEventListener('change',async e=>{if(e.target.id!=='colIn')return;for(const f of e.target.files){try{const url=await Photos.reduire(f,900,.74);Store.poke('annee2027','photos','h'+Store.id(),{url,t:Date.now()})}catch{toast('Photo illisible')}}renderCollage();toast('Ajouté à ton tableau 2027')});
-$('collage').addEventListener('click',e=>{const b=e.target.closest('[data-dph]');if(!b)return;e.preventDefault();if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='?';return}const all=Store.peek('annee2027','photos');delete all[b.dataset.dph];localStorage.setItem('vie:annee2027:photos',JSON.stringify(all));const t=JSON.parse(localStorage.getItem('vie:_suppr')||'{}');t['vie:annee2027:photos/'+b.dataset.dph]=Date.now();localStorage.setItem('vie:_suppr',JSON.stringify(t));renderCollage()});
+$('collage').addEventListener('click',e=>{const n=e.target.closest('[data-newobj]');if(!n)return;Objectifs.ouvrir();});
+window.renderRoutine=()=>{$('routine').innerHTML=Routine.html()};
+function renderObj(){renderCollage();$('act3').innerHTML=Objectifs.actionsHTML();$('agObj').innerHTML=Objectifs.agendaHTML(12);if(window.renderRoutine)renderRoutine()}
+addEventListener('objectifs',()=>renderObj());
+$('actIA').onclick=async()=>{const b=$('actIA');b.disabled=true;b.textContent='Je réfléchis…';try{await Objectifs.actionsIA();renderObj()}catch(e){toast(e.message)}b.disabled=false;b.textContent='✨ Autres idées'};
 addEventListener('resize',()=>{clearTimeout(window._rc);window._rc=setTimeout(renderCollage,200)});
-renderCollage();renderSide();
+renderObj();renderSide();
+try{if(!Store.live)CerveauAuto.alimente()}catch{}
 
 // ---------- le récap se met à jour tout seul, sans Claude ----------
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(new Date().toLocaleDateString('sv-SE')!==ds){location.reload();return}

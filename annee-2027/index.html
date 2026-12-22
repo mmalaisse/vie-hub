@@ -121,6 +121,8 @@ nav.side a[aria-current=page]{background:var(--pink);color:var(--red);font-weigh
 .photos .ph{border-radius:12px;background-color:var(--bg)}.photos .add{border-radius:12px;border-color:var(--line);color:var(--mute)}
 .btn{background:var(--red)}
 .photos .ph button{display:block}
+.vis2{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.6fr);gap:16px;align-items:start}@media(max-width:760px){.vis2{grid-template-columns:minmax(0,1fr)}.vis2 .vcoin{order:2}}
+.gc{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-left:4px solid var(--oc);background:color-mix(in srgb,var(--oc) 7%,#fff);border-radius:10px;padding:8px 10px;margin:0 0 6px;font:14px/1.3 Inter,sans-serif;color:inherit;cursor:pointer}.gc small{margin-left:auto;color:var(--mute);white-space:nowrap}.gc.ok{opacity:.55;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -140,29 +142,15 @@ nav.side a[aria-current=page]{background:var(--pink);color:var(--red);font-weigh
 <section class="view" id="v-vision">
   <h2>Ta vision 2027</h2>
   <p class="sub">Tes photos, tes objectifs et la date à laquelle tu veux les atteindre.</p>
-  <div class="book"><div class="spread">
-    <div class="page">
-      <div class="script" style="margin-left:22%" hidden>your</div>
-      <div class="t3" style="font-size:22px;margin-bottom:4px">Mes objectifs 2027</div>
-      <div class="script" style="text-align:right;margin-right:22%" hidden>vision</div>
-      <div class="photos" id="photos"></div>
-      <ul class="goals" id="goals"></ul>
-      <form class="row" id="gForm" style="margin-top:10px">
-        <input id="gT" placeholder="Nouvel objectif" style="flex:2 1 160px;background:#fbf8f2;color:#2a2522;border-color:#d9d0c1">
-        <select id="gM" style="flex:1 1 110px;background:#fbf8f2;color:#2a2522;border-color:#d9d0c1"></select>
-        <button class="pill dark">Ajouter</button>
-      </form>
-      <div class="status" style="color:var(--mute);margin-top:12px">Tes idées pour 2027 : touche-en une pour l'ajouter, puis choisis la date.</div>
-      <div class="sugg" id="sugg"></div>
-    </div>
-    <div class="page three">
-      <div class="dn"><button id="dPrev">← veille</button><span>Page du jour</span><button id="dNext">lendemain →</button></div>
-      <div style="text-align:center;margin:10px 0 18px"><div class="status" style="color:#8a8073" id="dWd"></div><div class="big" id="dNum"></div><div id="dMon"></div></div>
-      <div><span class="t3">Mes 3 choses du jour</span></div>
-      <div id="three" style="margin-top:12px"></div>
-      <div class="dn" style="margin-top:10px"><span id="dDone"></span><a href="#jour" style="color:#7a1c22;font-weight:600">Voir la journée →</a></div>
-    </div>
-  </div></div>
+  <div class="vis2">
+    <div class="card vcoin"><div class="t3" style="font-size:18px;margin-bottom:6px">Mes objectifs</div>
+      <div id="gCoin"></div>
+      <form class="row" id="gForm2" style="margin-top:10px;gap:6px"><input id="gT2" placeholder="Nouvel objectif" aria-label="Nouvel objectif" style="flex:2 1 140px"><select id="gM2" aria-label="D'ici" style="flex:1 1 100px"></select><button class="pill dark">＋</button></form>
+      <p class="status" style="margin:8px 0 0">Touche un objectif pour voir ses étapes et écrire tes idées.</p></div>
+    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div class="t3" style="font-size:22px">Aujourd'hui pour avancer</div><button class="pill" id="vIA">✨ Autres idées</button></div>
+      <p class="status" style="margin:4px 0 12px">3 actions que je te propose pour aujourd'hui, prises dans les étapes de tes objectifs.</p>
+      <div id="vAct"></div><div id="vRout"></div></div>
+  </div>
   <h3 style="margin-top:28px" id="hPast">D'où tu viens</h3>
   <div class="past"><figure style="margin:0"><img src="vision-2025.jpg" onerror="this.closest('figure').hidden=true;if(![...document.querySelectorAll('.past figure')].some(f=>!f.hidden))document.querySelector('.past').previousElementSibling.hidden=true" alt="Vision board 2025 : photo, cinéma, discipline, guitare, permis, lecture, salle et course"><figcaption class="status">2025 · My year</figcaption></figure><figure style="margin:0"><img src="vision-2026.jpg" onerror="this.closest('figure').hidden=true;if(![...document.querySelectorAll('.past figure')].some(f=>!f.hidden))document.querySelector('.past').previousElementSibling.hidden=true" alt="Vision board 2026 : DJ et musique, running, vélo, voyages, bureau, temps d'écran bas"><figcaption class="status">2026 · 2026 is my year</figcaption></figure></div>
 </section>
@@ -171,7 +159,7 @@ nav.side a[aria-current=page]{background:var(--pink);color:var(--red);font-weigh
   <h2 id="jT">Aujourd'hui</h2>
   <p class="sub" id="jS"></p>
   <div class="g2">
-    <div class="card"><h3>Tes 3 choses</h3><div id="three2"></div></div>
+    <div class="card"><h3>Aujourd'hui pour avancer</h3><div id="three2"></div></div>
     <div class="card"><h3>Au programme</h3><div id="jEv"></div><button class="btn ghost" id="jAdd" style="margin-top:10px">Ajouter à aujourd'hui</button></div>
   </div>
 </section>
@@ -233,6 +221,8 @@ nav.side a[aria-current=page]{background:var(--pink);color:var(--red);font-weigh
 <input type="file" id="file" accept="image/*" hidden>
 
 <script src="../commun/store.js"></script>
+<script src="../commun/objectifs.js"></script>
+<script src="../commun/routine.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -262,24 +252,14 @@ document.addEventListener('click',e=>{const ev=e.target.closest('[data-ev]');if(
 async function toggleEv(id,v){events[id]={...events[id],fait:v};render();await Store.put('evenements',id,events[id])}
 document.addEventListener('change',e=>{if(e.target.dataset.tev)toggleEv(e.target.dataset.tev,e.target.checked)});
 
-// ---- vision ----
-function renderVision(){
-  const ph=Object.entries(photos).sort((a,b)=>(a[1].t||0)-(b[1].t||0));
-  $('photos').innerHTML=ph.map(([id,p])=>`<div class="ph" style="background-image:url('${esc(p.url)}')"><button data-delph="${esc(id)}" aria-label="Retirer la photo">×</button></div>`).join('')+`<button class="ph add" id="addPh">+ photo</button>`;
-  const gs=Object.entries(goals).sort((a,b)=>(a[1].mois??12)-(b[1].mois??12));
-  $('goals').innerHTML=gs.map(([id,g],i)=>`<li class="${g.fait?'done':''}"><input type="checkbox" data-goal="${esc(id)}" ${g.fait?'checked':''} aria-label="Fait"><span><small>${String(i+1).padStart(2,'0')}</small> ${esc(g.titre)}${etapeDe(g)}</span><small>${g.mois!=null?'d\'ici '+esc(MOIS[g.mois]):''} <button class="pill" data-delg="${esc(id)}" style="min-height:28px;padding:2px 8px" aria-label="Supprimer">×</button></small></li>`).join('')||'<li><span style="grid-column:1/-1;color:#8a8073">Écris tes objectifs 2027 ici.</span></li>';
-  const have=new Set(Object.values(goals).map(g=>g.titre));
-  $('sugg').innerHTML=SUGG.filter(s=>!have.has(s)).map(s=>`<button class="pill" data-sugg="${esc(s)}">${esc(s)}</button>`).join('');
-  renderThree('three');
-}
-$('gM').innerHTML=MOIS.map((m,i)=>`<option value="${i}">d'ici ${m}</option>`).join('');$('gM').value=11;
-$('gForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('gT').value.trim();if(!t)return;const id=Store.id();goals[id]={titre:t,mois:+$('gM').value,fait:false};$('gT').value='';render();await Store.put('objectifs',id,goals[id])});
-document.addEventListener('click',async e=>{
-  const s=e.target.closest('[data-sugg]');if(s){const id=Store.id();goals[id]={titre:s.dataset.sugg,mois:11,fait:false};render();await Store.put('objectifs',id,goals[id])}
-  const dg=e.target.closest('[data-delg]');if(dg){delete goals[dg.dataset.delg];render();await Store.del('objectifs',dg.dataset.delg)}
-  const dp=e.target.closest('[data-delph]');if(dp){delete photos[dp.dataset.delph];render();await Store.del('photos',dp.dataset.delph)}
-  if(e.target.closest('#addPh'))$('file').click();
-});
+// ---- vision : mes objectifs (petit coin) + 3 actions proposées ----
+function renderVision(){goals=Store.peek('annee2027','objectifs')||goals;
+  $('gCoin').innerHTML=Objectifs.liste().map(([id,g])=>`<button class="gc${g.fait?' ok':''}" data-obj="${esc(id)}" style="--oc:${Objectifs.couleur(id)}"><span>${esc(g.emoji||'🎯')}</span>${esc(g.court||g.titre)}<small>${MOIS[g.mois??11].slice(0,4)}. · ${Math.round(Objectifs.avance(g)*100)} %</small></button>`).join('')||'<p class="status">Aucun objectif pour l\'instant.</p>';
+  $('vAct').innerHTML=Objectifs.actionsHTML();if(window.Routine)$('vRout').innerHTML=Routine.html();}
+$('gM2').innerHTML=MOIS.map((m,i)=>`<option value="${i}">d'ici ${m}</option>`).join('');$('gM2').value=11;
+$('gForm2').addEventListener('submit',e=>{e.preventDefault();const t=$('gT2').value.trim();if(!t)return;const id='o_'+Store.id();Objectifs.save(id,{titre:t,mois:+$('gM2').value,fait:false,etapes:[],emoji:'🎯',ordre:Objectifs.liste().length});$('gT2').value='';Objectifs.ouvrir(id)});
+$('vIA').onclick=async()=>{const b=$('vIA');b.disabled=true;b.textContent='Je réfléchis…';try{await Objectifs.actionsIA();render()}catch(err){$('st').textContent=err.message}b.disabled=false;b.textContent='✨ Autres idées'};
+addEventListener('objectifs',()=>{goals=Store.peek('annee2027','objectifs')||goals;render()});
 document.addEventListener('change',async e=>{const g=e.target.dataset.goal;if(g){goals[g]={...goals[g],fait:e.target.checked};render();await Store.put('objectifs',g,goals[g])}});
 $('file').addEventListener('change',async()=>{
   const f=$('file').files[0];if(!f)return;$('file').value='';
@@ -302,8 +282,8 @@ let tmr;
 async function saveThree(i,patch){const ds=today(cur);const j=structuredClone(jours[ds]||{trois:[{},{},{}]});j.trois[i]={...j.trois[i],...patch};jours[ds]=j;clearTimeout(tmr);tmr=setTimeout(()=>Store.put('jours',ds,jours[ds]),600)}
 document.addEventListener('input',e=>{if(e.target.dataset.threet!=null)saveThree(+e.target.dataset.threet,{t:e.target.value})});
 document.addEventListener('change',e=>{if(e.target.dataset.three!=null){saveThree(+e.target.dataset.three,{fait:e.target.checked});renderThree('three')}});
-$('dPrev').onclick=()=>{cur=add(cur,-1);renderThree('three')};$('dNext').onclick=()=>{cur=add(cur,1);renderThree('three')};
-function renderJour(){cur=new Date();$('jT').textContent=JOURS[cur.getDay()][0].toUpperCase()+JOURS[cur.getDay()].slice(1)+' '+cur.getDate()+' '+MOIS[cur.getMonth()];renderThree('three2');const l=evOn(today());$('jS').textContent=l.length+' chose(s) au programme';$('jEv').innerHTML=l.map(([id,e])=>`<label class="wev"><input type="checkbox" data-tev="${esc(id)}" ${e.fait?'checked':''}><span>${e.star?'★ ':''}${esc(e.quoi)}${e.ou?' · '+esc(e.ou):''}</span></label>`).join('')||'<p class="status">Rien de prévu.</p>'}
+
+function renderJour(){cur=new Date();$('jT').textContent=JOURS[cur.getDay()][0].toUpperCase()+JOURS[cur.getDay()].slice(1)+' '+cur.getDate()+' '+MOIS[cur.getMonth()];$('three2').innerHTML=Objectifs.actionsHTML()+(window.Routine?Routine.html():'');const l=evOn(today());$('jS').textContent=l.length+' chose(s) au programme';$('jEv').innerHTML=l.map(([id,e])=>`<label class="wev"><input type="checkbox" data-tev="${esc(id)}" ${e.fait?'checked':''}><span>${e.star?'★ ':''}${esc(e.quoi)}${e.ou?' · '+esc(e.ou):''}</span></label>`).join('')||'<p class="status">Rien de prévu.</p>'}
 $('jAdd').onclick=()=>openEv(null,today());
 
 // ---- semaine ----

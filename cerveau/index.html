@@ -104,6 +104,7 @@ dialog::backdrop{background:#0005}
 </dialog>
 
 <script src="../commun/store.js"></script>
+<script src="../commun/cerveau-auto.js"></script>
 <script>
 {
 const CATS=[['moi','Moi','#ff7a59'],['objectifs','Objectifs','#ffc145'],['projets','Projets & apps','#5ec2ff'],['sante','Sport & santé','#7be08a'],['etudes','Études','#c79bff'],['idees','Idées','#ff9ed2'],['decisions','Décisions','#f4f1e8']];
@@ -190,11 +191,12 @@ $('dlg').addEventListener('close',async()=>{
   if(v==='del'&&editing){await Store.del('notes',editing);delete notes[editing];sel=null;$('note').innerHTML='<h2>Note supprimée</h2>';render();return}
   if(v!=='ok')return;
   const id=editing||Store.id();
-  const n={...(notes[id]||{}),titre:$('fTitre').value.trim(),texte:$('fTexte').value.trim(),categorie:$('fCat').value,tags:$('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),date:notes[id]?.date||today(),source:notes[id]?.source||'ajoutée par toi'};
+  const n={...(notes[id]||{}),auto:false,titre:$('fTitre').value.trim(),texte:$('fTexte').value.trim(),categorie:$('fCat').value,tags:$('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),date:notes[id]?.date||today(),source:notes[id]?.source||'ajoutée par toi'};
   notes[id]=n;await Store.put('notes',id,n);render();open(id);
 });
 
 async function load(){
+  if(window.CerveauAuto&&!Store.live){const n=CerveauAuto.alimente();if(n)setTimeout(()=>{const t=$('st');if(t)t.textContent=n+' note(s) mise(s) à jour depuis tes apps'},300)}
   notes=await Store.list('notes');convs=await Store.list('conversations');
   $('st').textContent=Store.live?'Synchronisé avec Claude · privé':'Sur cet appareil · synchronisé avec Drive depuis Ma vie';
   render();
