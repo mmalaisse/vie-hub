@@ -72,6 +72,14 @@ summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:32px}
 .wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.wb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
 .wb .col{height:110px;width:100%;max-width:38px;background:var(--soft);border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:flex-end}.wb .col i{display:block;width:100%;background:var(--accbg);border-radius:10px}
 .wb .col em{position:absolute;left:0;right:0;border-top:2px dashed var(--mute)}.wb.cur small{color:var(--acc);font-weight:700}.wb span{color:var(--mute)}
+.frigoB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;background:#b45309;color:#fff;border-radius:999px;padding:14px 22px;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 8px 24px #b4530955;cursor:pointer;white-space:nowrap;min-height:48px;display:flex;align-items:center}
+.frigoB:active{transform:translateX(-50%) scale(.97)}
+@media(max-width:720px){.frigoB{left:16px;transform:none;right:78px;justify-content:center;font-size:14px;padding:13px 14px}.frigoB:active{transform:scale(.97)}}
+main,body>.wrap{padding-bottom:90px}
+#frigoD{border:0;border-radius:20px;padding:18px;width:min(560px,94vw);max-height:88vh;overflow:auto;background:var(--card,#fff);color:var(--ink,#1c1a17)}#frigoD::backdrop{background:#0006}
+.fd-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rec{border:1px solid var(--line,#e4ddd1);border-left:5px solid #b45309;border-radius:14px;padding:12px 14px;margin:10px 0}.rec h3{margin:0 0 4px;font-size:17px}.rec ol{margin:6px 0 0;padding-left:20px}.rec .m{font-size:13px;color:var(--mute,#6f685e)}
+.ingr{display:flex;flex-wrap:wrap;gap:6px}.ingr span{background:#fef3c7;color:#78350f;border-radius:999px;padding:3px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -113,6 +121,7 @@ summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:32px}
           <div class="quick" id="quick"></div></details>
         <form class="row" id="fridgeF" style="margin-top:12px"><input id="fridgeIn" placeholder="Dans mon frigo : œufs, riz, courgette…" aria-label="Ce que tu as dans ton frigo" style="flex:1"><button class="btn ghost sm" id="fridge">✨ Que cuisiner ?</button></form>
         <div class="out" id="fridgeOut" hidden></div>
+        <button class="btn ghost sm" id="fridgeP2" style="margin-top:8px">📷 Ou prends ton frigo en photo</button>
       </div>
     </div>
     <div class="card" style="margin-top:14px"><h2>Ta semaine</h2><div class="wbars" id="wbars"></div><p class="sub" id="wSum" style="margin:8px 0 0"></p></div>
@@ -144,6 +153,9 @@ summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:32px}
 <dialog id="dlg"><h2 id="dlgT">Choisir un repas</h2><div class="pick" id="pick"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" id="dlgClear">Vide</button><button class="btn ghost" id="dlgClose">Fermer</button></div></dialog>
 <dialog id="dlgR"><h2>Ma recette</h2><form id="rF"><label>Nom<input id="rN" required></label><label>Ingrédients (un par ligne : « 200 g poulet »)<textarea id="rI" rows="5"></textarea></label><div class="row"><label style="flex:1">Protéines (g)<input id="rP" inputmode="numeric"></label><label style="flex:1">Prix (€)<input id="rC" inputmode="decimal"></label><label style="flex:1">Temps (min)<input id="rT" inputmode="numeric"></label></div><label>Étapes<textarea id="rS" rows="3"></textarea></label><div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn ghost" id="rCancel">Annuler</button><button class="btn">Enregistrer</button></div></form></dialog>
 
+<label class="frigoB" for="fridgeCam" role="button" aria-label="Prendre mon frigo en photo pour savoir quoi cuisiner">📷 Mon frigo : je cuisine quoi ?</label>
+<input type="file" id="fridgeCam" accept="image/*" capture="environment" multiple hidden>
+<dialog id="frigoD" aria-labelledby="frigoT"><div class="fd-h"><h2 id="frigoT" style="margin:0">Avec ton frigo</h2><button class="btn ghost sm" id="frigoX" aria-label="Fermer">×</button></div><div id="frigoO"></div></dialog>
 <script src="../commun/store.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -220,6 +232,26 @@ $('bilanJ').onclick=async()=>{const o=$('bilanOut');o.hidden=false;if(!iaDispo()
 function alertMsg(t){$('fridgeOut').hidden=false;$('fridgeOut').textContent=t}
 $('fridgeF').onsubmit=async e=>{e.preventDefault();const f=$('fridgeIn').value.trim();if(!f)return;if(!iaDispo()){alertMsg('Ajoute ta clé Gemini gratuite dans Ma vie → Réglages.');return}alertMsg('Je cherche une idée…');
   const t=await askIA(`Un étudiant sportif (kick boxing, course) à Milan a dans sa cuisine : ${f}. Propose 2 recettes rapides (moins de 20 min), riches en protéines et pas chères, avec seulement ces ingrédients (+ sel, poivre, huile, épices). Pour chacune : nom, protéines estimées en g, étapes en 3 lignes. En français, sans markdown.`);alertMsg(t||iaErreur)};
+
+// ---- photo du frigo ----
+$('fridgeP2').onclick=()=>$('fridgeCam').click();
+$('frigoX').onclick=()=>$('frigoD').close();
+$('fridgeCam').onchange=async e=>{const l=[...e.target.files].slice(0,3);e.target.value='';if(!l.length)return;const D=$('frigoD'),O=$('frigoO');D.showModal();
+  if(!iaDispo()){O.innerHTML='<p>Ajoute ta clé Gemini gratuite dans Ma vie → Réglages, puis réessaie.</p>';return}
+  O.innerHTML='<p>📷 Je regarde ton frigo…</p>';
+  const imgs=[];for(const f of l){try{imgs.push(await Photos.reduire(f,1024,.78))}catch{}}
+  const ko=num($('kcalObj').value);
+  const t=await askIA(`Voici la photo du frigo (et/ou des placards) d'un étudiant sportif (salle, kick boxing, objectif : prendre du muscle et mieux manger) qui vit à Milan.${ko?` Objectif : ${ko} kcal par jour.`:''}
+1) Liste les aliments que tu vois vraiment (n'invente rien ; si tu n'es pas sûr, ne le mets pas).
+2) Propose 3 recettes faisables surtout avec ces aliments (+ sel, poivre, huile, épices), rapides (20 min max), riches en protéines, pas chères.
+3) Pour chaque recette, ce qui manque éventuellement (0 à 2 choses).
+Réponds en JSON : {"vu":["..."],"recettes":[{"nom":"...","minutes":15,"proteines":35,"kcal":550,"etapes":["...","...","..."],"manque":["..."]}]}. En français.`,{json:true,images:imgs,maxTokens:1800});
+  const j=jsonDe(t);if(!j||!Array.isArray(j.recettes)){O.innerHTML=`<p>${esc(iaErreur||'Je n\'ai pas réussi à lire la photo. Essaie avec plus de lumière, porte bien ouverte.')}</p>`;return}
+  const manque=[...new Set(j.recettes.flatMap(r=>r.manque||[]).map(String).filter(Boolean))];
+  O.innerHTML=(j.vu&&j.vu.length?`<p class="sub" style="margin:0 0 6px">Ce que je vois :</p><div class="ingr">${j.vu.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'')
+   +j.recettes.map(r=>`<div class="rec"><h3>${esc(r.nom||'')}</h3><div class="m">⏱ ${esc(r.minutes||'?')} min · 💪 ${esc(r.proteines||'?')} g de protéines · ${esc(r.kcal||'?')} kcal</div><ol>${(r.etapes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${r.manque&&r.manque.length?`<div class="m" style="margin-top:6px">Il te manque : ${esc(r.manque.join(', '))}</div>`:''}</div>`).join('')
+   +(manque.length?`<button class="btn" id="frigoS" style="margin-top:6px">🛒 Ajouter ce qui manque à ma liste</button>`:'');
+  const b=$('frigoS');if(b)b.onclick=async()=>{for(const v of manque){const {key,qty,unit}=parseIng(v);SHOP['u-'+Store.id()]={key,qty,unit,n:1,ok:false,manuel:true}}renderShop();await Store.put('courses','liste',SHOP);b.textContent='✓ Ajouté à ta liste de courses';b.disabled=true}};
 
 // ---- menu ----
 function renderWeek(){const A=allR();const m=MENU[wk]||{};const lbl=new Date(wk+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});$('wLbl').textContent='Semaine du '+lbl;

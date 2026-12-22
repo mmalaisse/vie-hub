@@ -75,6 +75,9 @@ input,select{font:16px Inter;color:var(--ink);background:transparent;border:1px 
 .pi .row button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter;cursor:pointer}
 .pi .row button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 .pi.non{opacity:.45}
+.pi{border-left:5px solid var(--pc,var(--acc));background:color-mix(in srgb,var(--pc,var(--acc)) 6%,var(--card))}.pi small{color:var(--pc,var(--acc))!important}
+.fchip[data-pf]{border-color:color-mix(in srgb,var(--pc,#888) 45%,transparent)}.fchip[data-pf][aria-pressed=true]{background:var(--pc,var(--ink))!important;color:#fff!important;border-color:var(--pc,var(--ink))!important}
+.hab a{color:var(--hc,var(--acc))!important;font-weight:600}.hab{border-left:4px solid var(--hc,transparent);padding-left:10px}
 .fchip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:6px 12px;font:600 13px Inter;cursor:pointer;min-height:36px}.fchip[aria-pressed=true]{background:var(--ink);color:var(--card)}
 details.card{margin-top:14px}summary{cursor:pointer;font:800 20px Archivo;min-height:44px;display:flex;align-items:center;gap:10px}
 .set{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;align-items:end;margin-top:10px}
@@ -146,7 +149,8 @@ label{font-size:13px;color:var(--mute);display:block}
 .collage>*:hover .x,.collage>*:focus-within .x{opacity:1}
 .kicker{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!important;letter-spacing:-.01em}
-@media(max-width:900px){
+@media(max-width:1100px) and (min-width:721px){.shell{grid-template-columns:200px minmax(0,1fr)!important}}
+@media(max-width:720px){
   .shell{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:60;transform:translateX(-102%);transition:transform .25s;box-shadow:20px 0 60px #0006}
   .side.open{transform:none}
@@ -240,12 +244,13 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
       <button class="btn">Enregistrer</button>
     </form>
     <div class="guide"><b>Clé Gemini (gratuite, 1 minute)</b><ol><li>Va sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> avec ton compte Google.</li><li>« Create API key », copie-la, colle-la ici. Elle reste uniquement sur cet appareil (et sert aussi à Blocus Hub).</li></ol></div>
-    <div class="guide"><b>ID client Google (gratuit, 5 minutes) — pour l'agenda, les mails et la synchro entre ton téléphone et ton PC</b><ol>
-      <li>Va sur <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a> → crée un projet « Ma vie ».</li>
-      <li>Menu « API et services » → « Bibliothèque » : active <b>Google Calendar API</b>, <b>Gmail API</b> et <b>Google Drive API</b>.</li>
-      <li>« Écran de consentement OAuth » : type Externe, nom « Ma vie », ton e-mail ; dans « Utilisateurs test », ajoute ton adresse Gmail.</li>
-      <li>« Identifiants » → « Créer des identifiants » → « ID client OAuth » → Application Web. Dans « Origines JavaScript autorisées », mets <code id="origin"></code>.</li>
-      <li>Copie l'ID client (finit par .apps.googleusercontent.com) et colle-le ici. Google affichera « application non validée » : clique « Continuer », c'est ton app.</li></ol></div>
+    <div class="guide" id="guideG"><b>📅 Brancher ton agenda Google (gratuit, 5 min, sur PC c'est plus simple)</b><p style="margin:4px 0 6px">Ça sert à voir ton agenda et tes mails ici, et à synchroniser ton téléphone et ton PC. Touche chaque lien, fais l'étape, reviens.</p><ol>
+      <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Créer un projet</a> : nom « Ma vie » → <b>Créer</b>. Attends qu'il soit sélectionné en haut de la page.</li>
+      <li>Active les 3 services, un lien chacun, bouton bleu <b>Activer</b> : <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">Agenda</a> · <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail</a> · <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Drive</a>.</li>
+      <li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Écran de consentement</a> → <b>Commencer</b> : nom de l'app « Ma vie », ton e-mail, audience <b>Externe</b>, ton e-mail encore → <b>Créer</b>.</li>
+      <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Audience</a> → « Utilisateurs test » → <b>Add users</b> → ton adresse Gmail → Enregistrer.</li>
+      <li><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a> → <b>Créer un client</b> → type « Application Web ». Dans « Origines JavaScript autorisées », ajoute <code id="origin"></code> (sans rien après). Pas besoin d'URI de redirection → <b>Créer</b>.</li>
+      <li>Copie l'<b>ID client</b> (il finit par .apps.googleusercontent.com), colle-le dans la case ci-dessus et touche <b>Enregistrer</b>. Puis « Connecter Google ». Google dira « application non validée » : touche <b>Continuer</b>, c'est ton app à toi.</li></ol></div>
     <h3 style="margin:18px 0 6px;font:600 16px Inter">Sécurité</h3>
     <p class="status" id="lockSt"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="lockBox"></div>
@@ -277,7 +282,6 @@ const APPS=[
  ['budget','#0f766e','💶','Budget Erasmus','Reste à dépenser par jour, cagnotte'],
  ['repas','#b45309','🥗','Repas & courses','Protéines, menus, liste de courses'],
  ['voyages','#0369a1','✈️','Voyages','Week-ends depuis Milan, budget, checklist'],
- ['focus','#334155','⏱️','Focus','Temps d\'écran et blocs sans téléphone'],
  ['parolefr','#be123c','🎙️','Parole','Oral et vocabulaire en français'],
  ['paroleen','#1d4ed8','🇬🇧','Speak English','Prononciation et oral en anglais'],
  ['entretiens','#4d5b23','💼','Banque d\'histoires','Entretiens de stage, méthode STAR'],
@@ -319,7 +323,7 @@ $('tasks').addEventListener('click',async e=>{const b=e.target.closest('[data-td
 const pad=n=>String(n).padStart(2,'0');
 function renderAgenda(){if(!events)return;$('agenda').innerHTML=events.length?events.map(e=>{const s=e.start?.dateTime;const t=s?new Date(s):null;return `<div class="it"><time>${t?t.getHours()+'h'+pad(t.getMinutes()):'Journée'}</time><span>${esc(e.summary||'(sans titre)')}${e.location?`<br><small class="status">${esc(e.location)}</small>`:''}</span></div>`}).join(''):'<p class="status">Aucun rendez-vous aujourd\'hui.</p>';chips()}
 function renderMails(){if(!mails)return;$('mN').textContent=mails.length;const imp=[...mails].sort((a,b)=>(a.cat==='CATEGORY_PERSONAL'?0:1)-(b.cat==='CATEGORY_PERSONAL'?0:1));$('mails').innerHTML=mails.length?imp.slice(0,6).map(m=>`<a class="mail" href="${/^https:\/\//.test(m.url)?esc(m.url):'https://mail.google.com/'}" target="_blank" rel="noopener"><b>${esc(m.de)}</b><span>${esc(m.sujet)}</span></a>`).join('')+(mails.length>6?`<p class="status">+ ${mails.length-6} autres</p>`:''):'<p class="status">Boîte de réception à jour.</p>';chips()}
-function noGoogle(why){const msg=why==='noclient'?'Pour voir ton agenda ici, ajoute ton ID client Google dans <b>Réglages</b> (gratuit, guide inclus).':'Touche « Connecter Google » en haut pour charger ton agenda et tes mails.';
+function noGoogle(why){const msg=why==='noclient'?'Pour voir ton agenda et tes mails ici, ajoute ton ID client Google dans <b>Réglages</b> (gratuit, guide inclus).':'Touche « Connecter Google » en haut pour charger ton agenda et tes mails.';
   if(!events)$('agenda').innerHTML=`<p class="status">${msg}</p>`;if(!mails)$('mails').innerHTML=`<p class="status">${msg}</p>`;$('gconn').hidden=why==='noclient';}
 async function googleData(interactive){
   // dans Claude : connecteurs de l’IA ; ailleurs : ton propre accès Google
@@ -376,7 +380,7 @@ const HAB_VAC=[['sport','Bouger un peu (marche, nage, vélo)','sport'],['journal
 let HAB_DEF=HAB_ALL;
 let H={},PI={},pf='tout',AUTO={};
 function renderHabits(){HAB_DEF=Moteur.vacances()?HAB_VAC:HAB_ALL;const d=H[ds]||{};const val=k=>d[k]!=null?d[k]:!!AUTO[k];
-  $('habits').innerHTML=HAB_DEF.map(([k,n,a])=>`<label class="hab"><input type="checkbox" data-h="${k}" ${val(k)?'checked':''}><span>${esc(n)}</span><small>${AUTO[k]&&d[k]==null?'<span class="auto">auto</span>':''}<a href="${a==='blocus'?Moteur.BLOCUS:L(a)}"${a==='blocus'?' target="_blank" rel="noopener"':''}>ouvrir</a></small></label>`).join('');
+  $('habits').innerHTML=HAB_DEF.map(([k,n,a])=>`<label class="hab" style="--hc:${(APPS.find(x=>x[0]===a)||[,'#1e3a5f'])[1]}"><input type="checkbox" data-h="${k}" ${val(k)?'checked':''}><span>${esc(n)}</span><small>${AUTO[k]&&d[k]==null?'<span class="auto">auto</span>':''}<a href="${a==='blocus'?Moteur.BLOCUS:L(a)}"${a==='blocus'?' target="_blank" rel="noopener"':''}>ouvrir</a></small></label>`).join('');
   const cnt=x=>{const h=H[today(x)]||{};const au=today(x)===ds?AUTO:{};return HAB_DEF.filter(([k])=>h[k]!=null?h[k]:au[k]).length};let st=0;const x=new Date();if(cnt(x)>=4)st++;x.setDate(x.getDate()-1);while(cnt(x)>=4&&st<999){st++;x.setDate(x.getDate()-1)}
   $('hStreak').textContent=`${cnt(new Date())} sur ${HAB_DEF.length} aujourd'hui · série de ${st} jour(s) à 4 habitudes ou plus`}
 document.addEventListener('change',async e=>{const id=e.target.dataset.t;if(id){T[id]={...T[id],fait:e.target.checked};renderTasks();await Store.put('taches',id,T[id]);return}
@@ -387,9 +391,10 @@ function renderSynth(){const p=S?Moteur.synthese(S):[];$('synth').innerHTML=p.le
 
 // ---------- pistes ----------
 const ORD={oui:0,undefined:1,null:1,fait:2,non:3};
-function renderPistes(){const cats=['tout',...new Set(Object.values(PI).map(p=>p.domaine).filter(Boolean))];$('pFilter').innerHTML=cats.map(c=>`<button class="fchip" data-pf="${esc(c)}" aria-pressed="${pf===c}">${esc(c==='tout'?'Tout':c)}</button>`).join('');
+const PCOUL={Budget:'#0f766e',Argent:'#0f766e',Oral:'#be123c',Carrière:'#4d5b23',Entretiens:'#4d5b23',Objectifs:'#4338ca',Habitudes:'#5b21b6',Erasmus:'#15803d',Italien:'#15803d',Sport:'#c2410c',Santé:'#c2410c',Sommeil:'#1d4ed8',Études:'#1e3a5f',Repas:'#b45309',Écran:'#334155','Mes idées':'#a21caf',Lecture:'#7c2d12',Créativité:'#db2777'};const pc=d=>PCOUL[d]||['#0369a1','#9a3412','#0e7490','#7c3aed','#be185d'][[...String(d||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
+function renderPistes(){const cats=['tout',...new Set(Object.values(PI).map(p=>p.domaine).filter(Boolean))];$('pFilter').innerHTML=cats.map(c=>`<button class="fchip" data-pf="${esc(c)}" aria-pressed="${pf===c}"${c==='tout'?'':` style="--pc:${pc(c)}"`}>${esc(c==='tout'?'Tout':c)}</button>`).join('');
   const l=Object.entries(PI).filter(([,p])=>pf==='tout'||p.domaine===pf).sort((a,b)=>(ORD[a[1].statut]??1)-(ORD[b[1].statut]??1)||(b[1].date||'').localeCompare(a[1].date||''));
-  $('pistes').innerHTML=l.map(([id,p])=>`<div class="pi ${p.statut==='non'?'non':''}"><small>${esc(p.domaine||'Idée')}${p.date?' · '+esc(p.date):''}${p.source==='auto'?' · auto':p.source==='ia'?' · IA':''}</small><b>${esc(p.titre)}</b>${p.texte?`<p>${esc(p.texte)}</p>`:''}<div class="row"><button data-ps="oui" data-id="${esc(id)}" aria-pressed="${p.statut==='oui'}">Je veux</button><button data-ps="fait" data-id="${esc(id)}" aria-pressed="${p.statut==='fait'}">Fait</button><button data-ps="non" data-id="${esc(id)}" aria-pressed="${p.statut==='non'}">Pas utile</button></div></div>`).join('')||'<p class="status">Les premières pistes arrivent au prochain lancement.</p>'}
+  $('pistes').innerHTML=l.map(([id,p])=>`<div class="pi ${p.statut==='non'?'non':''}" style="--pc:${pc(p.domaine)}"><small>${esc(p.domaine||'Idée')}${p.date?' · '+esc(p.date):''}${p.source==='auto'?' · auto':p.source==='ia'?' · IA':''}</small><b>${esc(p.titre)}</b>${p.texte?`<p>${esc(p.texte)}</p>`:''}<div class="row"><button data-ps="oui" data-id="${esc(id)}" aria-pressed="${p.statut==='oui'}">Je veux</button><button data-ps="fait" data-id="${esc(id)}" aria-pressed="${p.statut==='fait'}">Fait</button><button data-ps="non" data-id="${esc(id)}" aria-pressed="${p.statut==='non'}">Pas utile</button></div></div>`).join('')||'<p class="status">Les premières pistes arrivent au prochain lancement.</p>'}
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-pf]');if(f){pf=f.dataset.pf;renderPistes();return}const b=e.target.closest('[data-ps]');if(b){const id=b.dataset.id;PI[id]={...PI[id],statut:PI[id].statut===b.dataset.ps?null:b.dataset.ps};renderPistes();await Store.put('pistes',id,PI[id])}});
 $('pForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('pIn').value.trim();if(!v)return;const id=Store.id();PI[id]={titre:v,domaine:'Mes idées',date:ds,statut:'oui',source:'moi'};$('pIn').value='';renderPistes();await Store.put('pistes',id,PI[id])});
 async function autoPistes(){
@@ -523,9 +528,9 @@ async function renderLock(){const b=$('lockBox');if(!b)return;
 renderLock();
 
 // ---------- menu sur le côté ----------
-const GROUPES=[['Aujourd\'hui',['annee','dossiers','bilan','journal']],['Corps & santé',['sport','repas','focus']],['Argent & vie',['budget','voyages','style']],['Apprendre',['italien','parolefr','paroleen','biblio','entretiens','cerveau']]];
-function renderSide(badges){const A=Object.fromEntries(APPS.map(a=>[a[0],a]));const lien=k=>{const [, c,i,n]=A[k];return `<a href="${L(k)}"${Store.inClaude?' target="_blank" rel="noopener"':''}><i style="--c:${c}">${i}</i>${esc(n)}${badges&&badges[k]?`<small>${/^\d/.test(badges[k])?esc(String(badges[k]).split(' ')[0]):'•'}</small>`:''}</a>`};
-  $('sideL').innerHTML=`<a href="#top" class="on"><i style="--c:#d9603f">🏠</i>Accueil</a>`+GROUPES.map(([g,l])=>`<div class="grp">${g}</div>`+l.filter(k=>A[k]).map(lien).join('')).join('')+`<a href="${Moteur.BLOCUS}" target="_blank" rel="noopener"><i style="--c:#1e3a5f">🎓</i>Blocus Hub</a>`}
+const GROUPES=[['Aujourd\'hui',['annee','dossiers','bilan','journal']],['Corps & santé',['sport','repas']],['Argent & vie',['budget','voyages','style']],['Apprendre',['blocus','italien','parolefr','paroleen','biblio','entretiens','cerveau']]];
+function renderSide(badges){const A=Object.fromEntries(APPS.map(a=>[a[0],a]));const lien=k=>{if(k==='blocus')return `<a href="${Moteur.BLOCUS}" target="_blank" rel="noopener"><i style="--c:#1e3a5f">🎓</i>Blocus Hub${badges&&badges.blocus?`<small>•</small>`:''}</a>`;const [, c,i,n]=A[k];return `<a href="${L(k)}"${Store.inClaude?' target="_blank" rel="noopener"':''}><i style="--c:${c}">${i}</i>${esc(n)}${badges&&badges[k]?`<small>${/^\d/.test(badges[k])?esc(String(badges[k]).split(' ')[0]):'•'}</small>`:''}</a>`};
+  $('sideL').innerHTML=`<a href="#top" class="on"><i style="--c:#d9603f">🏠</i>Accueil</a>`+GROUPES.map(([g,l])=>`<div class="grp">${g}</div>`+l.filter(k=>A[k]||k==='blocus').map(lien).join('')).join('')}
 const fermeMenu=()=>{$('side').classList.remove('open');$('scrim').classList.remove('on');$('menuB').setAttribute('aria-expanded','false')};
 $('menuB').onclick=()=>{$('side').classList.add('open');$('scrim').classList.add('on');$('menuB').setAttribute('aria-expanded','true')};
 $('scrim').onclick=fermeMenu;
@@ -534,12 +539,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fermeMenu()});
 
 // ---------- collage de mes objectifs (photos de Mon année 2027) ----------
 const OBJ_DEF=[['🏊','Finir un Ironman','#1d4ed8,#0ea5e9'],['♟️','Progresser aux échecs','#334155,#64748b'],['🚴','Mon vélo, plus de sorties','#15803d,#84cc16'],['🎧','Mixer mon premier set','#7c3aed,#ec4899'],['📚','Lire plus','#9a3412,#f59e0b'],['🥗','Bien manger, cuisiner','#b45309,#fbbf24'],['⛵','Permis bateau','#0369a1,#67e8f9'],['🌸','Les parfums','#be185d,#f9a8d4']];
-const TMOB=[[4,4],[2,2],[2,2],[3,2],[3,2],[2,2],[2,2]];const TAILLES=[[4,4],[3,2],[2,2],[3,4],[3,2],[2,2],[2,2],[3,2],[2,2],[2,2]];
-function renderCollage(){const ph=Object.entries(Store.peek('annee2027','photos')||{}).filter(([,p])=>p&&p.url).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,10);
+const TMOB=[[4,4],[2,2],[2,2],[3,3],[3,3],[2,2],[2,2],[2,2],[2,2]];const TAILLES=[[4,4],[3,2],[2,2],[3,4],[3,2],[2,2],[2,2],[3,2],[2,2],[2,2],[2,2],[3,2],[3,2],[2,2]];
+function renderCollage(){const ph=Object.entries(Store.peek('annee2027','photos')||{}).filter(([,p])=>p&&p.url).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,14);
   const goals=Object.values(Store.peek('annee2027','objectifs')||{}).filter(g=>g&&g.titre&&!g.fait).map(g=>g.titre);
-  const mob=matchMedia('(max-width:900px)').matches,col=mob?6:12;
+  const mob=matchMedia('(max-width:720px)').matches,col=mob?6:12;
   const T=[];// [balise, attributs, style, contenu]
-  ph.slice(0,mob?6:10).forEach(([id,p])=>T.push(['div',`class="${p.obj?'t':''}" role="img" aria-label="${esc(p.obj||'Photo d\'objectif')}"`,`background-image:${p.obj?'linear-gradient(180deg,#0000 45%,#000a),':''}url('${p.url.replace(/'/g,'%27')}')`,`${p.obj?`<span>${esc(p.emoji||'')}</span><b>${esc(p.obj)}</b>`:''}<button class="x" data-dph="${id}" aria-label="Retirer la photo">×</button>`]));
+  ph.slice(0,mob?8:14).forEach(([id,p])=>T.push(['div',`class="${p.obj?'t':''}" role="img" aria-label="${esc(p.obj||'Photo d\'objectif')}"`,`background-image:${p.obj?'linear-gradient(180deg,#0000 45%,#000a),':''}url('${p.url.replace(/'/g,'%27')}')`,`${p.obj?`<span>${esc(p.emoji||'')}</span><b>${esc(p.obj)}</b>`:''}<button class="x" data-dph="${id}" aria-label="Retirer la photo">×</button>`]));
   const libres=(goals.length?goals.map((g,i)=>[OBJ_DEF[i%OBJ_DEF.length][0],g,OBJ_DEF[i%OBJ_DEF.length][2]]):OBJ_DEF).slice(0,Math.max(0,(mob?6:8)-T.length));
   libres.forEach(([e,t,g])=>T.push(['a',`class="t" href="${L('annee')}"`,`background:linear-gradient(135deg,${g});text-decoration:none`,`<span>${e}</span><b>${esc(t)}</b>`]));
   T.push(['label','class="add"','',`<input type="file" accept="image/*" multiple hidden id="colIn">＋ Ajouter une photo de mes objectifs`]);

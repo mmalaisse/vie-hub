@@ -62,7 +62,14 @@ textarea{resize:vertical}
 <body>
 <main class="wrap">
   <h1>Mes dossiers</h1>
-  <p class="sub">Tout ce qui est en cours, au même endroit : choses à faire, fichiers, contacts et textes prêts.</p>
+  <p class="sub">Tes démarches et projets en cours. Un dossier = un sujet qui traîne sur plusieurs jours.</p>
+  <details class="aide" id="aide" style="background:var(--card,#fff);border:1px solid var(--line,#e4ddd1);border-radius:14px;padding:12px 14px;margin:10px 0"><summary style="cursor:pointer;font-weight:600">À quoi ça sert ?</summary>
+  <p style="margin:8px 0 6px">Ta mémoire pour tout ce qui n'est pas fini. Par exemple : le remboursement de ton vol, ton logement à Milan, ta recherche de job, LinkedIn.</p>
+  <ul style="margin:0;padding-left:18px;line-height:1.6"><li><b>À faire</b> : les prochaines étapes, cochées une par une. Les plus urgentes remontent en haut et sur l'accueil.</li>
+  <li><b>Fichiers</b> : la photo d'un document, un PDF, un mail capturé. ✨ <b>Lire</b> : Gemini le résume et trouve les tâches et les dates.</li>
+  <li><b>Contacts et textes prêts</b> : un numéro, un IBAN, un message déjà écrit à copier-coller.</li>
+  <li><b>Rédiger un message</b> : Gemini écrit le mail ou le message pour relancer quelqu'un.</li></ul>
+  <p style="margin:8px 0 0">Pour démarrer avec tes 7 dossiers déjà prêts : <b>Importer mes dossiers</b> (en bas), puis choisis <i>ma-vie-dossiers.json</i> que j'ai mis sur ton Drive.</p></details>
   <div class="kpis"><div class="kpi"><small>Dossiers</small><b id="kO">0</b></div><div class="kpi"><small>À faire</small><b id="kT">0</b></div><div class="kpi"><small>À récupérer</small><b id="kM">0 €</b></div></div>
   <section class="next" id="next" hidden><h2>À faire en premier</h2><div id="nxl"></div></section>
   <div class="seg" id="seg"><button aria-pressed="true" data-f="ouverts">En cours</button><button aria-pressed="false" data-f="tous">Tous</button><button aria-pressed="false" data-f="clos">Terminés</button></div>
@@ -88,7 +95,7 @@ const clos=d=>d.statut==='termine';
 function fmtD(d){return d?new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''}
 
 function render(){
-  const all=Object.entries(D);
+  const all=Object.entries(D);if(!all.length&&$("aide"))$("aide").open=true;
   const ouverts=all.filter(([,d])=>!clos(d));
   $('kO').textContent=ouverts.length;
   $('kT').textContent=ouverts.reduce((a,[,d])=>a+restant(d),0);
@@ -101,7 +108,7 @@ function render(){
   const l=all.filter(([,d])=>filtre==='tous'||(filtre==='clos'?clos(d):!clos(d))).sort((a,b)=>(a[1].ordre||99)-(b[1].ordre||99));
   $('grid').innerHTML=l.map(([id,d])=>{const n=(d.taches||[]).length,ok=n-restant(d);const p=clos(d)?'<span class="pill done">Terminé</span>':d.statut==='attente'?'<span class="pill wait">En attente</span>':`<span class="pill">${restant(d)} à faire</span>`;
     return `<article class="dos" style="--c:${d.couleur||COUL[0]}"><button data-open="${id}"><span class="ic">${esc(d.emoji||'📁')}</span><span style="flex:1"><h3>${esc(d.titre)}</h3><p>${esc(d.resume||'')}</p></span>${p}</button>${n?`<div class="bar"><i style="width:${ok/n*100}%"></i></div>`:''}</article>`}).join('')
-    ||`<div class="empty">${filtre==='clos'?'Aucun dossier terminé pour l\'instant.':'Aucun dossier. Crée-en un, ou importe le fichier « ma-vie-dossiers.json » depuis ton Drive.'}</div>`;
+    ||`<div class="empty">${filtre==='clos'?'Aucun dossier terminé pour l\'instant.':'Aucun dossier pour l\'instant. Touche « Importer mes dossiers » et choisis ma-vie-dossiers.json (sur ton Drive) : tes 7 dossiers (vol, admin, jobs, assos, LinkedIn…) arrivent d\'un coup.'}</div>`;
 }
 
 function openD(id){cur=id;const d=D[id];$('dIc').textContent=d.emoji||'📁';$('dIc').style.background=d.couleur||COUL[0];$('dT').textContent=d.titre;

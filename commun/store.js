@@ -222,9 +222,9 @@
   // ---------- Hors de Claude : le même menu sur le côté dans toutes les apps ----------
   window.VIE_APPS = [
     ['Aujourd\'hui', [['annee-2027', '#4338ca', '🗓️', 'Mon année 2027'], ['dossiers', '#0e7490', '🗂️', 'Mes dossiers'], ['bilan', '#5b21b6', '🌙', 'Bilan'], ['journal', '#9a3412', '📓', 'Journal']]],
-    ['Corps & santé', [['sport', '#c2410c', '🥊', 'Athlete OS'], ['repas', '#b45309', '🥗', 'Repas & courses'], ['focus', '#334155', '⏱️', 'Focus']]],
+    ['Corps & santé', [['sport', '#c2410c', '🥊', 'Athlete OS'], ['repas', '#b45309', '🥗', 'Repas & courses']]],
     ['Argent & vie', [['budget', '#0f766e', '💶', 'Budget Erasmus'], ['voyages', '#0369a1', '✈️', 'Voyages'], ['style', '#57534e', '🧥', 'Style & envies']]],
-    ['Apprendre', [['italien', '#15803d', '🇮🇹', 'Italiano'], ['parole-fr', '#be123c', '🎙️', 'Parole'], ['parole-en', '#1d4ed8', '🇬🇧', 'Speak English'], ['bibliotheque', '#7c2d12', '📚', 'Bibliothèque'], ['entretiens', '#4d5b23', '💼', 'Banque d\'histoires'], ['cerveau', '#a21caf', '🧠', 'Second cerveau']]]
+    ['Apprendre', [['__blocus', '#1e3a5f', '🎓', 'Blocus Hub'], ['italien', '#15803d', '🇮🇹', 'Italiano'], ['parole-fr', '#be123c', '🎙️', 'Parole'], ['parole-en', '#1d4ed8', '🇬🇧', 'Speak English'], ['bibliotheque', '#7c2d12', '📚', 'Bibliothèque'], ['entretiens', '#4d5b23', '💼', 'Banque d\'histoires'], ['cerveau', '#a21caf', '🧠', 'Second cerveau']]]
   ];
   if (!inClaude && APP !== 'hub') {
     addEventListener('DOMContentLoaded', () => {
@@ -248,12 +248,13 @@ body.vie-on nav.side h1{display:none}body.vie-on nav.side a{flex:none}
 .vie-side a.l,.vie-side a.b{flex-direction:row!important;text-align:left!important;width:auto!important;height:auto!important;justify-content:flex-start!important;font:inherit!important;margin:0!important;background-color:transparent;box-shadow:none!important}.vie-side a.b{font-weight:600!important;font-size:16px!important}.vie-side a.l[aria-current=page]{background:#ffffff1f!important;font-weight:600!important}.vie-side a.l::before,.vie-side a.b::before{display:none!important}
 .vie-menu{display:none}
 .vie-scrim{position:fixed;inset:0;background:#0006;z-index:65;display:none}
-@media(max-width:900px){body.vie-on{padding-left:0}.vie-side{transform:translateX(-102%);transition:transform .25s;width:min(290px,86vw);box-shadow:20px 0 60px #0006}.vie-side.open{transform:none}.vie-scrim.on{display:block}
+@media(max-width:1100px) and (min-width:721px){.vie-side{width:200px}body.vie-on{padding-left:200px}}
+@media(max-width:720px){body.vie-on{padding-left:0}.vie-side{transform:translateX(-102%);transition:transform .25s;width:min(290px,86vw);box-shadow:20px 0 60px #0006}.vie-side.open{transform:none}.vie-scrim.on{display:block}
 .vie-menu{display:flex;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:50px;height:50px;align-items:center;justify-content:center;background:#15161ae8;color:#fff;border:0;border-radius:50%;box-shadow:0 6px 20px #0003;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}}
 @media print{.vie-side,.vie-menu{display:none}body.vie-on{padding-left:0}}`;
       document.head.appendChild(css);
       const n = document.createElement('nav'); n.className = 'vie-side'; n.setAttribute('aria-label', 'Toutes tes apps');
-      n.innerHTML = '<a class="b" href="../hub/"><i>M</i>Ma vie</a><a class="l" href="../hub/"><i style="background:#d9603f">🏠</i>Accueil</a>' + VIE_APPS.map(([g, l]) => '<div class="g">' + g + '</div>' + l.map(([d, c, e, t]) => '<a class="l" href="../' + d + '/"' + (d === dir ? ' aria-current="page"' : '') + '><i style="background:' + c + '">' + e + '</i>' + t + '</a>').join('')).join('') + '<a class="l" href="https://mmalaisse.github.io/App--tude-/" target="_blank" rel="noopener"><i style="background:#1e3a5f">🎓</i>Blocus Hub</a>';
+      n.innerHTML = '<a class="b" href="../hub/"><i>M</i>Ma vie</a><a class="l" href="../hub/"><i style="background:#d9603f">🏠</i>Accueil</a>' + VIE_APPS.map(([g, l]) => '<div class="g">' + g + '</div>' + l.map(([d, c, e, t]) => '<a class="l" href="' + (d === '__blocus' ? 'https://mmalaisse.github.io/App--tude-/" target="_blank" rel="noopener' : '../' + d + '/') + '"' + (d === dir ? ' aria-current="page"' : '') + '><i style="background:' + c + '">' + e + '</i>' + t + '</a>').join('')).join('') ;
       const sc = document.createElement('div'); sc.className = 'vie-scrim';
       const m = document.createElement('button'); m.className = 'vie-menu vie-retour'; m.setAttribute('aria-label', 'Ouvrir le menu des apps'); m.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
       const ferme = () => { n.classList.remove('open'); sc.classList.remove('on'); };
