@@ -148,13 +148,26 @@
   }
 
   // ---------- Sauvegarde manuelle (fichier) ----------
-  function exporter() {
+  // photos et fichiers gardés dans le navigateur (IndexedDB) : ils vont aussi dans la sauvegarde téléchargée
+  const photosDb = () => new Promise((res, rej) => { const r = indexedDB.open('vie-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const lireUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+  async function lirePhotos() {
+    const d = await photosDb(); const l = await new Promise((res, rej) => { const o = []; const t = d.transaction('p'); t.objectStore('p').openCursor().onsuccess = e => { const c = e.target.result; if (c) { o.push([c.key, c.value]); c.continue(); } }; t.oncomplete = () => res(o); t.onerror = () => rej(t.error); });
+    const out = {}; for (const [k, v] of l) out[k] = typeof v === 'string' ? v : { n: v.n, type: v.type, url: await lireUrl(v.blob) }; return out;
+  }
+  async function ecrirePhotos(o) {
+    const l = []; for (const [k, v] of Object.entries(o)) l.push([k, typeof v === 'string' ? v : { n: v.n, type: v.type, blob: await (await fetch(v.url)).blob() }]);
+    const d = await photosDb(); await new Promise((res, rej) => { const t = d.transaction('p', 'readwrite'); for (const [k, v] of l) t.objectStore('p').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  }
+  async function exporter() {
+    const tout = snapshot(); try { tout.__photos = await lirePhotos(); } catch (e) { console.warn(e); }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(tout)], { type: 'application/json' }));
     a.download = 'ma-vie-sauvegarde-' + today() + '.json'; a.click();
   }
   async function importer(file) {
     const j = JSON.parse(await file.text());
+    if (j.__photos) { await ecrirePhotos(j.__photos); delete j.__photos; }
     // accepte aussi le format { "app": { "collection": { id: doc } } }
     const flat = {};
     for (const [k, v] of Object.entries(j)) {

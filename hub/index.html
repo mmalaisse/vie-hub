@@ -269,11 +269,14 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
     <h3 style="margin:18px 0 6px;font:600 16px Inter">Sauvegarde et synchronisation</h3>
     <p class="status" id="syncSt"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="sync">Synchroniser avec Google Drive</button><button class="btn ghost" id="exp">Télécharger une sauvegarde</button><label class="btn ghost" style="font-size:14px;color:inherit">Importer un fichier<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+    <p class="status" style="margin-top:8px">La sauvegarde téléchargée contient tout, photos comprises. En plus, l'app garde toute seule une copie par jour sur cet appareil (14 jours) pour revenir en arrière. Elle ne protège pas si tu perds le téléphone : pour ça, télécharge une sauvegarde ou synchronise.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="copies" aria-label="Copie à restaurer" style="max-width:220px"></select><button class="btn ghost" id="restore">Revenir à cette copie</button></div>
   </details>
 </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="../commun/store.js"></script>
+<script src="../commun/activite.js"></script>
 <script src="../commun/google.js"></script>
 <script src="../commun/objectifs.js"></script>
 <script src="../commun/routine.js"></script>
@@ -519,6 +522,8 @@ function syncSt(){const t=+localStorage.getItem('vie:_sync');$('syncSt').textCon
 let syncing=false;async function syncDrive(interactive){if(syncing||Store.inClaude||!Google.ready)return;syncing=true;try{if(interactive)await Google.connect(true);await Google.sync();syncSt();$('st').textContent='Synchronisé avec Drive';if(interactive){toast('Synchronisé');setTimeout(()=>location.reload(),700)}}catch(e){if(interactive)toast(e.message==='noclient'?'Ajoute d\'abord ton ID client Google':e.message)}syncing=false}
 $('sync').onclick=()=>syncDrive(true);
 $('exp').onclick=()=>Google.exporter();
+const listeCopies=async()=>{try{await Activite.sauver();const l=await Activite.copies();$('copies').innerHTML=l.map(d=>`<option value="${d}">Copie du ${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'})}</option>`).join('')}catch(e){console.warn(e)}};setTimeout(listeCopies,800);
+$('restore').onclick=async()=>{const d=$('copies').value;if(!d||!confirm('Remettre tes données comme dans la copie du '+d+' ? Ce qui a été ajouté depuis sera perdu.'))return;try{await Activite.restaurer(d);location.reload()}catch(e){toast(e.message)}};
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=await Google.importer(f);toast(n+' collections importées');setTimeout(()=>location.reload(),900)}catch(err){toast('Fichier illisible')}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Google.connected)syncDrive()});
 

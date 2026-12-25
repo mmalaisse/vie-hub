@@ -30,6 +30,7 @@ The apps run as a PWA on GitHub Pages (`https://mmalaisse.github.io/vie-hub/hub/
 - `commun/objectifs.js`: the 2027 goals (photo, steps, my notes), the goal sheet opened from any page, the 3 daily actions and the month-by-month goal agenda. Data in `annee2027` (`objectifs`, `photos`, `actions`).
 - `commun/routine.js`: the daily 30-minute routine (10 min clarity in Parole, 10 min translation in Italiano, 10 min calcul), auto-checked from each app's sessions.
 - `commun/cerveau-auto.js`: turns what is written in the apps (goals, dossiers, journal, bilans, library, stories, sport, wishes, trips) into `auto-…` notes of the second brain; a note edited or deleted by hand is left alone.
+- `commun/activite.js`: loaded by every app after `store.js`. Logs each change with its date, draws the month/year calendar at the bottom of each app, keeps one local copy of the data per day (14 kept). A new collection needs a line in its `SRC` table to show up in calendars and in the second brain.
 - `hub/moteur.js`: the in-app daily engine (weather via Open-Meteo, stats, habits, syntheses, pistes, recap).
 - Keys (Gemini, OAuth client ID) are typed by the user in Ma vie → Réglages, stay in localStorage, and are stripped from the sync. Never commit them.
 - Pages load shared files from `../commun/`. Apps without a slug (italien, repas, focus, voyages, journal, style, dossiers, calcul) exist only in the PWA. Focus is kept for the screen-time reminder but is no longer in the menus.
