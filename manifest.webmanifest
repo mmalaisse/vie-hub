@@ -25,6 +25,17 @@
   "id": "./hub/",
   "shortcuts": [
     {
+      "name": "Noter vite",
+      "short_name": "Noter",
+      "url": "./hub/#noter",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Photo de mon repas",
       "short_name": "Repas",
       "url": "./repas/",
@@ -56,17 +67,15 @@
           "sizes": "192x192"
         }
       ]
-    },
-    {
-      "name": "Mes envies",
-      "short_name": "Style",
-      "url": "./style/",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./hub/",
+    "method": "GET",
+    "params": {
+      "title": "titre",
+      "text": "texte",
+      "url": "lien"
+    }
+  }
 }
