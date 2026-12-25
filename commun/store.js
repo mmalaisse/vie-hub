@@ -94,7 +94,7 @@
     for (let a = 0; a < 6; a++) {
       const parts = [{ text: prompt }];
       for (const im of (opts && opts.images) || []) { const m = /^data:([^;]+);base64,(.*)$/.exec(im); if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
-      const body = { contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: (opts && opts.maxTokens) || 4096 } };
+      const body = { contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: Math.max((opts && opts.maxTokens) || 4096, 8192) + a * 4096 } };
       if (opts && opts.json) body.generationConfig.responseMimeType = 'application/json';
       if (search) { body.tools = [{ google_search: {} }]; delete body.generationConfig.responseMimeType; }
       let r;
@@ -103,7 +103,11 @@
       if (r.ok) {
         const j = await r.json();
         const t = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+        const fin = j.candidates?.[0]?.finishReason;
+        // réponse coupée (JSON incomplet) : on réessaie avec plus de place ou un autre modèle
+        if (t && opts && opts.json && fin === 'MAX_TOKENS' && !window.jsonDe(t) && a < 5) { iaErreur = 'Réponse coupée, nouvel essai…'; mi++; continue; }
         if (t) { iaErreur = ''; return t; }
+        if (j.promptFeedback?.blockReason) { iaErreur = 'Gemini a refusé cette photo (' + j.promptFeedback.blockReason + ').'; return null; }
         iaErreur = 'Réponse vide de Gemini.'; mi++; continue;
       }
       const msg = (await r.text()).slice(0, 300);
@@ -137,9 +141,13 @@
         img.src = u;
       });
     }
+    // format que le navigateur ne sait pas redessiner (HEIC…) : on garde le fichier tel quel s'il n'est pas trop lourd
+    function brut(file) {
+      return new Promise((res, rej) => { if (!file || file.size > 8e6 || !/^image\//.test(file.type || 'image/')) return rej(new Error('Photo illisible')); const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('Photo illisible')); fr.readAsDataURL(file); });
+    }
     return {
       reduire,
-      async add(file, o) { const url = await reduire(file, o && o.max, o && o.q); const id = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await tx('readwrite', st => st.put(url, id)); cache[id] = url; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { } return { id, url }; },
+      async add(file, o) { let url; try { url = await reduire(file, o && o.max, o && o.q); } catch (e) { url = await brut(file); } const id = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await tx('readwrite', st => st.put(url, id)); cache[id] = url; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { } return { id, url }; },
       async get(id) { if (!id) return null; if (cache[id]) return cache[id]; const u = await tx('readonly', st => st.get(id)); if (u) cache[id] = u; return u || null; },
       del: id => { delete cache[id]; return tx('readwrite', st => st.delete(id)); },
       // remplit toutes les <img data-ph="id"> d'un bloc
