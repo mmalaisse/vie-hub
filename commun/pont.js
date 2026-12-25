@@ -150,8 +150,8 @@
     const S = document.getElementById('nvS'), T = document.getElementById('nvT');
     document.getElementById('nvF').onsubmit = ev => { ev.preventDefault(); const r = noter(T.value, document.getElementById('nvK').value); if (!r) return; msg(S, r); if (r.endsWith('✓')) { T.value = ''; dispatchEvent(new CustomEvent('objectifs')); semaine(); } };
     document.getElementById('rtQ').oninput = ev => { const q = ev.target.value.trim(), A = (window.Activite && Activite.APPS) || {}; const l = q.length > 1 ? chercher(q) : []; document.getElementById('rtR').innerHTML = l.map(x => `<p><a href="../${DOSSIER[x.app] || x.app}/"><b>${(A[x.app] || ['•', x.app]).join(' ')}</b></a> <small>${esc(x.date)}</small><br>${esc(x.extrait)}</p>`).join('') || (q.length > 1 ? '<p><small>Rien trouvé.</small></p>' : ''); };
-    // arrivée par « Partager vers Ma vie » ou par le raccourci « Noter »
-    const u = new URL(location.href), recu = [u.searchParams.get('titre'), u.searchParams.get('texte'), u.searchParams.get('lien')].filter(Boolean).join(' ').trim();
+    // arrivée par « Partager vers Ma vie », par le raccourci « Noter », ou par Jarvis (#noter=texte, jamais envoyé au serveur)
+    const u = new URL(location.href), recu = [u.searchParams.get('titre'), u.searchParams.get('texte'), u.searchParams.get('lien'), new URLSearchParams(u.hash.slice(1)).get('noter')].filter(Boolean).join(' ').trim();
     if (recu) { T.value = recu.slice(0, 1000); msg(S, 'Reçu d\'une autre appli : choisis où le ranger puis touche « Noter ».'); history.replaceState(null, '', u.pathname); }
     if (recu || location.hash === '#noter') setTimeout(() => { n.scrollIntoView(); T.focus(); }, 500);
   }
