@@ -5,7 +5,7 @@
   const ITEMS = [
     { k: 'clarte', e: '🎙️', t: '10 min de clarté à l\'oral', d: 'Parole : parler clairement, sans tics', u: '../parole-fr/', c: '#be123c',
       auto: ds => Object.values(Store.peek('parolefr', 'sessions') || {}).some(s => s && s.date === ds) },
-    { k: 'trad', e: '🔁', t: '10 min de traduction', d: 'Italiano : cartes, quiz ou discussion', u: '../italien/', c: '#15803d',
+    { k: 'trad', e: '🔁', t: '10 min de traduction', d: 'Italiano : cartes, quiz ou discussion', u: '../../italienapp/', c: '#15803d',
       auto: ds => !!((Store.peek('italien', 'sessions') || {})[ds] || {}).n || Object.values(Store.peek('paroleen', 'sessions') || {}).some(s => s && s.date === ds) },
     { k: 'calcul', e: '🧮', t: '10 min de calcul rapide et mémoire', d: 'Calcul & mémoire', u: '../calcul/', c: '#ca8a04',
       auto: ds => ((Store.peek('calcul', 'sessions') || {})[ds] || {}).min >= 1 }

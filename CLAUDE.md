@@ -33,7 +33,7 @@ The apps run as a PWA on GitHub Pages (`https://mmalaisse.github.io/vie-hub/hub/
 - `commun/activite.js`: loaded by every app after `store.js`. Logs each change with its date, draws the month/year calendar at the bottom of each app, keeps one local copy of the data per day (14 kept). A new collection needs a line in its `SRC` table to show up in calendars and in the second brain.
 - `hub/moteur.js`: the in-app daily engine (weather via Open-Meteo, stats, habits, syntheses, pistes, recap).
 - Keys (Gemini, OAuth client ID) are typed by the user in Ma vie → Réglages, stay in localStorage, and are stripped from the sync. Never commit them.
-- Pages load shared files from `../commun/`. Apps without a slug (italien, repas, focus, voyages, journal, style, dossiers, calcul) exist only in the PWA. Focus is kept for the screen-time reminder but is no longer in the menus.
+- Pages load shared files from `../commun/`. The Italian app lives in its own repository, `mmalaisse/italienapp` (https://mmalaisse.github.io/italienapp/); `italien/` here only forwards to it, and it writes its practice days to `vie:italien:sessions`. Apps without a slug (italien, repas, focus, voyages, journal, style, dossiers, calcul) exist only in the PWA. Focus is kept for the screen-time reminder but is no longer in the menus.
 - Goals, their steps and photos are personal: they come only from the private import file `ma-vie-vision.json` on the user's Drive, never from this repository.
 - `dossiers`: open files (démarches, bank claim, jobs, associations, LinkedIn, lead gen, courses). Its content is personal: it comes only from the private import file `ma-vie-dossiers.json` on the user's Drive, never from this repository.
 
