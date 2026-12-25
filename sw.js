@@ -1,6 +1,6 @@
 // Ma vie — fonctionne hors ligne : réseau d'abord, copie en cache si pas d'internet.
 const C = 'ma-vie-v2';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./hub/', './commun/store.js', './commun/google.js', './manifest.webmanifest', './icons/icon-192.png']).catch(() => {}))); });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.all(['./annee-2027/','./bibliotheque/','./bilan/','./budget/','./calcul/','./cerveau/','./dossiers/','./entretiens/','./focus/','./hub/','./journal/','./parole-en/','./parole-fr/','./repas/','./sport/','./style/','./voyages/','./commun/activite.js','./commun/cerveau-auto.js','./commun/google.js','./commun/objectifs.js','./commun/parole.css','./commun/parole.js','./commun/pont.js','./commun/routine.js','./commun/store.js','./hub/moteur.js','./manifest.webmanifest','./icons/icon-192.png'].map(u => c.add(u).catch(() => {}))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

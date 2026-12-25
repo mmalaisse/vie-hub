@@ -128,6 +128,17 @@
     const n = boite('noter', `<h2>✍️ Noter vite</h2><form class="r" id="nvF"><input class="g" id="nvT" placeholder="12 € pizza · course 5 km 30 min · appeler papa · une idée…" aria-label="Noter vite"><select id="nvK" aria-label="Où ranger">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><button class="v">Noter</button></form><small id="nvS" role="status"></small>
       <div class="r" style="margin-top:10px"><input class="g" id="rtQ" type="search" placeholder="🔍 Retrouver dans toutes mes apps…" aria-label="Retrouver"></div><div class="res" id="rtR"></div>`);
     avant ? hote.insertBefore(n, avant) : hote.prepend(n);
+    // ---- ma semaine : ce qui a été fait, comparé à la semaine passée ----
+    const w = boite('semaine', ''); avant ? hote.insertBefore(w, avant) : hote.prepend(w);
+    const semaine = () => {
+      if (!window.Activite) return; const lundi = new Date(); lundi.setHours(12); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
+      const avantL = new Date(lundi); avantL.setDate(avantL.getDate() - 7); const d1 = jour(lundi), d0 = jour(avantL), tout = Activite.items();
+      const cur = tout.filter(x => x.date >= d1), old = tout.filter(x => x.date >= d0 && x.date < d1), par = {};
+      for (const x of cur) (par[x.app] = par[x.app] || new Set()).add(x.date);
+      const jours = l => new Set(l.map(x => x.date)).size;
+      w.innerHTML = `<h2>📊 Ma semaine</h2><small>${jours(cur)} jour(s) actif(s) sur 7 · semaine passée : ${jours(old)}</small><div class="r" style="margin-top:8px">${Object.entries(par).sort((a, b) => b[1].size - a[1].size).map(([k, v]) => `<a class="p" href="../${DOSSIER[k] || (k === 'annee2027' ? 'annee-2027' : k)}/">${(Activite.APPS[k] || ['•', k]).join(' ')} · ${v.size} j</a>`).join('') || '<small>Rien encore cette semaine. Commence par « Noter vite ».</small>'}</div>`;
+    };
+    semaine(); w.rafraichir = semaine;
     const liens = () => Object.entries(P('hub', 'liens')).filter(([, v]) => v && /^https?:\/\//.test(v.u));
     const a = boite('applis', `<h2>🔗 Mes applis</h2><div class="r" id="apL"></div><details style="margin-top:8px"><summary>Ajouter une appli ou un site</summary><form class="r" id="apF" style="margin-top:8px"><input id="apN" placeholder="Nom (ex. Strava)" aria-label="Nom" required><input class="g" id="apU" type="url" placeholder="https://…" aria-label="Adresse" required><button>Ajouter</button></form></details>
       <div class="r" style="margin-top:10px"><button id="icsB">📅 Mettre objectifs et routine dans mon calendrier</button></div><small>Télécharge un fichier à ouvrir avec ton agenda. Sur Android, tu peux aussi « Partager » un texte ou un lien depuis n'importe quelle appli vers Ma vie (app installée).</small>`);
@@ -138,7 +149,7 @@
     document.getElementById('apF').onsubmit = ev => { ev.preventDefault(); const u = document.getElementById('apU').value.trim(); if (!/^https?:\/\//.test(u)) return; Store.put('liens', id(), { n: document.getElementById('apN').value.trim(), u }).then(rendre); ev.target.reset(); };
     document.getElementById('icsB').onclick = () => telecharger('ma-vie.ics', ics(), 'text/calendar');
     const S = document.getElementById('nvS'), T = document.getElementById('nvT');
-    document.getElementById('nvF').onsubmit = ev => { ev.preventDefault(); const r = noter(T.value, document.getElementById('nvK').value); if (!r) return; msg(S, r); if (r.endsWith('✓')) { T.value = ''; dispatchEvent(new CustomEvent('objectifs')); } };
+    document.getElementById('nvF').onsubmit = ev => { ev.preventDefault(); const r = noter(T.value, document.getElementById('nvK').value); if (!r) return; msg(S, r); if (r.endsWith('✓')) { T.value = ''; dispatchEvent(new CustomEvent('objectifs')); semaine(); } };
     document.getElementById('rtQ').oninput = ev => { const q = ev.target.value.trim(), A = (window.Activite && Activite.APPS) || {}; const l = q.length > 1 ? chercher(q) : []; document.getElementById('rtR').innerHTML = l.map(x => `<p><a href="../${DOSSIER[x.app] || x.app}/"><b>${(A[x.app] || ['•', x.app]).join(' ')}</b></a> <small>${esc(x.date)}</small><br>${esc(x.extrait)}</p>`).join('') || (q.length > 1 ? '<p><small>Rien trouvé.</small></p>' : ''); };
     // arrivée par « Partager vers Ma vie » ou par le raccourci « Noter »
     const u = new URL(location.href), recu = [u.searchParams.get('titre'), u.searchParams.get('texte'), u.searchParams.get('lien')].filter(Boolean).join(' ').trim();
