@@ -159,11 +159,11 @@
   function monterCerveau(hote) {
     const s = boite('exporte', `<h2>📤 Sortir mon cerveau</h2><div class="r"><button id="mdB">Télécharger tout en un fichier texte</button></div><small>Pour le donner à Claude ou à une autre IA.</small>
       <details style="margin-top:12px" ${G().repo ? '' : 'open'}><summary>Envoyer vers mon dépôt GitHub privé</summary>
-      <ol style="padding-left:18px;margin:8px 0"><li>Crée un dépôt <b>privé</b> : <a href="https://github.com/new?name=second-cerveau&visibility=private" target="_blank" rel="noopener">second-cerveau</a>.</li><li>Crée un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">jeton « fine-grained »</a> : « Only select repositories » → ce dépôt seulement ; permission <b>Contents → Read and write</b>.</li><li>Colle-le ici. Il reste sur cet appareil.</li></ol>
+      <ol style="padding-left:18px;margin:8px 0"><li>Crée un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">jeton « fine-grained »</a> : « Only select repositories » → ce dépôt seulement ; permission <b>Contents → Read and write</b>.</li><li>Colle-le ici. Il reste sur cet appareil.</li></ol>
       <form class="r" id="ghF"><input class="g" id="ghR" placeholder="tonpseudo/second-cerveau" aria-label="Dépôt" value="${esc(G().repo || 'mmalaisse/second-cerveau')}"><input class="g" id="ghT" type="password" placeholder="${G().token ? 'Jeton enregistré' : 'github_pat_…'}" aria-label="Jeton" autocomplete="off"><button class="v">Envoyer</button><button type="button" id="ghX">Oublier le jeton</button></form></details><small id="ghS" role="status">${localStorage.getItem('vie:_ghdate') ? 'Dernier envoi : ' + esc(localStorage.getItem('vie:_ghdate')) : ''}</small>`);
     const apres = document.getElementById('activite'); apres ? hote.insertBefore(s, apres) : hote.appendChild(s);
     const S = document.getElementById('ghS');
-    const lance = async () => { msg(S, 'Envoi…'); try { msg(S, (await envoyer()) + ' notes envoyées ✓ (ensuite : une fois par jour, à l\'ouverture)'); } catch (e) { msg(S, e.message); } };
+    const lance = async () => { msg(S, 'Envoi…'); try { msg(S, (await envoyer()) + ' notes envoyées ✓ (ensuite : tous les 2 jours, à l\'ouverture)'); } catch (e) { msg(S, e.message); } };
     document.getElementById('mdB').onclick = () => { const f = fichiers(); telecharger('second-cerveau-' + jour() + '.md', Object.entries(f).filter(([p]) => p.startsWith('notes/')).map(([, t]) => t.replace(/^---[\s\S]*?---\n/, '')).join('\n---\n'), 'text/markdown'); };
     document.getElementById('ghF').onsubmit = ev => { ev.preventDefault(); const r = document.getElementById('ghR').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''), t = document.getElementById('ghT').value.trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return msg(S, 'Écris le dépôt sous la forme pseudo/nom.'); localStorage.setItem('vie:_ghrepo', r); if (t) localStorage.setItem('vie:_ghtoken', t); document.getElementById('ghT').value = ''; lance(); };
     document.getElementById('ghX').onclick = () => { localStorage.removeItem('vie:_ghtoken'); msg(S, 'Jeton effacé de cet appareil.'); };
@@ -174,7 +174,7 @@
     const hote = document.querySelector('.wrap'); if (!hote) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     app === 'hub' ? monterHub(hote) : monterCerveau(hote);
-    if (G().token && G().repo && localStorage.getItem('vie:_ghdate') !== jour() && navigator.onLine) envoyer().catch(e => console.warn(e));
+    if (G().token && G().repo && (!localStorage.getItem('vie:_ghdate') || Date.now() - new Date(localStorage.getItem('vie:_ghdate') + 'T00:00') >= 2 * 864e5) && navigator.onLine) envoyer().then(() => dispatchEvent(new Event('envoye'))).catch(e => console.warn(e));
   }, 600);
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', demarre) : demarre();
 })();

@@ -257,7 +257,7 @@ body.vie-on nav.side h1{display:none}body.vie-on nav.side a{flex:none}
 .vie-menu{display:none}
 .vie-scrim{position:fixed;inset:0;background:#0006;z-index:65;display:none}
 @media(max-width:1100px) and (min-width:721px){.vie-side{width:200px}body.vie-on{padding-left:200px}}
-@media(max-width:720px){body.vie-on{padding-left:0}.vie-side{transform:translateX(-102%);transition:transform .25s;width:min(290px,86vw);box-shadow:20px 0 60px #0006}.vie-side.open{transform:none}.vie-scrim.on{display:block}
+@media(max-width:720px){body.vie-on{padding-left:0}.vie-side{transform:translateX(-102%);transition:transform .25s;width:min(290px,86vw);box-shadow:none}.vie-side.open{transform:none;box-shadow:20px 0 60px #0006}.vie-scrim.on{display:block}
 .vie-menu{display:flex;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:50px;height:50px;align-items:center;justify-content:center;background:#15161ae8;color:#fff;border:0;border-radius:50%;box-shadow:0 6px 20px #0003;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}}
 @media print{.vie-side,.vie-menu{display:none}body.vie-on{padding-left:0}}`;
       document.head.appendChild(css);
