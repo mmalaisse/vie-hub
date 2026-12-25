@@ -83,7 +83,7 @@
       out[f] = `---\ntitre: ${JSON.stringify(String(n.titre))}\ndate: ${n.date || ''}\ncategorie: ${n.categorie || ''}\ntags: ${JSON.stringify(n.tags || [])}\n---\n\n# ${n.titre}\n\n${n.texte || ''}\n`;
       (index[cat] = index[cat] || []).push(`- [${n.titre}](${encodeURI(f)})`);
     }
-    out['README.md'] = '# Mon second cerveau\n\nRempli automatiquement depuis Ma vie. Ne pas rendre ce dépôt public.\n\n' + Object.keys(index).sort().map(c => '## ' + c + '\n' + index[c].sort().join('\n')).join('\n\n') + '\n';
+    out['README.md'] = '# Mon second cerveau\n\nRempli automatiquement depuis Ma vie. Ne pas rendre ce dépôt public.\n\nLes notes venues de Claude sont dans [claude/](claude/).\n\n' + Object.keys(index).sort().map(c => '## ' + c + '\n' + index[c].sort().join('\n')).join('\n\n') + '\n';
     out['CLAUDE.md'] = '# Second cerveau\n\nNotes personnelles de l\'utilisateur, en français, dans `notes/<catégorie>/`. `README.md` sert d\'index ; les notes « Tout ce que j\'ai fait » donnent le détail jour par jour.\n\n- Lis les notes avant de répondre à une question sur sa vie, ses objectifs ou ses projets.\n- Ce dépôt est réécrit par l\'app : ajoute tes propres notes dans `claude/`, pas dans `notes/`.\n- Le contenu est privé : ne le copie nulle part ailleurs sans son accord.\n';
     return out;
   }
