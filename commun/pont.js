@@ -81,10 +81,9 @@
       if (!n || !n.titre) continue; const cat = nomFichier(n.categorie || 'divers');
       const f = 'notes/' + cat + '/' + nomFichier(n.titre) + '-' + nomFichier(k).slice(-10) + '.md';
       out[f] = `---\ntitre: ${JSON.stringify(String(n.titre))}\ndate: ${n.date || ''}\ncategorie: ${n.categorie || ''}\ntags: ${JSON.stringify(n.tags || [])}\n---\n\n# ${n.titre}\n\n${n.texte || ''}\n`;
-      (index[cat] = index[cat] || []).push(`- [${n.titre}](${encodeURI(f)})`);
+      (index[cat] = index[cat] || []).push(`- [${n.titre}](${encodeURI(f.slice(6))})`);
     }
-    out['README.md'] = '# Mon second cerveau\n\nRempli automatiquement depuis Ma vie. Ne pas rendre ce dépôt public.\n\nLes notes venues de Claude sont dans [claude/](claude/).\n\n' + Object.keys(index).sort().map(c => '## ' + c + '\n' + index[c].sort().join('\n')).join('\n\n') + '\n';
-    out['CLAUDE.md'] = '# Second cerveau\n\nNotes personnelles de l\'utilisateur, en français, dans `notes/<catégorie>/`. `README.md` sert d\'index ; les notes « Tout ce que j\'ai fait » donnent le détail jour par jour.\n\n- Lis les notes avant de répondre à une question sur sa vie, ses objectifs ou ses projets.\n- Ce dépôt est réécrit par l\'app : ajoute tes propres notes dans `claude/`, pas dans `notes/`.\n- Le contenu est privé : ne le copie nulle part ailleurs sans son accord.\n';
+    out['notes/README.md'] = '# Notes venues de Ma vie\n\nRéécrites par l\'app : ne pas les modifier ici.\n\n' + Object.keys(index).sort().map(c => '## ' + c + '\n' + index[c].sort().join('\n')).join('\n\n') + '\n';
     return out;
   }
 
@@ -106,11 +105,11 @@
     const base = (await gh('/git/commits/' + ref.object.sha)).tree.sha;
     const presents = new Set((await gh('/git/trees/' + base + '?recursive=1')).tree.map(x => x.path));
     const tree = Object.entries(f).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content }))
-      .concat(avant.filter(p => !f[p] && presents.has(p)).map(path => ({ path, mode: '100644', type: 'blob', sha: null })));
+      .concat(avant.filter(p => p.startsWith('notes/') && !f[p] && presents.has(p)).map(path => ({ path, mode: '100644', type: 'blob', sha: null })));
     const t = await gh('/git/trees', 'POST', { base_tree: base, tree });
     if (t.sha !== base) { const c = await gh('/git/commits', 'POST', { message: 'Mise à jour du ' + jour(), tree: t.sha, parents: [ref.object.sha] }); await gh('/git/refs/heads/' + br, 'PATCH', { sha: c.sha }); }
     localStorage.setItem('vie:_ghpaths', JSON.stringify({ [G().repo]: Object.keys(f) })); localStorage.setItem('vie:_ghdate', jour());
-    return Object.keys(f).length - 2;
+    return Object.keys(f).length - 1;
   }
 
   // ---------- affichage ----------
