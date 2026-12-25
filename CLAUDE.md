@@ -43,8 +43,10 @@ The apps run as a PWA on GitHub Pages (`https://mmalaisse.github.io/vie-hub/hub/
 Artifacts are flat: copy the app's `index.html` and the `commun/` files it loads into a temp folder, rewrite `../commun/x` to `x` (sed), then `publish_files` all of them at the root. Keep the capabilities already declared (db, sample, mcp, assets, speech).
 
 ## Protocol for every conversation
-1. At the start, read the second brain (`db_list` on `notes`, slug 4c662aee-…) for context.
-2. At the end, add or complete the notes that changed (one note per topic, short kebab-case id, `categorie` in moi|objectifs|projets|sante|etudes|idees|decisions). Then write `conversations/<AAAA-MM-JJ>` with a 2-sentence summary.
-3. If you build a new app, add a green button to the hub (`APPS` list in `hub/index.html`) and a row to the table above.
+1. Read this file, then only the files the request touches. Do not read the whole repository or the second brain unless the request needs it.
+2. Work and push on `main` (the live site), without a pull request. Test with Playwright on desktop and phone widths, with no console errors, before pushing; then check the live page.
+3. If you build a new app, add a green button to the hub (`APPS` list in `hub/index.html`), a row to the table above and its folder to the list in `sw.js`.
+4. When a change alters how things work, update this file in one or two lines, so that the next conversation starts from here.
+5. The second brain (`cerveau/` page aside) is developed in its own private repository, `mmalaisse/second-cerveau`.
 
-A scheduled task "Ma vie — mise à jour du matin" runs every day at 6:41 Europe/Brussels. It writes the hub's recaps, meteo, syntheses and pistes, and updates the second brain.
+The apps on GitHub Pages update without Claude. The Claude artifact versions are an old backup: do not republish them unless asked.
