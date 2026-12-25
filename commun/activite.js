@@ -127,7 +127,7 @@
   }
 
   function monter() {
-    if (boite || !(Store.app in APPS)) return;
+    if (boite || Store.app === 'cerveau' || !(Store.app in APPS)) return;
     const hote = document.querySelector('.wrap') || document.querySelector('main'); if (!hote) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     boite = document.createElement('section'); boite.className = 'act'; boite.id = 'activite'; hote.appendChild(boite);
