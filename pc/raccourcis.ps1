@@ -12,7 +12,7 @@
   try {
     $id = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice').ProgId
     $cmd = (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\$id\shell\open\command").'(default)'
-    if ($cmd -match '^"([^"]+\.exe)"' -and (Split-Path $Matches[1] -Leaf) -match '^(chrome|msedge|brave|vivaldi)\.exe$') { $exe = $Matches[1] }
+    if ($cmd -match '^"([^"]+[\\/](chrome|msedge|brave|vivaldi)\.exe)"') { $exe = $Matches[1] }
   } catch { }
 
   $shell = New-Object -ComObject WScript.Shell
