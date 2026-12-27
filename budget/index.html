@@ -57,7 +57,7 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
 .empty{color:var(--mute);padding:10px 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-</style>
+[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -111,6 +111,9 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
         <label style="flex:1 1 160px">Revenus du mois (€)<br><span class="sub" style="font-size:13px">bourse Erasmus, parents, job…</span><input id="income" inputmode="decimal" class="num"></label>
         <label style="flex:1 1 160px">À mettre de côté (€)<br><span class="sub" style="font-size:13px">pour les voyages</span><input id="save" inputmode="decimal" class="num"></label>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="varie" style="width:20px;height:20px;flex:none"> Mes revenus changent chaque mois (babysitting, petits jobs)</label>
+      <div id="rentrees" hidden><h3 style="font:600 16px Inter;margin:16px 0 6px">Argent reçu ce mois-ci</h3><div id="rlist"></div>
+        <div class="row" style="margin-top:8px"><input id="rnom" placeholder="Babysitting" aria-label="D'où vient l'argent"><input id="rmt" inputmode="decimal" placeholder="€" aria-label="Montant reçu" style="flex:0 1 100px"><button class="btn ghost" id="radd">Ajouter</button></div></div>
       <h3 style="font:600 16px Inter;margin:16px 0 6px">Frais fixes chaque mois</h3>
       <div id="fixes"></div>
       <div class="row" style="margin-top:8px"><input id="fxname" placeholder="Loyer, abonnement ATM, téléphone…" aria-label="Nom du frais fixe"><input id="fxamt" inputmode="decimal" placeholder="€" aria-label="Montant du frais fixe" style="flex:0 1 100px"><button class="btn ghost" id="fxadd">Ajouter</button></div>
@@ -149,13 +152,14 @@ $('date').value=today();
 function monthData(){const m=mk(cur);return Object.entries(D).filter(([,d])=>(d.date||'').startsWith(m)).sort((a,b)=>b[1].date.localeCompare(a[1].date)||(b[1].t||0)-(a[1].t||0))}
 function render(){
   $('mlabel').textContent=cur.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-  const inc=num(S.revenus),sav=num(S.epargne),fix=Object.values(F).reduce((a,f)=>a+num(f.montant),0);
+  const rec=Object.entries(S.rentrees||{}).filter(([,r])=>(r.date||'').startsWith(mk(cur)));
+  const inc=S.variables?rec.reduce((a,[,r])=>a+num(r.montant),0):num(S.revenus),sav=num(S.epargne),fix=Object.values(F).reduce((a,f)=>a+num(f.montant),0);
   const budget=inc-sav-fix;const list=monthData();const spent=list.reduce((a,[,d])=>a+num(d.montant),0);const left=budget-spent;
   const now=new Date(),isCur=mk(now)===mk(cur);const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
   const daysLeft=isCur?dim-now.getDate()+1:(cur>now?dim:0);
   const spentToday=isCur?list.filter(([,d])=>d.date===today()).reduce((a,[,d])=>a+num(d.montant),0):0;
   $('k-budget').textContent=inc?eur0(budget):'—';$('k-spent').textContent=eur0(spent);$('k-left').textContent=inc?eur0(left):'—';
-  if(!inc){$('perday').textContent='—';$('perdaytxt').textContent='';$('bartxt').textContent='Entre tes revenus du mois plus bas pour commencer.';$('barfill').style.width='0'}
+  if(!inc){$('perday').textContent='—';$('perdaytxt').textContent='';$('bartxt').textContent=S.variables?'Ajoute l\'argent reçu ce mois-ci plus bas : ton budget du jour se calcule dessus.':'Entre tes revenus du mois plus bas pour commencer.';$('barfill').style.width='0'}
   else{
     const per=daysLeft?(left+spentToday)/daysLeft-spentToday:0;
     $('perday').textContent=daysLeft?eur0(Math.max(per,0)):eur0(left);
@@ -171,6 +175,8 @@ function render(){
   $('bycat').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="cat"><span>${esc(CL[k]||k)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="num">${eur0(v)}</span></div>`).join(''):'<p class="empty">Pas encore de dépense ce mois-ci.</p>';
   $('list').innerHTML=list.length?list.map(([id,d])=>`<div class="l"><small>${d.date.slice(8)}/${d.date.slice(5,7)}</small><span>${d.photo?`<img data-ph="${esc(d.photo)}" alt="Ticket">`:''}${esc((CL[d.categorie]||'').split(' ')[0])} ${esc(d.note||CL[d.categorie]?.slice(2)||'')}</span><b>${eur(num(d.montant))}</b><button class="x" data-id="${id}" aria-label="Supprimer">×</button></div>`).join('')+`<div class="l"><small></small><b>TOTAL</b><b>${eur(spent)}</b><span></span></div>`:'<p class="empty">Aucune dépense ce mois-ci.</p>';Photos.hydrate($('list'));
   $('fixes').innerHTML=Object.entries(F).map(([id,f])=>`<div class="fix"><span>${esc(f.nom)}</span><span class="num">${eur0(num(f.montant))}</span><button class="x" data-fx="${id}" aria-label="Supprimer ${esc(f.nom)}">×</button></div>`).join('')||'<p class="empty">Aucun frais fixe.</p>';
+  $('varie').checked=!!S.variables;$('rentrees').hidden=!S.variables;$('income').closest('label').hidden=!!S.variables;
+  $('rlist').innerHTML=rec.map(([id,r])=>`<div class="fix"><span>${esc(r.nom||'Reçu')} <small class="sub">${r.date.slice(8)}/${r.date.slice(5,7)}</small></span><span class="num">${eur0(num(r.montant))}</span><button class="x" data-rx="${id}" aria-label="Supprimer">×</button></div>`).join('')||'<p class="empty">Rien reçu pour l\'instant.</p>';
   // cagnotte
   const g=num(S.objectifMontant),saved=num(S.cagnotte);
   $('goaltxt').textContent=g?`${eur0(saved)} / ${eur0(g)}`:eur0(saved);
@@ -200,6 +206,9 @@ $('list').onclick=async e=>{const im=e.target.closest('img[data-ph]');if(im){win
 $('fixes').onclick=async e=>{const b=e.target.closest('[data-fx]');if(!b)return;delete F[b.dataset.fx];render();await Store.del('fixes',b.dataset.fx)};
 $('fxadd').onclick=async()=>{const n=$('fxname').value.trim(),m=num($('fxamt').value);if(!n||!m)return;const id=Store.id();F[id]={nom:n,montant:m};$('fxname').value='';$('fxamt').value='';render();await Store.put('fixes',id,F[id])};
 $('income').onchange=()=>{S.revenus=num($('income').value);render();saveS()};
+$('varie').onchange=()=>{S.variables=$('varie').checked;render();saveS()};
+$('radd').onclick=()=>{const m=num($('rmt').value);if(!m){$('rmt').focus();return}const d=mk(cur)===mk(new Date())?today():mk(cur)+'-01';S.rentrees={...(S.rentrees||{}),[Store.id()]:{nom:$('rnom').value.trim()||'Babysitting',montant:m,date:d}};$('rnom').value='';$('rmt').value='';render();saveS();toast('Reçu : '+eur(m))};
+$('rlist').onclick=e=>{const b=e.target.closest('[data-rx]');if(!b)return;const r={...S.rentrees};delete r[b.dataset.rx];S.rentrees=r;render();saveS()};
 $('save').onchange=()=>{S.epargne=num($('save').value);render();saveS()};
 $('gsave').onclick=()=>{S.objectifNom=$('gname').value.trim();S.objectifMontant=num($('gamt').value);render();saveS();toast('Objectif enregistré')};
 $('gin').onchange=()=>{S.cagnotte=num($('gin').value);render();saveS()};
@@ -208,8 +217,8 @@ $('prev').onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $('next').onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
 $('ask').onclick=async()=>{const b=$('ask');b.disabled=true;b.textContent='L’IA regarde…';
   const list=monthData().map(([,d])=>`${d.date} ${CL[d.categorie]} ${d.montant}€ ${d.note||''}`).join('\n');
-  const t=await askClaude(`Tu aides un étudiant belge en Erasmus à Milan à tenir son budget. Mois : ${$('mlabel').textContent}. Revenus ${num(S.revenus)} €, épargne voulue ${num(S.epargne)} €, frais fixes : ${Object.values(F).map(f=>f.nom+' '+f.montant+'€').join(', ')||'aucun'}. Objectif voyage : ${S.objectifNom||'aucun'} ${S.objectifMontant||''}. Dépenses :\n${list||'aucune'}\n\nRéponds en français, tutoiement, 6 lignes maximum : 1) où part l'argent, 2) une alerte s'il y en a une, 3) deux astuces concrètes et locales à Milan pour économiser sur ses plus grosses catégories (ex. abonnement ATM étudiant, aperitivo, marchés), 4) une phrase d'encouragement. Pas de titres ni de markdown.`);
-  b.disabled=false;b.textContent='Analyser mon mois';const a=$('advice');a.hidden=false;a.textContent=t||'IA indisponible : ajoute ta clé Gemini gratuite dans Ma vie → Réglages. Ajoute ta clé Gemini gratuite dans Ma vie → Réglages.'};
+  const t=await askClaude(`Tu aides un étudiant belge en Erasmus à Milan à tenir son budget. Mois : ${$('mlabel').textContent}. Revenus ${S.variables?'irréguliers, reçu ce mois '+Object.values(S.rentrees||{}).filter(r=>(r.date||'').startsWith(mk(cur))).reduce((a,r)=>a+num(r.montant),0):num(S.revenus)} €, épargne voulue ${num(S.epargne)} €, frais fixes : ${Object.values(F).map(f=>f.nom+' '+f.montant+'€').join(', ')||'aucun'}. Objectif voyage : ${S.objectifNom||'aucun'} ${S.objectifMontant||''}. Dépenses :\n${list||'aucune'}\n\nRéponds en français, tutoiement, 6 lignes maximum : 1) où part l'argent, 2) une alerte s'il y en a une, 3) deux astuces concrètes et locales à Milan pour économiser sur ses plus grosses catégories (ex. abonnement ATM étudiant, aperitivo, marchés), 4) une phrase d'encouragement. Pas de titres ni de markdown.`);
+  b.disabled=false;b.textContent='Analyser mon mois';const a=$('advice');a.hidden=false;a.textContent=t||'IA indisponible : ajoute ta clé Gemini gratuite dans Ma vie → Réglages.'};
 
 (async()=>{
   [D,F]=await Promise.all([Store.list('depenses'),Store.list('fixes')]);

@@ -106,7 +106,6 @@ label{font-size:13px;color:var(--mute);display:block}
  .mode{padding:12px 14px}.mode .mtop{flex-wrap:nowrap}.mode .mtop b{font-size:15px}.mode #modeD{font-size:12px}.seg2 button{padding:6px 10px;font-size:13px;min-height:36px}
  .brief .note{padding:14px}.brief .note p{line-height:1.5;font-size:15px}
  .brief .btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
- h1,#hello{font-size:34px!important}
 }
 .mode{margin:14px 0}.mode.vac{background:linear-gradient(120deg,#e0f2fe,#fef3c7);border-color:#bae6fd}
 @media (prefers-color-scheme:dark){.mode.vac{background:linear-gradient(120deg,#0c4a6e,#713f12)}}
@@ -150,7 +149,6 @@ label{font-size:13px;color:var(--mute);display:block}
 .collage>*:hover .x,.collage>*:focus-within .x{opacity:1}
 .obj2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}@media(max-width:860px){.obj2{grid-template-columns:minmax(0,1fr)}}
 .kicker{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!important;letter-spacing:-.01em}
 @media(max-width:1100px) and (min-width:721px){.shell{grid-template-columns:200px minmax(0,1fr)!important}}
 @media(max-width:720px){
   .shell{grid-template-columns:minmax(0,1fr)}
@@ -161,8 +159,35 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
   .topbar button{border:0;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;width:44px;height:44px;font-size:20px;cursor:pointer}
   .topbar b{font:600 16px Inter}
   .collage{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(40px,11vw,58px);border-radius:14px;gap:4px}.collage .t{padding:7px;font-size:12px}.collage .t b{font-size:16px}.collage .t span{font-size:20px;top:5px;left:7px}
-  header #hello{font-size:40px!important}
 }
+
+/* ---- accueil : météo, prochains événements, grand agenda ---- */
+.haut{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-radius:22px;overflow:hidden;background:#17324d;color:#f2f6fa}
+.haut .hm{padding:clamp(18px,3vw,32px)}.haut .hp{background:#0f2438;padding:clamp(18px,3vw,28px)}
+.haut p{margin:0}.haut .hr{display:flex;justify-content:space-between;gap:12px}.haut .hr p{font-size:15px;color:#b9cadb}.haut .status{color:#b9cadb}
+#hello{font-size:17px;margin-top:10px!important;font-weight:600}
+#phrase{font:400 clamp(34px,4.6vw,56px)/1.04 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;margin:4px 0 18px;text-wrap:balance}
+.wid{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.wid>div:last-child{flex:1 1 200px}.haut .temp{font-size:44px}.haut .temp small{color:#b9cadb}#sky{font-weight:600}#wtip{color:#d5e0ea}
+.haut .hours div{background:#ffffff14}.haut #tmrw{margin:12px 0 0}.haut .chips span{background:#ffffff1f;color:#fff}.haut #install{margin-top:12px}
+.hp h2{font-size:18px}.hp ul{list-style:none;margin:0;padding:0}.hp li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #ffffff1f;font-size:15.5px;line-height:1.35}
+.hp li time{color:#ffd08a;font-weight:600;font-size:14px}.hp li small{display:block;color:#b9cadb;font-size:13px}.hp li.k-exam span{font-weight:700}.hp li.vide{display:block;color:#b9cadb}.hp li .btn{background:#ffd08a;color:#17324d}
+.gag{margin-top:16px;padding:clamp(12px,2vw,22px)}.agh{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}.agh h2{margin:0}.agh>b{font-weight:600;color:var(--mute)}.agh .nav{margin-left:auto;display:flex;gap:6px}
+.agc{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px}
+.agr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.agr>*{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.jn{padding:6px 8px;font-size:13px;color:var(--mute);font-weight:600}
+.jr{appearance:none;background:none;border-top:0;border-left:0;color:inherit;font:inherit;text-align:left;min-height:112px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.jr i{font-style:normal;font-weight:600;font-size:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}.jr.auj i{background:var(--green);color:#fff}.jr.hors{color:var(--mute);background:light-dark(#f7f2ea,#191613)}
+.jr:hover{background:light-dark(#f3ece2,#2a2620)}.jr[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}.jr small{color:var(--mute);font-size:12px}
+.ev{--e:#3f6f95;display:block;font-size:12.5px;line-height:1.3;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--e) 14%,transparent);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.k-exam{--e:#c4462c}.k-voy{--e:#0e7490}.k-obj{--e:#7c3aed}.k-tache{--e:#57534e}.k-libre{--e:#a69d91}.ev.k-exam{background:#c4462c;color:#fff;font-weight:600}
+.agd h3{font:600 17px Inter;margin:4px 0 8px}.agd h3::first-letter{text-transform:uppercase}.lg{--e:#3f6f95;display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}.lg time{color:color-mix(in srgb,var(--e) 80%,var(--ink));font-weight:600;font-size:14px}.lg small{display:block;color:var(--mute)}#agJ{max-height:520px;overflow:auto;margin-bottom:10px}
+.semj{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.sj{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:12px;background:light-dark(#f7f2ea,#24201b)}.sj.auj{box-shadow:inset 0 0 0 2px var(--green)}.sj.passe{opacity:.6}.sj>b{font-size:14px}
+.titre{margin:26px 0 10px}.faire,.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.g3{margin-top:16px}#routine>div{margin-top:0!important}.faire h3,.g3 h3{font-size:16px;color:var(--ink)}
+@media(max-width:1000px){.faire,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.agc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.haut,.faire,.g3{grid-template-columns:minmax(0,1fr)}.jr{min-height:58px;padding:4px 2px;align-items:center}.jr .ev{width:80%;height:5px;padding:0;font-size:0;background:var(--e)!important;border-radius:3px}.jr small{font-size:0;height:0}.jn{padding:6px 0;text-align:center;font-size:12px}
+ .semj{grid-template-columns:minmax(0,1fr)}.sj{flex-direction:row;flex-wrap:wrap;align-items:baseline}.sj>b{flex:0 0 62px}.sj .ev{max-width:calc(100% - 70px)}.agh .nav{margin-left:0;width:100%}.agh .nav #agA{flex:1}.agh .nav button{min-height:44px;min-width:52px}}
+.gd{border:0;border-radius:20px;padding:22px;width:min(600px,94vw);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink)}.gd::backdrop{background:#0007}.gd ol{padding-left:22px;margin:12px 0}.gd li{margin:0 0 14px}.gd .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.gd a{color:var(--acc)}.gd a.btn{color:var(--card)}#gQr{width:min(280px,100%);background:#fff;border-radius:12px;margin:12px 0}#gQr svg{display:block;width:100%;height:auto}
+.todo a,.todo button.l{color:var(--acc);font:600 14px Inter;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -173,29 +198,40 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
   <div class="bottom"><a href="#rapCard" data-open="rapCard"><i style="--c:#444">🔔</i>Notifications</a><a href="#cfgSet" data-open="cfgSet"><i style="--c:#444">⚙️</i>Réglages</a></div></nav>
 <div class="wrap">
   <section class="collage" id="collage" aria-label="Mes objectifs en photos"></section>
-  <header>
-    <div><p class="kicker" id="date" style="margin:0 0 4px"></p><h1 id="hello">Bonjour</h1></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="status" id="st">Chargement…</span><button class="btn sm ghost" id="install" hidden>Installer l'app</button></div>
-  </header>
-
-  <section class="brief" aria-label="Ton briefing du jour">
-    <div>
-      <div class="time" id="clock">7:00</div>
-      <div class="chips" id="chips"></div>
-      
-      <div class="chips"><button class="btn ghost sm" id="redo" style="color:#2a140c">Refaire le récap</button><button class="btn ghost sm" id="listen" style="color:#2a140c">🔊 Écouter</button><button class="btn ghost sm" id="gconn" style="color:#2a140c" hidden>Connecter Google</button></div>
+  <section class="haut" aria-label="Aujourd'hui">
+    <div class="hm">
+      <div class="hr"><p id="date"></p><span class="status" id="st">Chargement…</span></div>
+      <p id="hello">Bonjour</p>
+      <h1 id="phrase">Aujourd'hui</h1>
+      <div class="wid"><div class="temp" id="temp">–</div><div><p id="sky"></p><p id="wtip"></p></div></div>
+      <div class="hours" id="hours"></div>
+      <p class="status" id="tmrw"></p>
+      <div class="chips" id="chips"></div><button class="btn sm ghost" id="install" hidden>Installer l'app</button>
     </div>
-    <div class="note"><b>Aujourd'hui</b><p id="recap">Je prépare ton récap…</p><p class="status" id="recapSrc" style="color:#7a5a48"></p></div>
+    <div class="hp"><h2>Prochains événements</h2><ul id="prochains"></ul></div>
   </section>
 
+  <section class="card gag" aria-labelledby="hAg">
+    <div class="agh"><h2 id="hAg">Mon agenda</h2><b id="agT" aria-live="polite"></b><div class="nav"><button class="btn ghost sm" id="agP" aria-label="Mois précédent">‹</button><button class="btn ghost sm" id="agA">Aujourd'hui</button><button class="btn ghost sm" id="agN" aria-label="Mois suivant">›</button></div></div>
+    <div class="agc"><div class="agr" id="agG2"></div>
+      <div class="agd"><div id="agJ" aria-live="polite"></div><form id="agF"><input id="agI" placeholder="Ajouter à ce jour" aria-label="Ajouter une tâche à ce jour"></form></div></div>
+    <p class="status" id="agE" style="margin:10px 0 0"></p><button class="btn sm" id="agB" data-google hidden style="margin-top:8px">Connecter Google</button>
+  </section>
 
-  <section class="obj2" aria-label="Mes objectifs aujourd'hui et mon agenda">
-    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Aujourd'hui pour mes objectifs</h3><button class="btn ghost sm" id="actIA">✨ Autres idées</button></div>
-      <p class="status" style="margin:4px 0 10px">3 actions pour avancer, proposées chaque matin. Touche le nom d'un objectif pour voir toutes ses étapes.</p>
-      <div id="act3"></div><div id="routine"></div></div>
-    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Mon agenda d'objectifs</h3><button class="btn ghost sm" id="agG" hidden>📅 Mettre dans Google Agenda</button></div>
+  <section class="card" style="margin-top:16px" aria-labelledby="hSem"><h2 id="hSem">Ma semaine</h2><div class="semj" id="semJ"></div></section>
+  <div id="placeSem"></div>
+  <div id="placeNote"></div>
+
+  <h2 class="titre">À faire aujourd'hui</h2>
+  <section class="faire" aria-label="À faire aujourd'hui">
+    <div class="card"><div id="routine"></div>
+      <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><h3 style="margin:0">Pour mes objectifs</h3><button class="btn ghost sm" id="actIA">✨ Autres idées</button></div>
+      <p class="status" style="margin:4px 0 10px">3 actions proposées chaque matin.</p><div id="act3"></div></div>
+    <div class="card"><h3>Mon agenda d'objectifs</h3>
       <p class="status" style="margin:4px 0 10px">Les étapes de chaque objectif, mois par mois, jusqu'à la ligne d'arrivée 🏁.</p>
-      <div id="agObj" style="max-height:460px;overflow:auto"></div></div>
+      <div id="agObj" style="max-height:520px;overflow:auto"></div></div>
+    <div class="card"><h3>Mon agenda du jour <a href="https://calendar.google.com/" target="_blank" rel="noopener">Ouvrir</a></h3><div id="agenda"></div>
+      <h3 style="margin-top:18px">Mes tâches</h3><div id="tasks"></div><form id="tForm" style="margin-top:8px"><input id="tIn" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche"></form></div>
   </section>
 
   <section class="mode card" id="modeCard" aria-label="Mode">
@@ -207,11 +243,10 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
 
   <div class="kpis" id="kpis"></div>
 
-  <div class="grid">
-    <div class="card"><h3>Météo <span id="city"></span></h3><div class="temp" id="temp">–</div><p id="sky" class="status" style="font-size:15px;margin:8px 0 0"></p><p id="wtip" style="margin:6px 0 0"></p><div class="hours" id="hours"></div><p class="status" id="tmrw" style="margin:8px 0 0"></p></div>
-    <div class="card"><h3>Agenda <a href="https://calendar.google.com/" target="_blank" rel="noopener">Ouvrir</a></h3><div id="agenda"><p class="status">Chargement…</p></div></div>
-    <div class="card"><h3><span>Mails non lus <span class="badge" id="mN">0</span></span><a href="https://mail.google.com/" target="_blank" rel="noopener">Ouvrir</a></h3><div id="mails"><p class="status">Chargement…</p></div></div>
-    <div class="card"><h3>Tâches du jour</h3><div id="tasks"></div><form id="tForm" style="margin-top:8px"><input id="tIn" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche"></form></div>
+  <div class="g3">
+    <div class="card"><h3>Mon récap <span style="display:flex;gap:6px"><button class="btn ghost sm" id="redo">Refaire</button><button class="btn ghost sm" id="listen" aria-label="Écouter le récap">🔊</button></span></h3><p id="recap" style="white-space:pre-wrap;margin:0">Je prépare ton récap…</p><p class="status" id="recapSrc"></p></div>
+    <div class="card"><h3><span>Mails non lus <span class="badge" id="mN">0</span></span><a href="https://mail.google.com/" target="_blank" rel="noopener">Ouvrir</a></h3><div id="mails"></div></div>
+    <div class="card"><h3>Drive <a href="https://drive.google.com/" target="_blank" rel="noopener">Ouvrir</a></h3><form id="driveF" style="margin-bottom:8px"><input id="driveQ" type="search" placeholder="Chercher un fichier" aria-label="Chercher un fichier dans Drive"></form><div id="driveL"></div></div>
   </div>
 
   <div class="two">
@@ -240,7 +275,7 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
 
   <details class="card" id="rapCard"><summary>🔔 Notifications</summary>
     <div class="nhead"><div><b id="nState">Notifications désactivées</b><p class="status" style="margin:2px 0 0">Choisis ce que tu veux recevoir. Tout s'enregistre tout seul.</p></div><button class="btn g" id="notif">Activer</button></div>
-    <div class="nsync"><div><b>Sur ton téléphone, même app fermée</b><p class="status" id="gSyncTxt" style="margin:2px 0 0">Les rappels passent par un agenda Google « Ma vie · rappels » créé par l'app : ton téléphone sonne à l'heure, même si Ma vie est fermée.</p></div><button class="btn ghost" id="gSync">📲 Envoyer sur mon téléphone</button></div>
+    <div class="nsync"><div><b>Sur ton téléphone, même app fermée</b><p class="status" id="gSyncTxt" style="margin:2px 0 0">Les rappels passent par un agenda Google « Ma vie · rappels » créé par l'app : ton téléphone sonne à l'heure, même si Ma vie est fermée. Il faut l'appli Google Agenda sur le téléphone, notifications autorisées.</p></div><button class="btn ghost" id="gSync">📲 Envoyer sur mon téléphone</button></div>
     <div id="raps"></div>
     <details class="addr"><summary>＋ Ajouter un rappel</summary><form id="rapForm" class="rap" style="border:0"><input id="rH" type="time" value="12:30" aria-label="Heure"><input id="rT" placeholder="Texte du rappel" aria-label="Texte"><select id="rJ" aria-label="Jours"></select><button class="btn g" style="min-height:40px">Ajouter</button></form></details>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="notifTest">Envoyer un test</button><button class="btn ghost" id="ics">Fichier agenda (.ics)</button><button class="btn ghost" id="rapReset">Rappels par défaut</button></div>
@@ -251,21 +286,14 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
       <label>Prénom<input id="sNom" autocomplete="given-name"></label>
       <label>Ville (pour la météo)<input id="sVille" placeholder="Milan"></label>
       <label>Clé Gemini gratuite<input id="sGem" type="password" placeholder="AIza…" autocomplete="off"></label>
-      <label>ID client Google (OAuth)<input id="sGid" placeholder="…apps.googleusercontent.com" autocomplete="off"></label>
       <button class="btn">Enregistrer</button>
     </form>
     <div class="guide"><b>Clé Gemini (gratuite, 1 minute)</b><ol><li>Va sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> avec ton compte Google.</li><li>« Create API key », copie-la, colle-la ici. Elle reste uniquement sur cet appareil (et sert aussi à Blocus Hub).</li></ol></div>
-    <div class="guide" id="guideG"><b>📅 Brancher ton agenda Google (gratuit, 5 min, sur PC c'est plus simple)</b><p style="margin:4px 0 6px">Ça sert à voir ton agenda et tes mails ici, et à synchroniser ton téléphone et ton PC. Touche chaque lien, fais l'étape, reviens.</p><ol>
-      <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Créer un projet</a> : nom « Ma vie » → <b>Créer</b>. Attends qu'il soit sélectionné en haut de la page.</li>
-      <li>Active les 3 services, un lien chacun, bouton bleu <b>Activer</b> : <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">Agenda</a> · <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail</a> · <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Drive</a>.</li>
-      <li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Écran de consentement</a> → <b>Commencer</b> : nom de l'app « Ma vie », ton e-mail, audience <b>Externe</b>, ton e-mail encore → <b>Créer</b>.</li>
-      <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Audience</a> → « Utilisateurs test » → <b>Add users</b> → ton adresse Gmail → Enregistrer.</li>
-      <li><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a> → <b>Créer un client</b> → type « Application Web ». Dans « Origines JavaScript autorisées », ajoute <code id="origin"></code> (sans rien après). Pas besoin d'URI de redirection → <b>Créer</b>.</li>
-      <li>Copie l'<b>ID client</b> (il finit par .apps.googleusercontent.com), colle-le dans la case ci-dessus et touche <b>Enregistrer</b>. Puis « Connecter Google ». Google dira « application non validée » : touche <b>Continuer</b>, c'est ton app à toi.</li></ol></div>
+    <div class="guide"><b>Google (agenda, mails, Drive, rappels, synchronisation)</b><p id="gRegl" style="margin:4px 0 8px"></p><button class="btn sm" data-google type="button">Google</button></div>
     <h3 style="margin:18px 0 6px;font:600 16px Inter">Sécurité</h3>
     <p class="status" id="lockSt"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="lockBox"></div>
-    <p class="status" style="margin-top:6px">Le verrou cache tes apps dès que le téléphone reste 5 minutes sans toi. Tes données restent sur ton téléphone et dans ton Google Drive. Ta clé Gemini et ton ID Google ne sont jamais synchronisés.</p>
+    <p class="status" style="margin-top:6px">Le verrou cache tes apps dès que le téléphone reste 5 minutes sans toi. Tes données restent sur ton téléphone et dans ton Google Drive. Ta clé Gemini et la clé du script Google ne sont jamais synchronisées.</p>
     <h3 style="margin:18px 0 6px;font:600 16px Inter">Sauvegarde et synchronisation</h3>
     <p class="status" id="syncSt"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="sync">Synchroniser avec Google Drive</button><button class="btn ghost" id="exp">Télécharger une sauvegarde</button><label class="btn ghost" style="font-size:14px;color:inherit">Importer un fichier<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
@@ -274,15 +302,28 @@ header #hello{font:400 clamp(38px,5vw,56px)/1 "Instrument Serif",Georgia,serif!i
   </details>
 </div>
 </div>
+<dialog class="gd" id="gDlg" aria-labelledby="gT"><div style="display:flex;justify-content:space-between;gap:10px"><h2 id="gT">Brancher Google</h2><button class="x" id="gX" aria-label="Fermer">×</button></div>
+  <div id="gGuide"><p class="status">Agenda, mails, Drive, rappels et synchronisation. Gratuit, une seule fois, 5 minutes sur ton PC. Aucun ID client : c'est un petit script qui reste dans ton compte Google.</p>
+  <p class="status"><b>Déjà branché sur un autre appareil ?</b> Va directement à la dernière case et colle le lien de cet appareil.</p>
+  <ol><li><b>Crée le script.</b> Remplace tout ce qu'il y a dans « Code.gs » par ce code.<div class="bt"><a class="btn sm" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Ouvrir Apps Script</a><button class="btn ghost sm" id="gC1">Copier le code</button></div></li>
+  <li><b>Règle les accès.</b> Roue dentée à gauche → coche « Afficher le fichier manifeste appsscript.json ». Reviens à l'éditeur, ouvre appsscript.json et remplace son contenu. Enregistre (Ctrl + S).<div class="bt"><button class="btn ghost sm" id="gC2">Copier le réglage</button></div></li>
+  <li><b>Déploie.</b> Bouton « Déployer » → « Nouveau déploiement » → roue dentée → « Application Web ». Exécuter en tant que : <b>moi</b>. Accès : <b>tout le monde</b>. Puis « Déployer » et autorise l'accès. Google dit « application non validée », c'est normal, c'est ton script : « Paramètres avancés » → « Accéder ».</li>
+  <li><b>Colle ici l'adresse de l'application Web</b> (elle finit par /exec).</li></ol></div>
+  <form id="gF"><label>Adresse du script, ou lien d'un autre appareil<input id="gUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" required></label><button class="btn g" id="gOk" style="margin-top:8px">Brancher</button></form>
+  <p id="gEtat" role="status" style="font-weight:600;min-height:24px"></p>
+  <div id="gDeja" hidden><h3 style="margin:8px 0 0">Brancher ton téléphone</h3><p class="status">Scanne ce code avec l'appareil photo. Sur iPhone, installe d'abord Ma vie sur l'écran d'accueil, ouvre-la, puis colle le lien dans cette même fenêtre. Ce code donne accès à ton agenda et à tes mails : ne le montre à personne.</p><div id="gQr"></div><div class="bt"><button class="btn ghost sm" id="gLien">Copier le lien</button><button class="btn ghost sm" id="gStop">Débrancher cet appareil</button></div></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="../commun/store.js"></script>
 <script src="../commun/activite.js"></script>
 <script src="../commun/pont.js"></script>
 <script src="../commun/google.js"></script>
+<script src="../commun/recevoir.js"></script>
 <script src="../commun/objectifs.js"></script>
 <script src="../commun/routine.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="moteur.js"></script>
+<script src="accueil.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -316,17 +357,14 @@ function renderApps(badges){if(window.renderSide)try{renderSide(badges)}catch{}
 }
 
 let P=Reglages.get(),T={},mails=null,events=null,meteo=null,S=null;
-function tick(){const n=new Date();$('clock').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')}
-tick();setInterval(tick,30000);
 $('date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-$('origin').textContent=location.origin;
-function hello(){P=Reglages.get();const h=new Date().getHours();$('hello').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(P.prenom?' '+P.prenom:'');$('sNom').value=P.prenom||'';$('sVille').value=P.ville||'';$('sGem').value=P.geminiKey||'';$('sGid').value=P.gClientId||'';$('city').textContent=Moteur.villeActive()||''}
+function hello(){P=Reglages.get();const h=new Date().getHours();$('hello').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(P.prenom?' '+P.prenom:'');$('sNom').value=P.prenom||'';$('sVille').value=P.ville||'';$('sGem').value=P.geminiKey||'';$('gRegl').textContent=Google.ready?'✓ Branché sur cet appareil.':'Pas encore branché : 5 minutes, sans ID client.'}
 function chips(){const c=[];if(meteo&&meteo.temp!=null)c.push(meteo.icone+' '+Math.round(meteo.temp)+'°');if(events)c.push(events.length+' rendez-vous');if(mails)c.push(mails.length+' mails non lus');if(S&&S.exams[0])c.push('🎓 '+S.exams[0].nom+' J-'+S.exams[0].j);$('chips').innerHTML=c.map(x=>`<span>${esc(x)}</span>`).join('')}
 
 // ---------- KPI ----------
 function renderKpis(){if(!S)return;const k=[];const e=S.exams[0];
   k.push(e?{t:'Prochain examen',v:'J-'+e.j,s:e.nom,u:Moteur.BLOCUS,a:e.j<=7&&!S.pomoAuj}:{t:'Études',v:Math.round(S.pomoAuj)+' min',s:'d\'étude aujourd\'hui',u:Moteur.BLOCUS});
-  k.push(S.budget.inc?{t:'Budget du jour',v:Math.round(S.budget.parJour)+' €',s:Math.round(S.budget.left)+' € restants ce mois',u:L('budget'),a:S.budget.pct>S.budget.mois+.1}:{t:'Budget du jour',v:'—',s:'configure ton budget',u:L('budget')});
+  k.push(S.budget.inc?{t:'Budget du jour',v:Math.round(S.budget.parJour)+' €',s:Math.round(S.budget.left)+' € restants ce mois',u:L('budget'),a:S.budget.pct>S.budget.mois+.1}:{t:'Budget du jour',v:'—',s:S.D.budget.S.variables?'ajoute ce que tu as reçu ce mois':'configure ton budget',u:L('budget')});
   k.push({t:'Sommeil (7 j)',v:S.sommeil!=null?S.sommeil+' h':'—',s:S.seancesSem+' séance(s) cette semaine',u:L('sport'),a:S.sommeil!=null&&S.sommeil<7});
   const st=Math.max(S.pfr.serie,S.pen.serie);k.push({t:'Série d\'oral',v:st+' j',s:(S.pfr.aujourdhui||S.pen.aujourdhui)?'fait aujourd\'hui ✓':'pas encore aujourd\'hui',u:L('parolefr')});
   $('kpis').innerHTML=k.map(x=>`<a class="kpi${x.a?' alerte':''}" href="${x.u}"${x.u.startsWith('http')?' target="_blank" rel="noopener"':''}><small>${esc(x.t)}</small><b>${esc(x.v)}</b><span>${esc(x.s)}</span></a>`).join('');
@@ -335,15 +373,14 @@ function renderKpis(){if(!S)return;const k=[];const e=S.exams[0];
 
 // ---------- tâches ----------
 function renderTasks(){const l=Object.entries(T).filter(([,t])=>t.date===ds||(!t.fait&&t.date<ds));$('tasks').innerHTML=l.map(([id,t])=>`<label class="task ${t.fait?'done':''}"><input type="checkbox" data-t="${esc(id)}" ${t.fait?'checked':''}><span>${esc(t.titre)}${t.date<ds?' <small class="status">(reportée)</small>':''}</span><button type="button" data-tdel="${esc(id)}" aria-label="Supprimer">×</button></label>`).join('')||'<p class="status">Rien pour aujourd\'hui.</p>'}
-$('tForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('tIn').value.trim();if(!v)return;const id=Store.id();T[id]={titre:v,date:ds,fait:false};$('tIn').value='';renderTasks();await Store.put('taches',id,T[id])});
+$('tForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('tIn').value.trim();if(!v)return;const id=Store.id();T[id]={titre:v,date:ds,fait:false};$('tIn').value='';renderTasks();await Store.put('taches',id,T[id]);Accueil.rendre()});
 $('tasks').addEventListener('click',async e=>{const b=e.target.closest('[data-tdel]');if(!b)return;e.preventDefault();delete T[b.dataset.tdel];renderTasks();await Store.del('taches',b.dataset.tdel)});
 
 // ---------- agenda & mails ----------
 const pad=n=>String(n).padStart(2,'0');
-function renderAgenda(){if(!events)return;$('agenda').innerHTML=events.length?events.map(e=>{const s=e.start?.dateTime;const t=s?new Date(s):null;return `<div class="it"><time>${t?t.getHours()+'h'+pad(t.getMinutes()):'Journée'}</time><span>${esc(e.summary||'(sans titre)')}${e.location?`<br><small class="status">${esc(e.location)}</small>`:''}</span></div>`}).join(''):'<p class="status">Aucun rendez-vous aujourd\'hui.</p>';chips()}
+function renderAgenda(){if(events)chips()}
 function renderMails(){if(!mails)return;$('mN').textContent=mails.length;const imp=[...mails].sort((a,b)=>(a.cat==='CATEGORY_PERSONAL'?0:1)-(b.cat==='CATEGORY_PERSONAL'?0:1));$('mails').innerHTML=mails.length?imp.slice(0,6).map(m=>`<a class="mail" href="${/^https:\/\//.test(m.url)?esc(m.url):'https://mail.google.com/'}" target="_blank" rel="noopener"><b>${esc(m.de)}</b><span>${esc(m.sujet)}</span></a>`).join('')+(mails.length>6?`<p class="status">+ ${mails.length-6} autres</p>`:''):'<p class="status">Boîte de réception à jour.</p>';chips()}
-function noGoogle(why){const msg=why==='noclient'?'Pour voir ton agenda et tes mails ici, ajoute ton ID client Google dans <b>Réglages</b> (gratuit, guide inclus).':'Touche « Connecter Google » en haut pour charger ton agenda et tes mails.';
-  if(!events)$('agenda').innerHTML=`<p class="status">${msg}</p>`;if(!mails)$('mails').innerHTML=`<p class="status">${msg}</p>`;$('gconn').hidden=why==='noclient';}
+function noGoogle(){if(!mails)$('mails').innerHTML='<p class="status">Branche Google pour voir tes mails ici.</p><button class="btn ghost sm" data-google>Connecter Google</button>'}
 async function googleData(interactive){
   // dans Claude : connecteurs de l’IA ; ailleurs : ton propre accès Google
   if(Store.inClaude){let mcp=null;try{mcp=await window.claude.use('mcp')}catch{}
@@ -351,22 +388,22 @@ async function googleData(interactive){
       mcp.watchTool('Google Calendar','list_events',{startTime:ds+'T00:00:00',endTime:tomorrow+'T00:00:00',orderBy:'startTime',pageSize:20},ev=>{if(ev.type==='data'){events=(ev.result.payload?.events||[]).filter(e=>e.status!=='cancelled');renderAgenda();recap()}else if(!events){events=[];renderAgenda();recap()}},{refetchInterval:15*60e3});
       mcp.watchTool('Gmail','search_threads',{query:'in:inbox is:unread newer_than:2d',pageSize:25,view:'THREAD_VIEW_SUMMARY'},ev=>{if(ev.type==='data'){mails=(ev.result.payload?.threads||[]).map(t=>{const m=(t.messages||[]).slice(-1)[0]||{};const n=(m.addressDisplayNames||[]).find(a=>a.emailAddress===m.sender);return{de:n?.displayName||m.sender||'',sujet:m.subject||'',extrait:(m.snippet||'').slice(0,160),url:t.viewUrl||'',cat:(m.labelIds||[]).find(l=>l.startsWith('CATEGORY_'))||'CATEGORY_PERSONAL'}});renderMails();recap()}else if(!mails){mails=[];renderMails();recap()}},{refetchInterval:15*60e3});
       return}}
+  if(!Google.ready){noGoogle();Accueil.drive();recap(true);return}
+  const c=Store.local('cache').google;if(c&&c.date===ds&&!events){events=c.events;mails=c.mails;renderAgenda();renderMails()}
+  Accueil.charger(!!interactive);Accueil.drive();
   try{
-    await Google.connect(interactive);$('gconn').hidden=true;
-    const [ev,ml]=await Promise.all([Google.agenda(ds,addDays(ds,1)),Google.mails('in:inbox is:unread newer_than:2d',20)]);
+    const [ev,ml]=await Promise.all([Google.agenda(ds,addDays(ds,1)),Google.mails('in:inbox is:unread newer_than:2d',15)]);
     events=ev;mails=ml;renderAgenda();renderMails();
     Store.put('cache','google',{date:ds,events,mails,t:Date.now()});
     syncDrive();
-  }catch(e){
-    const c=Store.local('cache').google;if(c&&c.date===ds&&!events){events=c.events;mails=c.mails;renderAgenda();renderMails()}
-    if(e.message==='noclient'||e.message==='needclick')noGoogle(e.message);else{toast(e.message);noGoogle('needclick')}
-  }
+  }catch(e){if(!mails)$('mails').innerHTML='<p class="status">'+esc(e.message)+'</p>';else if(interactive)toast(e.message)}
   recap();
 }
-$('gconn').onclick=()=>googleData(true);
+addEventListener('google',()=>{hello();renderTodos();googleData(true)});
+addEventListener('taches',()=>{T=Store.local('taches');renderTasks()});
 
 // ---------- météo ----------
-function renderMeteo(){if(!meteo){$('temp').textContent='–';return}$('temp').innerHTML=meteo.icone+' '+Math.round(meteo.temp)+'°'+`<small> ${Math.round(meteo.min)}° / ${Math.round(meteo.max)}°</small>`;$('sky').textContent=meteo.ciel+(meteo.pluie?` · pluie ${meteo.pluie} %`:'')+(meteo.coucher?` · coucher ${meteo.coucher}`:'');$('wtip').textContent=meteo.conseil;
+function renderMeteo(){Accueil.phrase(meteo);if(!meteo){$('temp').textContent='–';return}$('temp').innerHTML=meteo.icone+' '+Math.round(meteo.temp)+'°'+`<small> ${Math.round(meteo.min)}° / ${Math.round(meteo.max)}°</small>`;$('sky').textContent=meteo.ciel+(meteo.pluie?` · pluie ${meteo.pluie} %`:'')+(meteo.coucher?` · coucher ${meteo.coucher}`:'');$('wtip').textContent=meteo.conseil;
   $('hours').innerHTML=(meteo.heures||[]).map(h=>`<div>${h.t.slice(11,13)}h<b>${Math.round(h.temp)}°</b>${h.pluie>=30?'💧'+h.pluie+'%':''}</div>`).join('');
   $('tmrw').textContent=meteo.demain&&meteo.demain.min!=null?`Demain : ${meteo.demain.icone} ${Math.round(meteo.demain.min)}° / ${Math.round(meteo.demain.max)}°, ${meteo.demain.ciel.toLowerCase()}`:'';chips()}
 async function weather(force){
@@ -430,29 +467,31 @@ async function autoPistes(){
 function renderTodos(){
   const R=Reglages.get(),B=Store.peek('budget','reglages').budget||{};
   const l=[
-   [!!R.prenom&&!!R.ville,'Ton prénom et ta ville','Dans Réglages, juste en dessous.'],
-   [!!R.geminiKey,'Ta clé Gemini gratuite','Pour le récap rédigé, les conseils, les corrections d\'oral et d\'italien. Guide dans Réglages.'],
-   [!!R.gClientId||Store.inClaude,'Ton ID client Google','Pour voir agenda et mails ici et synchroniser ton téléphone et ton PC. Guide dans Réglages.'],
-   [!!localStorage.getItem('vie:_sync')||Store.inClaude,'Première synchronisation Drive','Réglages → « Synchroniser avec Google Drive », sur ton PC puis sur ton téléphone.'],
+   [!!R.prenom&&!!R.ville,'Ton prénom et ta ville','Dans Réglages, juste en dessous.','#cfgSet'],
+   [!!R.geminiKey,'Ta clé Gemini gratuite','Pour le récap rédigé, les conseils, les corrections d\'oral et d\'italien. Guide dans Réglages.','#cfgSet'],
+   [Google.ready||Store.inClaude,'Brancher Google','Agenda, mails, Drive et synchronisation, avec un petit script à toi. Pas d\'ID client, 5 minutes.','google'],
+   [!!localStorage.getItem('vie:_sync')||Store.inClaude,'Première synchronisation Drive','Elle part toute seule dès que Google est branché, sur ton PC puis sur ton téléphone.','google'],
    [!!localStorage.getItem('vie:_installee')||matchMedia('(display-mode: standalone)').matches,'Installer l\'app sur ton téléphone','Ouvre cette page dans Chrome (Android) ou Safari (iPhone) → « Ajouter à l\'écran d\'accueil ».'],
-   [!!localStorage.getItem('vie:_ics'),'Notifications sur ton téléphone','Section « Notifications » : active-les, choisis lesquelles tu veux, puis « Envoyer sur mon téléphone ».'],
-   [!!JSON.parse(localStorage.getItem('vie:repas:profil')||'{}').kcal,'Ton objectif de calories','Dans Repas → Mes objectifs : calories par jour et poids. Ensuite, une photo par repas suffit.'],
-   [!!num(B.revenus),'Tes revenus et ton loyer à Milan','Dans Budget Erasmus : bourse Erasmus, aide des parents, loyer, abonnement ATM.'],
-   [!!(S&&S.examsConfirmes),'Tes dates d\'examen confirmées','Dans Blocus Hub → Planning → Examens.'],
-   [!!(S&&S.objTotal>=5),'Tes objectifs 2027','Réponds au questionnaire Vision 2027 que Claude t\'a envoyé : on en tire tes objectifs de l\'année, du mois, de la semaine et du jour.'],
-   [!!(S&&S.histoires>=3&&!S.histoiresIncompletes),'Tes histoires d\'entretien avec chiffres','Résultats IJC et Blocus Hub à compléter, et 3 autres expériences.'],
-   [!!(S&&Object.keys(S.D.sportJ).length>=3),'Ta montre ou tes données de sommeil','Semaine test du 4 au 10 janvier : note sommeil, VFC, FC repos chaque matin dans Athlete OS.'],
+   [!!localStorage.getItem('vie:_ics')||!!R.rappelsAgenda,'Notifications sur ton téléphone','Choisis celles que tu veux, puis « Envoyer sur mon téléphone ».','#rapCard'],
+   [!!JSON.parse(localStorage.getItem('vie:repas:profil')||'{}').kcal,'Ton objectif de calories','Athlete OS → Nutri : taille, poids, objectif, et le plan se calcule.',L('sport')+'#nutrition'],
+   [!!num(B.revenus)||!!B.variables,'Tes revenus','Dans Budget Erasmus : un montant fixe, ou « revenus irréguliers » si ça change chaque mois.',L('budget')],
+   [!!(S&&S.examsConfirmes),'Tes dates d\'examen','Dans Blocus Hub → Planning → Examens.',Moteur.BLOCUS],
+   [!!(S&&S.objTotal>=4),'Tes objectifs 2027','Ajoute-les avec « Nouvel objectif » en haut de la page.','#top'],
+   [!!(S&&S.histoires>=3&&!S.histoiresIncompletes),'Tes histoires d\'entretien','Il en faut 3 complètes, avec un résultat (un chiffre si tu en as un).',L('entretiens')],
+   [!!(S&&Object.keys(S.D.sportJ).length>=3),'Ta montre ou tes données de sommeil','Note sommeil, VFC et FC repos chaque matin dans Athlete OS.',L('sport')],
   ];
   const n=l.filter(x=>!x[0]).length;$('cfgN').textContent=n;$('cfgN').hidden=!n;
-  $('todos').innerHTML=l.sort((a,b)=>a[0]-b[0]).map(([ok,t,d])=>`<div class="todo${ok?' ok':''}"><i>${ok?'✓':''}</i><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join('');
+  $('todos').innerHTML=l.sort((a,b)=>a[0]-b[0]).map(([ok,t,d,u])=>`<div class="todo${ok?' ok':''}"><i>${ok?'✓':''}</i><div><b>${esc(t)}</b><p>${esc(d)}</p>${ok||!u?'':u==='google'?'<button class="l" data-google>Brancher</button>':`<a href="${esc(u)}"${u[0]==='#'?` data-ouvre="${esc(u.slice(1))}"`:''}>Ouvrir</a>`}</div></div>`).join('');
 }
+
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ouvre]');if(!a)return;e.preventDefault();if(a.dataset.ouvre==='top')scrollTo({top:0,behavior:'smooth'});else{$(a.dataset.ouvre).open=true;$(a.dataset.ouvre).scrollIntoView({behavior:'smooth'})}});
 
 // ---------- mode vacances ----------
 function renderMode(){const v=Moteur.vacances();document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='vacances')===!!v));
   $('modeT').textContent=v?'🌴 Mode vacances':'🏙️ Mode normal';$('modeCard').classList.toggle('vac',!!v);
   $('modeD').textContent=v?`${v.ville?'À '+v.ville+' · ':''}${v.jusqu?'jusqu\'au '+new Date(v.jusqu+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'sans date de fin'} · planning allégé`:`${Reglages.get().ville||'Ville à choisir'} · tout ton planning`;
   if(v)$('modeF').hidden=true}
-async function changeMode(){renderMode();renderHabits();renderPistes();renderRaps();$('city').textContent=Moteur.villeActive()||'';await weather(true);recap(true);if(localStorage.getItem('vie:_gcal'))syncTel(false)}
+async function changeMode(){renderMode();renderHabits();renderPistes();renderRaps();await weather(true);recap(true);if(localStorage.getItem('vie:_gcalsync')&&Google.ready)syncTel(false)}
 $('modeCard').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;if(b.dataset.mode==='normal'){const v=Reglages.get().vacances;if(v&&v.on){Reglages.set({vacances:{...v,on:false}});changeMode();toast('Retour au mode normal')}$('modeF').hidden=true}else{$('modeF').hidden=!$('modeF').hidden;$('vVille').value=Reglages.get().vacances?.ville||'';$('vFin').min=ds;if(!$('modeF').hidden)$('vVille').focus()}});
 $('modeF').onsubmit=e=>{e.preventDefault();Reglages.set({vacances:{on:true,ville:$('vVille').value.trim(),jusqu:$('vFin').value||'',depuis:ds}});changeMode();toast('Bonnes vacances 🌴')};
 
@@ -480,20 +519,20 @@ $('rJ').innerHTML=Object.entries(JN).map(([k,v])=>`<option value="${k}">${v}</op
 function rap(){const st=Reglages.get().rappels;if(!Array.isArray(st)||!st.length||!st[0].id)return RAP_DEF.map(r=>({...r}));
   // ajoute les nouveaux rappels par défaut sans écraser tes réglages
   const ids=new Set(st.map(r=>r.id));const seen=new Set(Reglages.get().rappelsVus||[]);return [...st,...RAP_DEF.filter(r=>!ids.has(r.id)&&!seen.has(r.id)).map(r=>({...r}))]}
-function saveRap(l){Reglages.set({rappels:l,rappelsVus:[...new Set([...(Reglages.get().rappelsVus||[]),...RAP_DEF.map(r=>r.id)])]});renderRaps();if(localStorage.getItem('vie:_gcal')){clearTimeout(saveRap.t);saveRap.t=setTimeout(()=>syncTel(false),2500)}}
+function saveRap(l){Reglages.set({rappels:l,rappelsVus:[...new Set([...(Reglages.get().rappelsVus||[]),...RAP_DEF.map(r=>r.id)])]});renderRaps();if(localStorage.getItem('vie:_gcalsync')&&Google.ready){clearTimeout(saveRap.t);saveRap.t=setTimeout(()=>syncTel(false),2500)}}
 const lienRap=u=>{const [k,h]=String(u||'hub').split('#');return (k==='hub'?'./':L(k))+(h?'#'+h:'')};
 function renderRaps(){const l=rap();const gs=[...new Set(l.map(r=>r.g||'Perso'))];
   $('raps').innerHTML=gs.map(g=>`<h3 class="ng">${esc(g)}</h3>`+l.map((r,i)=>[r,i]).filter(([r])=>(r.g||'Perso')===g).map(([r,i])=>`<div class="nrow${r.on?'':' off'}"><label class="sw"><input type="checkbox" data-ron="${i}" ${r.on?'checked':''} aria-label="${esc(r.t)}"><i></i></label><div class="nt"><span>${esc(r.t)}</span><small>${JN[r.j||'']}${r.smart?' · seulement si pas encore fait':''}${r.vac?' · garde en vacances':''}</small></div><input type="time" value="${esc(r.h)}" data-rh="${i}" aria-label="Heure"><button class="x" data-rdel="${i}" aria-label="Supprimer">×</button></div>`).join('')).join('');
   const p=window.Notification?Notification.permission:'none';$('nState').textContent=p==='granted'?'🔔 Notifications activées':p==='denied'?'Notifications bloquées (réglages du téléphone)':'Notifications désactivées';$('notif').hidden=p==='granted';
-  const last=+localStorage.getItem('vie:_gcalsync')||0;$('gSync').textContent=last?'📲 Mettre à jour le téléphone':'📲 Envoyer sur mon téléphone';if(last)$('gSyncTxt').textContent='✓ Envoyé sur ton téléphone via Google Agenda le '+new Date(last).toLocaleDateString('fr-FR')+'. Les changements partent tout seuls.'}
+  const last=+localStorage.getItem('vie:_gcalsync')||0;$('gSync').textContent=last?'📲 Mettre à jour le téléphone':'📲 Envoyer sur mon téléphone';if(!last&&Reglages.get().rappelsAgenda)$('gSyncTxt').textContent=Reglages.get().rappelsAgenda;if(last)$('gSyncTxt').textContent='✓ Envoyé sur ton téléphone via Google Agenda le '+new Date(last).toLocaleDateString('fr-FR')+'. Les changements partent tout seuls.'}
 $('raps').addEventListener('change',e=>{const l=rap();const on=e.target.dataset.ron,h=e.target.dataset.rh;if(on!==undefined){l[+on].on=e.target.checked;saveRap(l)}if(h!==undefined&&e.target.value){l[+h].h=e.target.value;saveRap(l)}});
 $('raps').onclick=e=>{const b=e.target.closest('[data-rdel]');if(!b)return;const l=rap();l.splice(+b.dataset.rdel,1);saveRap(l)};
 $('rapForm').onsubmit=e=>{e.preventDefault();const t=$('rT').value.trim();if(!t)return;const l=rap();l.push({id:'p'+Date.now().toString(36),g:'Perso',h:$('rH').value,t,j:$('rJ').value,u:'hub',on:true});l.sort((a,b)=>a.h.localeCompare(b.h));saveRap(l);$('rT').value='';toast('Rappel ajouté')};
 $('rapReset').onclick=()=>{Reglages.set({rappels:null,rappelsVus:[]});saveRap(rap());toast('Rappels par défaut remis')};
 const jourOk=(j,d=new Date())=>{const w=d.getDay();return !j||({'L-V':w>0&&w<6,L:w===1,Ma:w===2,Me:w===3,J:w===4,V:w===5,Sa:w===6,D:w===0})[j]};
-async function syncTel(interactive){const b=$('gSync');try{if(!Google.ready){$('gSyncTxt').textContent='Il faut d\'abord ton ID client Google (Réglages, plus bas).';return}
+async function syncTel(interactive){const b=$('gSync');try{if(!Google.ready){$('gSyncTxt').textContent='Branche d\'abord Google (Réglages, plus bas).';return}
     await Google.connect(interactive);b.disabled=true;b.textContent='Envoi…';const vac=Moteur.vacances();const l=rap().filter(r=>r.on&&(!vac||r.vac)).map(r=>({...r,url:lienRap(r.u)}));const n=await Google.rappels(l,location.href);toast(n+' rappels envoyés sur ton téléphone');localStorage.setItem('vie:_ics','1');renderTodos()}
-  catch(e){if(e.message==='needclick'){$('gSyncTxt').textContent='Touche le bouton pour te connecter à Google.'}else $('gSyncTxt').textContent='Erreur : '+e.message}
+  catch(e){$('gSyncTxt').textContent='Erreur : '+e.message}
   finally{b.disabled=false;renderRaps()}}
 $('gSync').onclick=()=>syncTel(true);
 $('ics').onclick=()=>{const BY={'':'','L-V':';BYDAY=MO,TU,WE,TH,FR',L:';BYDAY=MO',Ma:';BYDAY=TU',Me:';BYDAY=WE',J:';BYDAY=TH',V:';BYDAY=FR',Sa:';BYDAY=SA',D:';BYDAY=SU'};const st=ds.replace(/-/g,'');
@@ -518,9 +557,9 @@ $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=awa
 addEventListener('appinstalled',()=>{localStorage.setItem('vie:_installee','1');renderTodos()});
 
 // ---------- réglages, sauvegarde, synchro ----------
-$('sForm').addEventListener('submit',e=>{e.preventDefault();const villeChange=$('sVille').value.trim()!==P.ville;Reglages.set({prenom:$('sNom').value.trim(),ville:$('sVille').value.trim(),geminiKey:$('sGem').value.trim(),gClientId:$('sGid').value.trim()});hello();renderTodos();toast('Réglages enregistrés');if(villeChange)weather(true);if(Reglages.get().gClientId&&!Google.connected&&!Store.inClaude)$('gconn').hidden=false});
+$('sForm').addEventListener('submit',e=>{e.preventDefault();const villeChange=$('sVille').value.trim()!==P.ville;Reglages.set({prenom:$('sNom').value.trim(),ville:$('sVille').value.trim(),geminiKey:$('sGem').value.trim()});hello();renderTodos();toast('Réglages enregistrés');if(villeChange)weather(true);});
 function syncSt(){const t=+localStorage.getItem('vie:_sync');$('syncSt').textContent=t?'Dernière synchro : '+new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Jamais synchronisé. La synchro garde une copie privée de tes données dans un dossier caché de ton Google Drive, pour retrouver tout sur ton téléphone et ton PC.'}
-let syncing=false;async function syncDrive(interactive){if(syncing||Store.inClaude||!Google.ready)return;syncing=true;try{if(interactive)await Google.connect(true);await Google.sync();syncSt();$('st').textContent='Synchronisé avec Drive';if(interactive){toast('Synchronisé');setTimeout(()=>location.reload(),700)}}catch(e){if(interactive)toast(e.message==='noclient'?'Ajoute d\'abord ton ID client Google':e.message)}syncing=false}
+let syncing=false;async function syncDrive(interactive){if(syncing||Store.inClaude)return;if(!Google.ready){if(interactive)Accueil.ouvrir();return}syncing=true;try{if(interactive)await Google.connect(true);await Google.sync();syncSt();renderTodos();$('st').textContent='Synchronisé avec Drive';if(interactive){toast('Synchronisé');setTimeout(()=>location.reload(),700)}}catch(e){if(interactive)toast(e.message)}syncing=false}
 $('sync').onclick=()=>syncDrive(true);
 $('exp').onclick=()=>Google.exporter();
 const listeCopies=async()=>{try{await Activite.sauver();const l=await Activite.copies();$('copies').innerHTML=l.map(d=>`<option value="${d}">Copie du ${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'})}</option>`).join('')}catch(e){console.warn(e)}};setTimeout(listeCopies,800);
@@ -530,6 +569,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&Google.con
 
 // ---------- démarrage : le « moteur du matin » ----------
 async function load(){
+  Recevoir.examens();
   [H,PI,T]=await Promise.all([Store.list('habitudes'),Store.list('pistes'),Store.list('taches')]);
   if(Store.inClaude){const r=(await Store.list('reglages')).profil;if(r&&!Reglages.get().prenom)Reglages.set({prenom:r.prenom,ville:r.ville})}
   hello();S=Moteur.stats();AUTO=Moteur.habitudes(S);
@@ -572,7 +612,7 @@ function renderCollage(){const mob=matchMedia('(max-width:720px)').matches;const
     return `<${tag} ${at} style="grid-column:span ${w};grid-row:span ${h};${st}">${c}</${tag}>`}).join('')}
 $('collage').addEventListener('click',e=>{const n=e.target.closest('[data-newobj]');if(!n)return;Objectifs.ouvrir();});
 window.renderRoutine=()=>{$('routine').innerHTML=Routine.html()};
-function renderObj(){renderCollage();$('act3').innerHTML=Objectifs.actionsHTML();$('agObj').innerHTML=Objectifs.agendaHTML(12);if(window.renderRoutine)renderRoutine()}
+function renderObj(){Accueil.rendre();renderCollage();$('act3').innerHTML=Objectifs.actionsHTML();$('agObj').innerHTML=Objectifs.agendaHTML(12);if(window.renderRoutine)renderRoutine()}
 addEventListener('objectifs',()=>renderObj());
 $('actIA').onclick=async()=>{const b=$('actIA');b.disabled=true;b.textContent='Je réfléchis…';try{await Objectifs.actionsIA();renderObj()}catch(e){toast(e.message)}b.disabled=false;b.textContent='✨ Autres idées'};
 addEventListener('resize',()=>{clearTimeout(window._rc);window._rc=setTimeout(renderCollage,200)});
@@ -585,8 +625,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(n
 renderApps();hello();
 load().then(async()=>{
   await weather();
-  if(!Store.inClaude&&!Google.ready){noGoogle('noclient');recap(true)}
-  else googleData(false);
+  try{const n=await Recevoir.recevoir();if(n){toast('Tes nouvelles infos sont arrivées ✓');await load();renderObj();Accueil.rendre();dispatchEvent(new CustomEvent('objectifs'))}}catch(e){console.warn(e)}
+  googleData(false);
   autoPistes();
 });
 Store.onLive(()=>load());

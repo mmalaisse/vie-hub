@@ -123,19 +123,19 @@
   const msg = (e, t) => { e.textContent = t; };
 
   function monterHub(hote) {
-    const avant = hote.querySelector('.brief');
     const n = boite('noter', `<h2>✍️ Noter vite</h2><form class="r" id="nvF"><input class="g" id="nvT" placeholder="12 € pizza · course 5 km 30 min · appeler papa · une idée…" aria-label="Noter vite"><select id="nvK" aria-label="Où ranger">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><button class="v">Noter</button></form><small id="nvS" role="status"></small>
       <div class="r" style="margin-top:10px"><input class="g" id="rtQ" type="search" placeholder="🔍 Retrouver dans toutes mes apps…" aria-label="Retrouver"></div><div class="res" id="rtR"></div>`);
-    avant ? hote.insertBefore(n, avant) : hote.prepend(n);
+    const pose = (e, ou) => { const s = document.getElementById(ou); s ? s.replaceWith(e) : hote.prepend(e); };
+    pose(n, 'placeNote');
     // ---- ma semaine : ce qui a été fait, comparé à la semaine passée ----
-    const w = boite('semaine', ''); avant ? hote.insertBefore(w, avant) : hote.prepend(w);
+    const w = boite('semaine', ''); pose(w, 'placeSem');
     const semaine = () => {
       if (!window.Activite) return; const lundi = new Date(); lundi.setHours(12); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
       const avantL = new Date(lundi); avantL.setDate(avantL.getDate() - 7); const d1 = jour(lundi), d0 = jour(avantL), tout = Activite.items();
       const cur = tout.filter(x => x.date >= d1), old = tout.filter(x => x.date >= d0 && x.date < d1), par = {};
       for (const x of cur) (par[x.app] = par[x.app] || new Set()).add(x.date);
       const jours = l => new Set(l.map(x => x.date)).size;
-      w.innerHTML = `<h2>📊 Ma semaine</h2><small>${jours(cur)} jour(s) actif(s) sur 7 · semaine passée : ${jours(old)}</small><div class="r" style="margin-top:8px">${Object.entries(par).sort((a, b) => b[1].size - a[1].size).map(([k, v]) => `<a class="p" href="../${DOSSIER[k] || (k === 'annee2027' ? 'annee-2027' : k)}/">${(Activite.APPS[k] || ['•', k]).join(' ')} · ${v.size} j</a>`).join('') || '<small>Rien encore cette semaine. Commence par « Noter vite ».</small>'}</div>`;
+      w.innerHTML = `<h2>📊 Ce que j'ai fait cette semaine</h2><small>${jours(cur)} jour(s) actif(s) sur 7 · semaine passée : ${jours(old)}</small><div class="r" style="margin-top:8px">${Object.entries(par).sort((a, b) => b[1].size - a[1].size).map(([k, v]) => `<a class="p" href="../${DOSSIER[k] || (k === 'annee2027' ? 'annee-2027' : k)}/">${(Activite.APPS[k] || ['•', k]).join(' ')} · ${v.size} j</a>`).join('') || '<small>Rien encore cette semaine. Commence par « Noter vite ».</small>'}</div>`;
     };
     semaine(); w.rafraichir = semaine;
     const liens = () => Object.entries(P('hub', 'liens')).filter(([, v]) => v && /^https?:\/\//.test(v.u));

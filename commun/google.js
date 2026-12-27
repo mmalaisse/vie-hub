@@ -1,101 +1,75 @@
-// Connexion Google GRATUITE, directement depuis le navigateur (sans serveur, sans Claude).
-// Il faut un « ID client OAuth » Google (gratuit, 5 minutes à créer : voir Réglages de Ma vie).
-// Accès en LECTURE à l'agenda et aux mails, et un dossier caché de ton Drive pour synchroniser tes appareils.
+// Connexion Google GRATUITE, par un petit script Apps Script qui t'appartient (dossier pont-google/).
+// Il tourne sur ton compte : agenda et mails en lecture, derniers fichiers Drive,
+// un agenda « Ma vie · rappels » et un fichier de synchronisation. Aucun ID client à créer.
+// L'adresse du script et sa clé restent sur l'appareil (« vie:_g… » n'est jamais synchronisé).
 (function () {
-  const SCOPES = [
-    'https://www.googleapis.com/auth/calendar.readonly',
-    'https://www.googleapis.com/auth/gmail.readonly',
-    'https://www.googleapis.com/auth/drive.appdata',
-    // seulement les agendas créés par Ma vie (pour les rappels sur le téléphone), pas les tiens
-    'https://www.googleapis.com/auth/calendar.app.created'
-  ].join(' ');
-  const SCOPE_V = '2';
-  const TK = 'vie:_gtoken';
-  let gisP = null;
-  if (localStorage.getItem('vie:_gscopev') !== SCOPE_V) { localStorage.removeItem(TK); localStorage.removeItem('vie:_gconnu'); }
-  const tok = () => { try { const t = JSON.parse(sessionStorage.getItem(TK) || localStorage.getItem(TK) || 'null'); return t && t.exp > Date.now() + 60000 ? t.v : null; } catch { return null; } };
-  function gis() {
-    return (gisP ||= new Promise((res, rej) => {
-      if (window.google?.accounts?.oauth2) return res();
-      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-      s.onload = () => res(); s.onerror = () => { gisP = null; rej(new Error('Impossible de charger la connexion Google (internet ?)')); };
-      document.head.appendChild(s);
-    }));
-  }
-  // interactive = true seulement après un clic (sinon le navigateur bloque la fenêtre)
-  async function connect(interactive) {
-    const t = tok(); if (t) return t;
-    const id = Reglages.get().gClientId;
-    if (!id) throw new Error('noclient');
-    if (!interactive) throw new Error('needclick');
-    await gis();
-    return new Promise((res, rej) => {
-      const c = google.accounts.oauth2.initTokenClient({
-        client_id: id, scope: SCOPES,
-        callback: r => {
-          if (r.error) return rej(new Error('Connexion Google refusée : ' + r.error));
-          const v = { v: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 };
-          localStorage.setItem(TK, JSON.stringify(v)); localStorage.setItem('vie:_gconnu', '1'); localStorage.setItem('vie:_gscopev', SCOPE_V); res(v.v);
-        },
-        error_callback: e => rej(new Error('Connexion Google annulée' + (e?.type ? ' (' + e.type + ')' : '')))
-      });
-      c.requestAccessToken({ prompt: localStorage.getItem('vie:_gconnu') ? '' : 'consent' });
-    });
-  }
-  async function api(url, opt) {
-    const t = await connect(false);
-    const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + t }, opt && opt.headers) }));
-    if (r.status === 401) { localStorage.removeItem(TK); throw new Error('needclick'); }
-    if (r.status === 403 && /insufficient|scope/i.test(await r.clone().text())) { localStorage.removeItem(TK); localStorage.removeItem('vie:_gconnu'); throw new Error('needclick'); }
-    if (!r.ok) throw new Error('Google ' + r.status + ' : ' + (await r.text()).slice(0, 160));
-    return r.status === 204 ? null : r.json();
+  const K = 'vie:_gpont';
+  const URL_OK = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+  const conf = () => { try { const c = JSON.parse(localStorage.getItem(K) || 'null'); return c && URL_OK.test(c.url) ? c : null; } catch { return null; } };
+  async function appel(action, args, c, delai) {
+    c = c || conf(); if (!c) throw new Error('noclient');
+    let r, j;
+    try {
+      // un corps texte simple : pas de pré-requête CORS, qu'Apps Script ne sait pas traiter
+      r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ cle: c.cle, action, args: args || {} }), signal: AbortSignal.timeout(delai || 45000) });
+    } catch (e) { throw new Error(!navigator.onLine ? 'Pas de connexion internet.' : e.name === 'TimeoutError' ? 'Google met trop de temps à répondre, réessaie.' : 'Le script Google ne répond pas. Vérifie que l\'accès est bien réglé sur « Tout le monde ».'); }
+    try { j = await r.json(); } catch { throw new Error('Ce n\'est pas la bonne adresse, ou l\'accès n\'est pas réglé sur « Tout le monde ».'); }
+    if (!j.ok) throw new Error(j.erreur === 'refusé' ? 'Le script est déjà lié à un autre appareil. Utilise le lien ou le QR code de cet appareil (Réglages → Google).' : 'Google : ' + j.erreur);
+    return j.resultat;
   }
 
-  // Rappels : un agenda « Ma vie · rappels » créé par l'app, avec une notification à l'heure de chaque rappel.
-  // Google Agenda les affiche sur le téléphone même quand Ma vie est fermée.
-  const CAL = 'https://www.googleapis.com/calendar/v3/calendars';
-  const BYDAY = { '': '', 'L-V': ';BYDAY=MO,TU,WE,TH,FR', 'L': ';BYDAY=MO', 'Ma': ';BYDAY=TU', 'Me': ';BYDAY=WE', 'J': ';BYDAY=TH', 'V': ';BYDAY=FR', 'Sa': ';BYDAY=SA', 'D': ';BYDAY=SU' };
-  async function rappels(items, baseUrl) {
-    const json = b => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-    let cal = localStorage.getItem('vie:_gcal');
-    const map = JSON.parse(localStorage.getItem('vie:_gcalev') || '{}');
-    if (cal) { try { await api(CAL + '/' + encodeURIComponent(cal)); } catch (e) { if (/ 404| 410/.test(e.message)) cal = null; else throw e; } }
-    if (!cal) { const c = await api(CAL, json({ summary: 'Ma vie · rappels', description: 'Créé par Ma vie. Tu peux le supprimer à tout moment.', timeZone: 'Europe/Brussels' })); cal = c.id; localStorage.setItem('vie:_gcal', cal); for (const k in map) delete map[k]; }
-    for (const [k, id] of Object.entries(map)) { await api(CAL + '/' + encodeURIComponent(cal) + '/events/' + id, { method: 'DELETE' }).catch(() => { }); delete map[k]; }
-    const d = new Date(); const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    for (const r of items) {
-      const [h, m] = r.h.split(':').map(Number); const e = new Date(2000, 0, 1, h, m + 5); const fin = String(e.getHours()).padStart(2, '0') + ':' + String(e.getMinutes()).padStart(2, '0');
-      const ev = await api(CAL + '/' + encodeURIComponent(cal) + '/events', json({
-        summary: r.t, description: r.url ? new URL(r.url, baseUrl).href : '', transparency: 'transparent',
-        start: { dateTime: ds + 'T' + r.h + ':00', timeZone: 'Europe/Brussels' }, end: { dateTime: ds + 'T' + (fin < r.h ? '23:59' : fin) + ':00', timeZone: 'Europe/Brussels' },
-        recurrence: ['RRULE:FREQ=' + (BYDAY[r.j || ''] ? 'WEEKLY' : 'DAILY') + (BYDAY[r.j || ''] || '')],
-        reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] }
-      }));
-      map[r.id] = ev.id;
+  // ---------- brancher cet appareil, puis les autres ----------
+  const b64 = { e: s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), d: s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))) };
+  function lireLien(texte) {
+    const m = /#pont=([\w-]+)/.exec(texte || ''); if (!m) return null;
+    try { const x = JSON.parse(b64.d(m[1])); return URL_OK.test(x.u) && /^[0-9a-f]{64}$/.test(x.c) ? { url: x.u, cle: x.c, gem: typeof x.g === 'string' ? x.g : '' } : null; } catch { return null; }
+  }
+  // texte = l'adresse …/exec du script, ou le lien donné par un appareil déjà branché
+  async function brancher(texte) {
+    texte = String(texte || '').trim();
+    const l = lireLien(texte); let c;
+    if (l) c = { url: l.url, cle: l.cle };
+    else {
+      const u = (texte.match(/https:\/\/script\.google\.com\/\S+/) || [''])[0].replace(/[?#].*$/, '');
+      if (!URL_OK.test(u)) throw new Error('Il me faut l\'adresse de l\'application Web : elle commence par https://script.google.com/macros/s/ et finit par /exec.');
+      const deja = conf(); c = { url: u, cle: deja && deja.url === u ? deja.cle : [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('') };
     }
-    localStorage.setItem('vie:_gcalev', JSON.stringify(map)); localStorage.setItem('vie:_gcalsync', String(Date.now()));
-    return items.length;
+    await appel('jumeler', {}, c);
+    localStorage.setItem(K, JSON.stringify(c));
+    if (l && l.gem && !Reglages.get().geminiKey) Reglages.set({ geminiKey: l.gem });
+    return true;
   }
+  const lienAppareil = () => { const c = conf(); return c ? new URL('../hub/', location.href).href + '#pont=' + b64.e(JSON.stringify({ u: c.url, c: c.cle, g: Reglages.get().geminiKey || undefined })) : ''; };
+  const debrancher = () => localStorage.removeItem(K);
 
-  async function agenda(fromDs, toDs) {
-    const q = new URLSearchParams({ timeMin: new Date(fromDs + 'T00:00:00').toISOString(), timeMax: new Date(toDs + 'T00:00:00').toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '50' });
-    const j = await api('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + q);
-    return (j.items || []).filter(e => e.status !== 'cancelled').map(e => ({ summary: e.summary, start: e.start, end: e.end, location: e.location }));
+  // ---------- lecture ----------
+  const agenda = (du, au) => appel('agenda', { debut: new Date(du + 'T00:00:00').toISOString(), fin: new Date(au + 'T00:00:00').toISOString() });
+  async function mails(recherche, max) {
+    const deHtml = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    return (await appel('mails', { recherche, max })).map(m => ({ de: ((m.de.match(/^"?([^"<]+?)"?\s*</) || [])[1] || m.de).trim(), sujet: m.sujet, extrait: deHtml(m.extrait).slice(0, 160), url: 'https://mail.google.com/mail/#inbox/' + m.fil, cat: m.cat }));
   }
-  async function mails(query, max) {
-    const j = await api('https://gmail.googleapis.com/gmail/v1/users/me/messages?' + new URLSearchParams({ q: query || 'in:inbox is:unread newer_than:2d', maxResults: String(max || 20) }));
-    const ids = (j.messages || []).map(m => m.id);
-    const out = await Promise.all(ids.map(id => api(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`).catch(() => null)));
-    return out.filter(Boolean).map(m => {
-      const h = n => (m.payload?.headers || []).find(x => x.name === n)?.value || '';
-      const from = h('From'); const nom = (from.match(/^"?([^"<]+?)"?\s*</) || [])[1] || from;
-      const labels = m.labelIds || [];
-      return { de: nom.trim(), sujet: h('Subject'), extrait: (m.snippet || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').slice(0, 160), url: 'https://mail.google.com/mail/u/0/#inbox/' + m.threadId, cat: labels.find(l => l.startsWith('CATEGORY_')) || 'CATEGORY_PERSONAL' };
+  const drive = mots => appel('drive', { mots });
+
+  // ---------- rappels : Google Agenda les fait sonner sur le téléphone, même app fermée ----------
+  const BYDAY = { 'L-V': 'MO,TU,WE,TH,FR', 'L': 'MO', 'Ma': 'TU', 'Me': 'WE', 'J': 'TH', 'V': 'FR', 'Sa': 'SA', 'D': 'SU' };
+  const NUM = { MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6, SU: 0 };
+  async function rappels(items, baseUrl) {
+    const evenements = items.map(r => {
+      const by = BYDAY[r.j || ''], jours = by && by.split(',').map(x => NUM[x]);
+      let ds = today(); while (jours && !jours.includes(new Date(ds + 'T12:00').getDay())) ds = addDays(ds, 1);
+      const [h, m] = r.h.split(':').map(Number), f = h * 60 + m + 5;
+      const fin = f >= 1440 ? '23:59' : String(Math.floor(f / 60)).padStart(2, '0') + ':' + String(f % 60).padStart(2, '0');
+      return {
+        summary: r.t, description: r.url ? new URL(r.url, baseUrl).href : '', transparency: 'transparent',
+        start: { dateTime: ds + 'T' + r.h + ':00', timeZone: 'Europe/Brussels' }, end: { dateTime: ds + 'T' + fin + ':00', timeZone: 'Europe/Brussels' },
+        recurrence: ['RRULE:FREQ=' + (by ? 'WEEKLY;BYDAY=' + by : 'DAILY')], reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] }
+      };
     });
+    const n = await appel('rappels', { evenements }, null, 120000);
+    localStorage.setItem('vie:_gcalsync', String(Date.now())); return n;
   }
 
-  // ---------- Synchronisation entre appareils (dossier caché appDataFolder de ton Drive) ----------
-  const FILE = 'ma-vie.json';
+  // ---------- Synchronisation entre appareils (un fichier dans ton Drive) ----------
   function snapshot() {
     const o = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -122,27 +96,10 @@
       } else if (lraw == null) localStorage.setItem(k, v);
     }
   }
-  async function findFile() {
-    const j = await api('https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ spaces: 'appDataFolder', q: `name='${FILE}'`, fields: 'files(id,modifiedTime)' }));
-    return (j.files || [])[0] || null;
-  }
   async function sync() {
-    const f = await findFile();
-    if (f) {
-      const t = await connect(false);
-      const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`, { headers: { Authorization: 'Bearer ' + t } });
-      if (r.ok) { try { merge(await r.json()); } catch { } }
-    }
-    const body = JSON.stringify(snapshot());
-    const t = await connect(false);
-    if (f) {
-      await fetch(`https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=media`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body });
-    } else {
-      const fd = new FormData();
-      fd.append('metadata', new Blob([JSON.stringify({ name: FILE, parents: ['appDataFolder'] })], { type: 'application/json' }));
-      fd.append('file', new Blob([body], { type: 'application/json' }));
-      await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: 'POST', headers: { Authorization: 'Bearer ' + t }, body: fd });
-    }
+    const t = await appel('lireSynchro', {}, null, 90000);
+    if (t) { let j; try { j = JSON.parse(t); } catch { throw new Error('Le fichier de synchronisation est illisible.'); } merge(j); }
+    await appel('ecrireSynchro', { contenu: JSON.stringify(snapshot()) }, null, 90000);
     localStorage.setItem('vie:_sync', String(Date.now()));
     return true;
   }
@@ -179,8 +136,8 @@
   }
 
   window.Google = {
-    get ready() { return !!Reglages.get().gClientId; },
-    get connected() { return !!tok(); },
-    connect, agenda, mails, sync, exporter, importer, rappels
+    get ready() { return !!conf(); }, get connected() { return !!conf(); },
+    connect: async () => { if (!conf()) throw new Error('noclient'); return true; },
+    brancher, debrancher, lireLien, lienAppareil, agenda, mails, drive, sync, exporter, importer, rappels
   };
 })();

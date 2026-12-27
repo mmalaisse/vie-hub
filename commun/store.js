@@ -71,7 +71,7 @@
     get() {
       const r = jget('vie:reglages', {});
       const b = jget('blocus-hub-v1', {}).settings || {};
-      return Object.assign({ prenom: '', ville: '' }, r, { geminiKey: r.geminiKey || b.geminiKey || '', gClientId: r.gClientId || b.gClientId || '' });
+      return Object.assign({ prenom: '', ville: '' }, r, { geminiKey: r.geminiKey || b.geminiKey || '' });
     },
     set(patch) { const r = Object.assign(jget('vie:reglages', {}), patch); jset('vie:reglages', r); return this.get(); }
   };

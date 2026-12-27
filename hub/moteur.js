@@ -93,15 +93,17 @@
     };
   }
   function budgetCalc(B) {
-    const inc = num(B.S.revenus), sav = num(B.S.epargne), fix = Object.values(B.fixes).reduce((a, f) => a + num(f.montant), 0);
+    const inc = B.S.variables ? Object.values(B.S.rentrees || {}).filter(r => (r.date || '').startsWith(ds.slice(0, 7))).reduce((a, r) => a + num(r.montant), 0) : num(B.S.revenus), sav = num(B.S.epargne), fix = Object.values(B.fixes).reduce((a, f) => a + num(f.montant), 0);
     const m = ds.slice(0, 7); const list = Object.values(B.dep).filter(d => (d.date || '').startsWith(m));
     const spent = list.reduce((a, d) => a + num(d.montant), 0); const budget = inc - sav - fix; const left = budget - spent;
     const now = new Date(); const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); const dl = dim - now.getDate() + 1;
     const spentToday = list.filter(d => d.date === ds).reduce((a, d) => a + num(d.montant), 0);
     return { inc, budget, spent, left, parJour: dl ? Math.max(0, (left + spentToday) / dl - spentToday) : left, pct: budget > 0 ? spent / budget : 0, mois: now.getDate() / dim };
   }
+  // Blocus Hub d'abord ; sinon les dates gardées dans Ma vie (utile sur un appareil où Blocus n'a jamais servi)
   function examens(b) {
-    return (b.courses || []).filter(c => c.examDate && c.examDate >= ds).map(c => ({ nom: c.short || c.name, date: c.examDate, j: daysBetween(ds, c.examDate) })).sort((a, b) => a.j - b.j);
+    const l = (b.courses || []).filter(c => c.examDate).map(c => ({ nom: c.short || c.name, date: c.examDate }));
+    return (l.length ? l : (Recevoir.liste().dates || []).map(x => ({ nom: x.nom, date: x.date }))).filter(x => x.date >= ds).map(x => ({ ...x, j: daysBetween(ds, x.date) })).sort((a, b) => a.j - b.j);
   }
   function parole(o) {
     const l = Object.values(o || {}).filter(s => s.date).sort((a, b) => (b.t || 0) - (a.t || 0));
@@ -138,7 +140,7 @@
     // études (Blocus Hub)
     s.exams = examens(D.blocus); s.pomoAuj = (D.blocus.pomodoroLog || []).filter(l => l.date === ds).reduce((a, l) => a + (l.minutes || 0), 0);
     s.pomoSem = (D.blocus.pomodoroLog || []).filter(l => l.date >= monday(ds)).reduce((a, l) => a + (l.minutes || 0), 0);
-    s.examsConfirmes = !!D.blocus.examsConfirmed;
+    s.examsConfirmes = !!D.blocus.examsConfirmed || !!Recevoir.liste().dates;
     // entretiens
     const hs = Object.values(D.histoires); s.histoires = hs.length; s.histoiresIncompletes = hs.filter(h => /\[|à compléter/i.test(h.r || '') || !h.r).length;
     // cerveau
@@ -203,12 +205,12 @@
     if (s.sommeil != null && s.sommeil < 7) add('sommeil', 'Viser 7 h 30 de sommeil', `Tu dors ${s.sommeil} h en moyenne. Essaie : écran coupé à 23 h, et le téléphone hors de la chambre.`, 'Santé');
     if (s.exams[0] && s.exams[0].j <= 14 && s.pomoSem < 300) add('blocus', 'Plus de blocs d\'étude cette semaine', `${s.exams[0].nom} arrive dans ${s.exams[0].j} jours et tu as ${s.pomoSem} min d'étude cette semaine. Vise 4 Pomodoros par jour.`, 'Études');
     if (s.budget.inc && s.budget.pct > s.budget.mois + .1) add('budget', 'Freiner les dépenses', `Tu as utilisé ${Math.round(s.budget.pct * 100)} % du budget alors que le mois en est à ${Math.round(s.budget.mois * 100)} %. Regarde la catégorie la plus grosse dans Budget Erasmus.`, 'Budget');
-    if (!s.budget.inc) add('budget0', 'Configurer ton budget Erasmus', 'Entre tes revenus du mois et ton loyer : l\'app te dira chaque jour combien tu peux dépenser.', 'Budget');
+    if (!s.budget.inc && !s.D.budget.S.variables) add('budget0', 'Configurer ton budget Erasmus', 'Entre tes revenus du mois et ton loyer : l\'app te dira chaque jour combien tu peux dépenser.', 'Budget');
     if (s.pfr.ticsMoy != null && s.pfr.ticsMoy > 4) add('tics', 'Défi zéro tic', `Tu fais ${s.pfr.ticsMoy} tics par minute. Fais le défi « zéro tic » 3 fois cette semaine dans Parole.`, 'Oral');
     if (s.pfr.n + s.pen.n === 0) add('oral0', 'Premier exercice d\'oral', 'Fais 60 secondes de parole libre dans Parole : ça donne ton point de départ.', 'Oral');
     if (s.histoires < 5) add('histoires', 'Compléter ta banque d\'histoires', `Tu as ${s.histoires} histoire(s). Il en faut 5 ou 6 pour couvrir toutes les questions d'entretien.`, 'Carrière');
     if (s.histoiresIncompletes) add('chiffres', 'Ajouter des chiffres à tes histoires', 'Un résultat chiffré rend une histoire mémorable : nombre de personnes, temps gagné, %.', 'Carrière');
-    if (s.objTotal < 5) add('obj', 'Écrire tes objectifs 2027', 'Ajoute au moins 5 objectifs datés dans Mon année 2027 (sport, études, argent, créatif).', 'Objectifs');
+    if (s.objTotal < 4) add('obj', 'Écrire tes objectifs 2027', 'Ajoute au moins 4 objectifs datés dans Mon année 2027 (sport, études, argent, créatif).', 'Objectifs');
     if (s.bilansSem < 3) add('bilan', 'Bilan du soir 5 jours sur 7', `Tu en as fait ${s.bilansSem} cette semaine. 2 minutes avant de dormir suffisent.`, 'Habitudes');
     if (s.seancesSem < 2 && new Date().getDay() >= 4) add('sport', 'Caser une séance avant dimanche', `${s.seancesSem} séance cette semaine. Une course de 30 min suffit.`, 'Sport');
     if (!s.itaCartes) add('ita', 'Commencer l\'italien', 'Dix minutes par jour dans Italiano : tu seras plus à l\'aise dès ton arrivée à Milan.', 'Erasmus');
