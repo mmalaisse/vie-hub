@@ -79,6 +79,7 @@ label{font-size:13px;color:var(--mute);display:block}
     <div class="grid" id="parfums"></div>
   </section>
 </div>
+<script src="../commun/sauvegarde.js"></script>
 <script src="../commun/store.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="../commun/activite.js"></script>
@@ -127,7 +128,7 @@ $('bFile').onchange=e=>{addPhotos(e.target.files);e.target.value=''};
 const dr=$('drop');['dragenter','dragover'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('on')}));['dragleave','drop'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove('on')}));dr.addEventListener('drop',e=>addPhotos(e.dataTransfer.files));
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length)addPhotos(f)});
 $('bNoteF').onsubmit=async e=>{e.preventDefault();const v=$('bNote').value.trim();if(!v)return;const id=Store.id();BO[id]={legende:v,t:Date.now()};$('bNote').value='';renderBoard();await Store.put('tableau',id,BO[id]);$('bSt').textContent='Enregistré ✓'};
-let capT;$('board').addEventListener('input',e=>{const id=e.target.dataset.cap;if(!id)return;BO[id].legende=e.target.value;clearTimeout(capT);capT=setTimeout(async()=>{await Store.put('tableau',id,BO[id]);$('bSt').textContent='Enregistré ✓'},500)});
+let capT;$('board').addEventListener('input',e=>{const id=e.target.dataset.cap;if(!id)return;BO[id].legende=e.target.value;clearTimeout(capT);capT=setTimeout(async()=>{await Store.put('tableau',id,BO[id]);$('bSt').textContent='Enregistré ✓'},300)});
 $('board').addEventListener('click',async e=>{const b=e.target.closest('[data-bd]');if(!b)return;const id=b.dataset.bd;if(BO[id].photo)Photos.del(BO[id].photo);delete BO[id];renderBoard();await Store.del('tableau',id)});
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(!b)return;document.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t===b));['board','envies','garde','parfums'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v)};
 (async()=>{await seed();const mm=Store.peek('hub','meteo');const k=Object.keys(mm).filter(k=>k.startsWith(ds)).pop();meteo=k?mm[k]:null;

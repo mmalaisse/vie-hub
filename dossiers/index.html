@@ -80,6 +80,7 @@ textarea{resize:vertical}
 <dialog id="dlg"><div class="dh"><span class="ic" id="dIc" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px"></span><h2 id="dT"></h2><button class="x" id="close" aria-label="Fermer">✕</button></div>
 <div class="db" id="dB"></div></dialog>
 
+<script src="../commun/sauvegarde.js"></script>
 <script src="../commun/store.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="../commun/activite.js"></script>
@@ -139,6 +140,7 @@ function openD(id){cur=id;const d=D[id];$('dIc').textContent=d.emoji||'📁';$('
   if(!$('dlg').open)$('dlg').showModal();
 }
 async function save(){if(!cur)return;D[cur].maj=Date.now();await Store.put('dossiers',cur,D[cur]);render()}
+let nTm;$('dB').addEventListener('input',e=>{const t=e.target,d=D[cur],id=cur;if(!d||!['nt','rs'].includes(t.id))return;d[t.id==='nt'?'notes':'resume']=t.value;d.maj=Date.now();clearTimeout(nTm);nTm=setTimeout(()=>Store.put('dossiers',id,d),400)});
 $('dB').addEventListener('change',async e=>{const d=D[cur],t=e.target;
   if(t.id==='fAdd'||t.id==='fCam'){const l=[...t.files];if(!l.length)return;$('fO').innerHTML='<p class="sub">Enregistrement…</p>';
     for(const f of l){try{d.fichiers=[...(d.fichiers||[]),await Fichiers.add(f)]}catch(e){$('fO').innerHTML=`<p class="sub">${esc(e.message)}</p>`;}}await save();openD(cur);return}

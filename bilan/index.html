@@ -47,7 +47,7 @@ ol.imp li b{background:var(--acc);color:#fff;border-radius:50%;width:24px;height
   <h1>Ton bilan</h1>
   <p class="sub" id="sub">Chaque soir, deux minutes. En fin de semaine, ce qu'on améliore pour la suivante.</p>
   <div class="cols">
-    <form class="nb" id="f">
+    <form class="nb" id="f" data-auto>
       <div class="row" style="margin:0;justify-content:space-between"><h2 id="dT">Ce soir</h2><input type="date" id="d" style="width:auto"></div>
       <label class="plus">+ Ce qui a marché <span>une victoire, même petite</span></label><textarea id="plus"></textarea>
       <label class="minus">− Ce qui a coincé <span>sans te juger</span></label><textarea id="moins"></textarea>
@@ -71,21 +71,27 @@ ol.imp li b{background:var(--acc);color:#fff;border-radius:50%;width:24px;height
   </div>
   <div class="hist"><h2>Tes derniers jours</h2><div id="hist"></div></div>
 </div>
+<script src="../commun/sauvegarde.js"></script>
 <script src="../commun/store.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="../commun/activite.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i);let B={},W={},cur={};
+const $=i=>document.getElementById(i);let B={},W={},cur={},jourTape=null,jourVu=null,tm=null;
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const D=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const J=['D','L','M','M','J','V','S'];
 document.querySelectorAll('.scale').forEach(s=>s.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-v="${n}">${n}</button>`).join(''));
-document.addEventListener('click',e=>{const b=e.target.closest('.scale button');if(!b)return;const k=b.parentNode.dataset.k;cur[k]=+b.dataset.v;paint()});
+document.addEventListener('click',e=>{const b=e.target.closest('.scale button');if(!b)return;const k=b.parentNode.dataset.k;cur[k]=+b.dataset.v;paint();taper()});
 function paint(){document.querySelectorAll('.scale').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',cur[s.dataset.k]===+b.dataset.v)))}
-function fill(){const ds=$('d').value;cur={...(B[ds]||{})};$('plus').value=cur.plus||'';$('moins').value=cur.moins||'';$('h').value=cur.heures??'';$('demain').value=cur.demain||'';$('dT').textContent=ds===today()?'Ce soir':D(ds).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});paint()}
-$('d').value=today();$('d').addEventListener('change',fill);
-$('f').addEventListener('submit',async e=>{e.preventDefault();const ds=$('d').value;const v={...cur,plus:$('plus').value.trim(),moins:$('moins').value.trim(),heures:$('h').value===''?null:+$('h').value,demain:$('demain').value.trim()};B[ds]=v;render();await Store.put('jours',ds,v);$('st').textContent='Enregistré'});
+function fill(){jourTape=null;const ds=jourVu=$('d').value;cur={...(B[ds]||{})};$('plus').value=cur.plus||'';$('moins').value=cur.moins||'';$('h').value=cur.heures??'';$('demain').value=cur.demain||'';$('dT').textContent=ds===today()?'Ce soir':D(ds).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});paint()}
+$('d').value=today();$('d').addEventListener('change',()=>{vider();fill()});
+// tout s'enregistre pendant la frappe : plus besoin de cliquer sur « Enregistrer »
+function taper(){jourTape=jourVu;clearTimeout(tm);$('st').textContent='…';tm=setTimeout(vider,400)}
+function vider(){if(!jourTape)return;clearTimeout(tm);const ds=jourTape;jourTape=null;const v={...(B[ds]||{}),...cur,plus:$('plus').value.trim(),moins:$('moins').value.trim(),heures:$('h').value===''?null:+$('h').value,demain:$('demain').value.trim(),maj:Date.now()};B[ds]=v;render();Store.put('jours',ds,v);$('st').textContent='Enregistré à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+$('f').addEventListener('input',e=>{if(e.target.id!=='d')taper()});
+$('f').addEventListener('submit',e=>{e.preventDefault();jourTape=jourVu;vider()});
+addEventListener('pagehide',vider);document.addEventListener('visibilitychange',()=>{if(document.hidden)vider()});
 function wk(){return [...Array(7)].map((_,i)=>today(add(new Date(),i-6)))}
 function render(){
   const d=wk();const sc=d.map(x=>B[x]?((B[x].energie||0)+(B[x].focus||0))/2:null);
@@ -105,8 +111,8 @@ $('ai').onclick=async()=>{const d=wk().map(x=>({date:x,...(B[x]||{})}));$('aiOut
   if(!r){$('aiOut').textContent='Ajoute ta clé Gemini gratuite dans Ma vie → Réglages.';return}
   let j;try{j=JSON.parse(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1))}catch{j={texte:r,points:[]}}
   const key=today(add(new Date(),-((new Date().getDay()+6)%7)));W[key]=j;render();await Store.put('semaines',key,j)};
-async function load(){[B,W]=await Promise.all([Store.list('jours'),Store.list('semaines')]);fill();render()}
-fill();render();load();Store.onLive(load);
+async function load(){vider();[B,W]=await Promise.all([Store.list('jours'),Store.list('semaines')]);fill();render()}
+$('st').textContent="S'enregistre tout seul";fill();render();load();Store.onLive(load);
 }
 </script>
 </body>

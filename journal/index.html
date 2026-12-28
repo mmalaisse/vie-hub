@@ -105,6 +105,7 @@ textarea.field{min-height:140px;line-height:1.5;font-size:20px}
     <div class="card res"><span class="k">Chercher</span><input class="field" id="q" placeholder="Un mot, un prénom, un lieu…" aria-label="Chercher dans le journal" style="font-size:18px"><div id="res"></div></div>
   </section>
 </div>
+<script src="../commun/sauvegarde.js"></script>
 <script src="../commun/store.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="../commun/activite.js"></script>
@@ -121,7 +122,7 @@ $('mood').innerHTML=MOODS.map(([m,l],i)=>`<button data-m="${i+1}" aria-pressed="
 
 function renderWeekStrip(){const m=monday(d);$('week').innerHTML=JOURS.map((l,i)=>{const k=addDays(m,i);const p=J[k];const fut=k>today();return `<button class="day${k===d?' sel':''}${fut?' fut':''}${filled(p)?' ok':''}" data-d="${k}" ${fut?'disabled':''} aria-label="${fmtL(k)}"><small>${l}</small><span>${p?.humeur?MOODS[p.humeur-1][0]:new Date(k+'T12:00').getDate()}</span><i class="dot"></i></button>`}).join('');
   let s=0,x=today();if(!filled(J[x]))x=addDays(x,-1);while(filled(J[x])){s++;x=addDays(x,-1)}$('streak').textContent=s}
-async function show(){const p=J[d]||{};$('dLbl').textContent=fmtL(d).replace(/^./,c=>c.toUpperCase());
+async function show(){vider();const p=J[d]||{};$('dLbl').textContent=fmtL(d).replace(/^./,c=>c.toUpperCase());
   document.querySelectorAll('[data-f]').forEach(el=>el.value=p[el.dataset.f]||'');[...$('mood').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===p.humeur));
   $('prompt').textContent=PROMPTS[Math.floor(new Date(d+'T12:00').getTime()/864e5)%PROMPTS.length];$('saved').textContent=p.maj?'Enregistré à '+new Date(p.maj).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Page vierge';
   const ph=$('ph');ph.classList.toggle('has',!!p.photo);ph.querySelectorAll('img,.rm').forEach(e=>e.remove());ph.querySelector('.add').hidden=!!p.photo;
@@ -129,14 +130,18 @@ async function show(){const p=J[d]||{};$('dLbl').textContent=fmtL(d).replace(/^.
   const dt=new Date(d+'T12:00');const back=[[-1,'Il y a un mois'],[-6,'Il y a 6 mois'],[-12,'Il y a un an']].map(([m,l])=>{const x=new Date(dt);x.setMonth(x.getMonth()+m);return [today(x),l]}).find(([k])=>J[k]&&(J[k].top||J[k].libre));
   $('memCard').hidden=!back;if(back){const q=J[back[0]];$('memK').textContent=back[1];$('mem').textContent=(q.top||q.libre).slice(0,240)}
   renderWeekStrip()}
-async function persist(){const p={...(J[d]||{}),date:d,maj:Date.now()};J[d]=p;await Store.put('pages',d,p);$('saved').textContent='Enregistré à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});renderWeekStrip()}
-function save(){clearTimeout(tm);$('saved').textContent='…';tm=setTimeout(async()=>{const p={...(J[d]||{})};document.querySelectorAll('[data-f]').forEach(el=>p[el.dataset.f]=el.value.trim());J[d]=p;await persist();
-  if(p.idee)Store.poke('cerveau','notes','journal-'+d,{titre:p.idee.slice(0,60),texte:p.idee,categorie:'idees',tags:['journal'],date:d,source:'journal'})},600)}
+async function persist(k=d){const p={...(J[k]||{}),date:k,maj:Date.now()};J[k]=p;await Store.put('pages',k,p);if(k!==d)return;$('saved').textContent='Enregistré à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});renderWeekStrip()}
+// ce qui est tapé est écrit tout de suite si tu changes de jour, quittes la page ou fermes l'app
+let jourTape=null;
+function vider(){if(!jourTape)return;clearTimeout(tm);const k=jourTape;jourTape=null;const p={...(J[k]||{})};document.querySelectorAll('[data-f]').forEach(el=>p[el.dataset.f]=el.value.trim());J[k]=p;persist(k);
+  if(p.idee)Store.poke('cerveau','notes','journal-'+k,{titre:p.idee.slice(0,60),texte:p.idee,categorie:'idees',tags:['journal'],date:k,source:'journal'})}
+function save(){jourTape=d;clearTimeout(tm);$('saved').textContent='…';tm=setTimeout(vider,400)}
+addEventListener('pagehide',vider);document.addEventListener('visibilitychange',()=>{if(document.hidden)vider()});
 $('v-jour').addEventListener('input',e=>{if(e.target.dataset.f)save()});
 $('mood').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;J[d]={...(J[d]||{}),humeur:+b.dataset.m};[...$('mood').children].forEach(x=>x.setAttribute('aria-pressed',x===b));await persist()};
 $('phIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('saved').textContent='Photo en cours…';try{const old=J[d]?.photo;const {id}=await Photos.add(f);J[d]={...(J[d]||{}),photo:id};await persist();if(old)Photos.del(old);show()}catch{$('saved').textContent='Photo illisible'}};
 $('ph').addEventListener('click',async e=>{if(!e.target.closest('.rm'))return;e.preventDefault();const old=J[d].photo;delete J[d].photo;await persist();Photos.del(old);show()});
-$('week').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;d=b.dataset.d;tab('jour');show()};
+$('week').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;vider();d=b.dataset.d;tab('jour');show()};
 
 // ---------- Ma semaine ----------
 async function renderSemaine(){const end=addDays(wk,6);$('wLbl').textContent=new Date(wk+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' – '+new Date(end+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});$('wNext').disabled=wk>=monday(today());
@@ -151,7 +156,7 @@ async function genRecap(auto){const days=[...Array(7)].map((_,i)=>addDays(wk,i))
 $('wGen').onclick=()=>genRecap(false);
 $('wShare').onclick=()=>navigator.share({title:'Ma semaine',text:W[wk].texte}).catch(()=>{});
 $('wPrev').onclick=()=>{wk=addDays(wk,-7);renderSemaine()};$('wNext').onclick=()=>{if(wk<monday(today())){wk=addDays(wk,7);renderSemaine()}};
-$('wGrid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;d=b.dataset.d;tab('jour');show();scrollTo({top:0,behavior:'smooth'})};
+$('wGrid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;vider();d=b.dataset.d;tab('jour');show();scrollTo({top:0,behavior:'smooth'})};
 
 // ---------- Tout ----------
 function renderTout(){const end=today();const start=addDays(monday(end),-49);const cells=[];for(let i=0;i<56;i++){const k=addDays(start,i);cells.push(`<span data-m="${k<=end?(J[k]?.humeur||''):''}" title="${k}" style="${k>end?'visibility:hidden':''}"></span>`)}$('heat').innerHTML=cells.join('');
@@ -159,11 +164,11 @@ function renderTout(){const end=today();const start=addDays(monday(end),-49);con
 $('q').oninput=()=>{const q=$('q').value.toLowerCase().trim();if(q.length<2){$('res').innerHTML='';return}
   const r=Object.values(J).filter(p=>JSON.stringify(p).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
   $('res').innerHTML=r.map(p=>{const t=[p.top,p.libre,p.g0,p.g1,p.g2,p.idee,p.legende].filter(Boolean).join(' · ');const i=Math.max(0,t.toLowerCase().indexOf(q));return `<div class="r" data-d="${p.date}"><b>${fmtL(p.date)}</b><div>${esc(t.slice(Math.max(0,i-50),i+90))}</div></div>`}).join('')||'<p class="saved">Rien trouvé.</p>'};
-$('res').onclick=e=>{const r=e.target.closest('[data-d]');if(r){d=r.dataset.d;tab('jour');show();scrollTo({top:0,behavior:'smooth'})}};
+$('res').onclick=e=>{const r=e.target.closest('[data-d]');if(r){vider();d=r.dataset.d;tab('jour');show();scrollTo({top:0,behavior:'smooth'})}};
 
 function tab(v){document.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));['jour','semaine','tout'].forEach(x=>$('v-'+x).hidden=x!==v);if(v==='semaine')renderSemaine();if(v==='tout')renderTout()}
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.v)};
-(async()=>{const load=async()=>{[J,W]=await Promise.all([Store.list('pages'),Store.list('semaines')]);show()};await load();Store.onLive(load);
+(async()=>{const load=async()=>{vider();[J,W]=await Promise.all([Store.list('pages'),Store.list('semaines')]);show()};await load();Store.onLive(load);
   if(location.hash==='#semaine'){wk=monday(addDays(today(),new Date().getDay()===0?0:-7));tab('semaine')}
   // le dimanche soir (ou lundi), le récap de la semaine s'écrit tout seul s'il manque
   const dow=new Date().getDay(),h=new Date().getHours();const target=dow===0&&h>=18?monday(today()):dow===1?monday(addDays(today(),-1)):null;

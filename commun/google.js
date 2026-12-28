@@ -81,6 +81,12 @@
     return o;
   }
   function merge(remote) {
+    // même règle que la copie GitHub : la version la plus récente gagne, l'autre reste retrouvable
+    if (window.Sauvegarde) {
+      const j = (k, d) => { try { return JSON.parse(remote[k]) ?? d; } catch { return d; } }, docs = {};
+      for (const k of Object.keys(remote)) if (!k.startsWith('vie:_') && k !== 'vie:reglages') { const v = j(k, null); if (v !== null) docs[k] = v && typeof v === 'object' && !Array.isArray(v) ? v : { '': v }; }
+      Sauvegarde.fusionner({ docs, dates: j('vie:_dates', {}), suppr: j('vie:_suppr', {}), reglages: j('vie:reglages', null) }); return;
+    }
     const sup = Object.assign({}, JSON.parse(remote['vie:_suppr'] || '{}'), JSON.parse(localStorage.getItem('vie:_suppr') || '{}'));
     localStorage.setItem('vie:_suppr', JSON.stringify(sup));
     for (const [k, v] of Object.entries(remote)) {

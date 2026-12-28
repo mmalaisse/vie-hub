@@ -295,6 +295,7 @@ label{font-size:13px;color:var(--mute);display:block}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="lockBox"></div>
     <p class="status" style="margin-top:6px">Le verrou cache tes apps dès que le téléphone reste 5 minutes sans toi. Tes données restent sur ton téléphone et dans ton Google Drive. Ta clé Gemini et la clé du script Google ne sont jamais synchronisées.</p>
     <h3 style="margin:18px 0 6px;font:600 16px Inter">Sauvegarde et synchronisation</h3>
+    <p style="margin:0 0 10px"><a class="btn" href="../sauvegarde/" style="text-decoration:none;display:inline-flex;align-items:center">🛟 Mes sauvegardes et textes perdus</a></p>
     <p class="status" id="syncSt"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="sync">Synchroniser avec Google Drive</button><button class="btn ghost" id="exp">Télécharger une sauvegarde</button><label class="btn ghost" style="font-size:14px;color:inherit">Importer un fichier<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
     <p class="status" style="margin-top:8px">La sauvegarde téléchargée contient tout, photos comprises. En plus, l'app garde toute seule une copie par jour sur cet appareil (14 jours) pour revenir en arrière. Elle ne protège pas si tu perds le téléphone : pour ça, télécharge une sauvegarde ou synchronise.</p>
@@ -314,6 +315,7 @@ label{font-size:13px;color:var(--mute);display:block}
   <div id="gDeja" hidden><h3 style="margin:8px 0 0">Brancher ton téléphone</h3><p class="status">Scanne ce code avec l'appareil photo. Sur iPhone, installe d'abord Ma vie sur l'écran d'accueil, ouvre-la, puis colle le lien dans cette même fenêtre. Ce code donne accès à ton agenda et à tes mails : ne le montre à personne.</p><div id="gQr"></div><div class="bt"><button class="btn ghost sm" id="gLien">Copier le lien</button><button class="btn ghost sm" id="gStop">Débrancher cet appareil</button></div></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
+<script src="../commun/sauvegarde.js"></script>
 <script src="../commun/store.js"></script>
 <script src="../commun/activite.js"></script>
 <script src="../commun/pont.js"></script>

@@ -6,7 +6,7 @@
   const APP = document.documentElement.dataset.app || 'app';
   const P = 'vie:' + APP + ':';
   const jget = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('stockage plein', e); } };
+  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('stockage plein', e); dispatchEvent(new Event('vie-plein')); } };
   const loc = { get: c => jget(P + c, {}), set: (c, o) => { jset(P + c, o); touch(); } };
   // horodatage pour la synchronisation entre appareils
   function touch() { jset('vie:_maj', Date.now()); }
@@ -48,13 +48,15 @@
       cache[c] = loc.get(c); return cache[c];
     },
     local(c) { return cache[c] || (cache[c] = loc.get(c)); },
+    // on relit toujours avant d'écrire : un autre onglet a pu enregistrer entre-temps
+    ecrire(c, f) { const o = loc.get(c); f(o); loc.set(c, o); f(this.local(c)); saisie = false; },
     async put(c, id, data) {
-      const o = this.local(c); o[id] = data; loc.set(c, o);
+      this.ecrire(c, o => { o[id] = data; });
       if (db) { try { await dbSet(c, id, data); } catch (e) { console.warn(e); } }
       else if (inClaude) pending.push([dbSet, [c, id, data]]);
     },
     async del(c, id) {
-      const o = this.local(c); delete o[id]; loc.set(c, o); tomb(c, id);
+      this.ecrire(c, o => { delete o[id]; }); tomb(c, id);
       if (db) { try { await dbDel(c, id); } catch (e) { console.warn(e); } }
       else if (inClaude) pending.push([dbDel, [c, id]]);
     },
@@ -229,7 +231,7 @@
 
   // ---------- Hors de Claude : le même menu sur le côté dans toutes les apps ----------
   window.VIE_APPS = [
-    ['Aujourd\'hui', [['annee-2027', '#4338ca', '🗓️', 'Mon année 2027'], ['dossiers', '#0e7490', '🗂️', 'Mes dossiers'], ['bilan', '#5b21b6', '🌙', 'Bilan'], ['journal', '#9a3412', '📓', 'Journal']]],
+    ['Aujourd\'hui', [['annee-2027', '#4338ca', '🗓️', 'Mon année 2027'], ['dossiers', '#0e7490', '🗂️', 'Mes dossiers'], ['bilan', '#5b21b6', '🌙', 'Bilan'], ['journal', '#9a3412', '📓', 'Journal'], ['sauvegarde', '#15803d', '🛟', 'Mes sauvegardes']]],
     ['Corps & santé', [['sport', '#c2410c', '🥊', 'Athlete OS'], ['repas', '#b45309', '🥗', 'Repas & courses']]],
     ['Argent & vie', [['budget', '#0f766e', '💶', 'Budget Erasmus'], ['voyages', '#0369a1', '✈️', 'Voyages'], ['style', '#57534e', '🧥', 'Style & envies']]],
     ['Apprendre', [['__blocus', '#1e3a5f', '🎓', 'Blocus Hub'], ['calcul', '#ca8a04', '🧮', 'Calcul & mémoire'], ['italien', '#15803d', '🇮🇹', 'Italiano'], ['parole-fr', '#be123c', '🎙️', 'Parole'], ['parole-en', '#1d4ed8', '🇬🇧', 'Speak English'], ['bibliotheque', '#7c2d12', '📚', 'Bibliothèque'], ['entretiens', '#4d5b23', '💼', 'Banque d\'histoires'], ['cerveau', '#a21caf', '🧠', 'Second cerveau']]]
@@ -277,6 +279,16 @@ body.vie-on nav.side h1{display:none}body.vie-on nav.side a{flex:none}
     // demande au navigateur de ne jamais effacer les données de l'app
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => { });
+  }
+
+  // données changées ailleurs (autre onglet, autre appareil) : la page se met à jour, jamais pendant que tu écris
+  let saisie = false, retard = null;
+  if (!inClaude) {
+    addEventListener('input', () => { saisie = true; }, true);
+    const occupe = () => saisie || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    const rafraichir = () => { clearTimeout(retard); if (occupe()) { retard = setTimeout(rafraichir, 3000); return; } subs.forEach(f => { try { f(true); } catch (e) { console.warn(e); } }); };
+    addEventListener('vie-maj', rafraichir);
+    addEventListener('storage', e => { if (e.key && e.key.startsWith(P) && e.newValue !== e.oldValue) { clearTimeout(retard); retard = setTimeout(rafraichir, 300); } });
   }
 
   connect();

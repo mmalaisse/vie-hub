@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" data-app="sauvegarde">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes sauvegardes</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#faf7f2;--card:#fff;--line:#e6dfd3;--ink:#1d1b18;--mute:#6f685e;--ok:#15803d;--ko:#b91c1c}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.page{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 96px}
+h1{font:400 clamp(36px,8vw,50px)/1.05 'Instrument Serif',serif;margin:0 0 16px}h2{font:600 18px Inter;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.st{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.st i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ok);font-size:14px;font-weight:700}.st.ko i{background:var(--ko)}
+p{margin:4px 0}.m{color:var(--mute);font-size:14.5px}
+button,.b{font:600 15px Inter,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.v{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.5}
+input{font:16px Inter;border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;background:#fff;color:var(--ink)}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}form{display:grid;gap:8px;margin-top:10px}
+.t{border-top:1px solid var(--line);padding:12px 0}.t pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:4px 0 0;max-height:220px;overflow:auto}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}ol{padding-left:20px;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Mes sauvegardes</h1>
+  <section class="card" id="etat" aria-live="polite"></section>
+  <section class="card"><h2>Retrouver un texte</h2>
+    <p class="m">Anciennes versions, textes effacés et copies des derniers jours de cet appareil. Rien n'est remplacé sans que tu touches « Remettre ».</p>
+    <input id="q" type="search" placeholder="Un mot dont tu te souviens…" aria-label="Chercher un texte perdu" style="margin-top:8px">
+    <div id="res"><p class="m">Je cherche…</p></div></section>
+  <section class="card"><h2>Copie en ligne</h2><p class="m">Elle va dans ton dépôt GitHub privé, sur une branche à part. Tes photos, tes fichiers et tes clés n'y vont pas.</p>
+    <details id="dB"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Brancher cet appareil</summary>
+    <ol><li>Crée un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">jeton GitHub</a> : « Only select repositories », puis <b>second-cerveau</b> seulement. Permission <b>Contents : Read and write</b>.</li><li>Colle-le ici. Il reste sur cet appareil.</li></ol>
+    <form id="gF" autocomplete="off"><input id="ghR" aria-label="Dépôt GitHub" value="mmalaisse/second-cerveau"><input id="ghT" type="password" placeholder="github_pat_…" aria-label="Jeton GitHub"><button class="v">Brancher et sauvegarder</button></form></details><p class="m" id="gS" role="status"></p></section>
+</div>
+<script src="../commun/sauvegarde.js"></script>
+<script src="../commun/store.js"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),S=window.Sauvegarde;
+const quand=t=>new Date(t).toLocaleString('fr-BE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const NOMS={journal:'Journal',bilan:'Bilan',annee2027:'Mon année',dossiers:'Dossiers',voyages:'Voyages',bibliotheque:'Bibliothèque',entretiens:'Histoires',style:'Style',repas:'Repas',cerveau:'Second cerveau',hub:'Accueil',marque:'Studio 2027',sport:'Sport',budget:'Budget'};
+// ce que l'app calcule toute seule n'est pas un texte à retrouver
+const AUTO=/^vie:(activite:|annee2027:(actions|photos)|hub:(recaps|pistes|meteo|liens|syntheses)|parolefr:|paroleen:|calcul:|italien:|focus:)/;
+function etat(){const e=S.etat(),l=(ok,t,m)=>`<div class="st${ok?'':' ko'}"><i>${ok?'✓':'!'}</i><div><b>${t}</b><p class="m">${m}</p></div></div>`;
+  $('etat').innerHTML=l(!e.plein,e.plein?'La mémoire de cet appareil est pleine':'Sur cet appareil : ça s\'enregistre pendant que tu écris',e.plein?'Télécharge une sauvegarde dans Réglages, puis retire quelques photos.':'Chaque frappe est gardée, même si tu fermes la page.')
+  +(e.branche?l(!e.erreur&&e.enLigne,e.erreur?'Copie en ligne arrêtée':e.enLigne?'Copie en ligne active':'Première copie en ligne en attente',e.erreur?esc(e.erreur):e.enLigne?'Dernière copie : '+quand(e.enLigne)+'. Elle repart toute seule après chaque changement.':'Touche « Sauvegarder maintenant ».')
+  :l(false,'Pas de copie en ligne sur cet appareil','Si tu perds cet appareil ou vides le navigateur, tes textes partent avec. Branche-le plus bas.'))
+  +(e.branche?'<div class="r"><button class="v" id="go">Sauvegarder maintenant</button></div>':'');
+  $('dB').open=!e.branche||!!e.erreur;
+  if($('go'))$('go').onclick=async()=>{$('go').disabled=true;$('go').textContent='Sauvegarde…';try{await S.maintenant()}catch{}etat();charger()}}
+addEventListener('vie-sauvegarde',etat);
+const copies=()=>new Promise(res=>{const r=indexedDB.open('vie-backup',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onerror=()=>res([]);r.onsuccess=()=>{const o=[],t=r.result.transaction('s');t.objectStore('s').openCursor().onsuccess=e=>{const c=e.target.result;if(c){o.push([c.key,c.value]);c.continue()}};t.oncomplete=()=>res(o);t.onerror=()=>res([])}});
+let L=[];
+async function charger(){
+  const act={},cur=(k,id)=>{act[k]=act[k]||(()=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}})();return act[k][id]};
+  const out=[],vus=new Set(),aj=(cle,x)=>{const t=x.texte.trim();if(t.length<12)return;const k=cle+'|'+t;if(vus.has(k))return;vus.add(k);out.push(x)};
+  for(const v of await S.versions().catch(()=>[])){if(AUTO.test(v.cle)||(v.doc&&v.doc.auto))continue;aj(v.cle+v.id,{t:v.t,ou:v.cle==='blocus:notes'?'Note Blocus Hub':(NOMS[v.cle.split(':')[1]]||v.cle.split(':')[1]),info:(v.id&&/^\d{4}-/.test(v.id)?v.id+' · ':'')+v.raison,texte:S.texteDe(v.doc),cle:v.cle,id:v.id,doc:v.doc})}
+  for(const [jour,o] of (await copies()).sort((a,b)=>b[0].localeCompare(a[0])))for(const [k,raw] of Object.entries(o)){if(!k.startsWith('vie:')||k.startsWith('vie:_')||k==='vie:reglages'||AUTO.test(k))continue;let c;try{c=JSON.parse(raw)}catch{continue}if(!c||typeof c!=='object'||Array.isArray(c))continue;
+    for(const [id,d] of Object.entries(c)){if(d&&d.auto)continue;if(!S.perte(d,cur(k,id)))continue;aj(k+id,{t:+new Date(jour+'T23:59'),ou:NOMS[k.split(':')[1]]||k.split(':')[1],info:(/^\d{4}-/.test(id)?id+' · ':'')+'copie du '+jour,texte:S.texteDe(d),cle:k,id,doc:d})}}
+  for(const v of await S.textes().catch(()=>[]))aj('tape'+v.champ,{t:v.t,ou:v.champ,info:'texte tapé',texte:v.texte});
+  L=out.sort((a,b)=>b.t-a.t);liste()}
+function liste(){const q=$('q').value.trim().toLowerCase(),l=L.map((x,i)=>[x,i]).filter(([x])=>!q||(x.texte+' '+x.ou+' '+x.info).toLowerCase().includes(q)).slice(0,60);
+  $('res').innerHTML=l.map(([x,i])=>`<div class="t"><b>${esc(x.ou)}</b> <span class="m">${esc(x.info)} · ${quand(x.t)}</span><pre>${esc(x.texte)}</pre><div class="r">${x.doc!==undefined?`<button data-r="${i}">Remettre</button>`:''}<button data-c="${i}">Copier</button></div></div>`).join('')||`<p class="m" style="margin-top:12px">${q?'Rien avec ce mot sur cet appareil. Essaie aussi sur ton autre appareil.':'Aucun texte perdu trouvé sur cet appareil. Ouvre cette page là où tu avais écrit (téléphone ou PC, même navigateur).'}</p>`}
+$('q').oninput=liste;
+$('res').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=L[b.dataset.r??b.dataset.c];try{if(b.dataset.r!=null){S.remettre(x.cle,x.id,x.doc);b.textContent='✓ Remis';b.disabled=true}else{await navigator.clipboard.writeText(x.texte);b.textContent='✓ Copié'}}catch(err){b.textContent=err.message||'Impossible'}};
+$('gF').onsubmit=async e=>{e.preventDefault();const r=$('ghR').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),t=$('ghT').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$('gS').textContent='Écris le dépôt sous la forme pseudo/nom.';return}if(!t&&!localStorage.getItem('vie:_ghtoken')){$('gS').textContent='Colle ton jeton.';return}
+  localStorage.setItem('vie:_ghrepo',r);if(t)localStorage.setItem('vie:_ghtoken',t);$('ghT').value='';$('gS').textContent='Première copie…';
+  try{await S.maintenant();$('gS').textContent='C\'est branché ✓'}catch(err){$('gS').textContent=err.message}etat();charger()};
+etat();charger();
+})();
+</script>
+</body>
+</html>

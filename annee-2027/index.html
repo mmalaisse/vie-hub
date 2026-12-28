@@ -220,6 +220,7 @@ nav.side a[aria-current=page]{background:var(--pink);color:var(--red);font-weigh
 </form></dialog>
 <input type="file" id="file" accept="image/*" hidden>
 
+<script src="../commun/sauvegarde.js"></script>
 <script src="../commun/store.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="../commun/activite.js"></script>
@@ -281,7 +282,7 @@ function renderThree(el){
   if(el==='three'){$('dWd').textContent=JOURS[cur.getDay()];$('dNum').textContent=String(cur.getDate()).padStart(2,'0');$('dMon').textContent=MOIS[cur.getMonth()]+' '+cur.getFullYear();$('dDone').textContent=j.trois.filter(t=>t&&t.fait).length+' sur 3 faites'}
 }
 let tmr;
-async function saveThree(i,patch){const ds=today(cur);const j=structuredClone(jours[ds]||{trois:[{},{},{}]});j.trois[i]={...j.trois[i],...patch};jours[ds]=j;clearTimeout(tmr);tmr=setTimeout(()=>Store.put('jours',ds,jours[ds]),600)}
+async function saveThree(i,patch){const ds=today(cur);const j=structuredClone(jours[ds]||{trois:[{},{},{}]});j.trois[i]={...j.trois[i],...patch};jours[ds]=j;clearTimeout(tmr);await Store.put('jours',ds,j)}
 document.addEventListener('input',e=>{if(e.target.dataset.threet!=null)saveThree(+e.target.dataset.threet,{t:e.target.value})});
 document.addEventListener('change',e=>{if(e.target.dataset.three!=null){saveThree(+e.target.dataset.three,{fait:e.target.checked});renderThree('three')}});
 
