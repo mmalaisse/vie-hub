@@ -197,6 +197,7 @@ label{font-size:13px;color:var(--mute);display:block}
 <nav class="side" id="side" aria-label="Toutes tes apps"><div class="brand"><i>M</i>Ma vie</div><div id="sideL"></div>
   <div class="bottom"><a href="#rapCard" data-open="rapCard"><i style="--c:#444">🔔</i>Notifications</a><a href="#cfgSet" data-open="cfgSet"><i style="--c:#444">⚙️</i>Réglages</a></div></nav>
 <div class="wrap">
+  <p style="margin:0 0 12px"><a class="btn g" href="../livret-2027/#jour" style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px">📖 Mon livret 2027 : à faire aujourd'hui</a></p>
   <section class="collage" id="collage" aria-label="Mes objectifs en photos"></section>
   <section class="haut" aria-label="Aujourd'hui">
     <div class="hm">
@@ -322,6 +323,7 @@ label{font-size:13px;color:var(--mute);display:block}
 <script src="../commun/google.js"></script>
 <script src="../commun/recevoir.js"></script>
 <script src="../commun/objectifs.js"></script>
+<script src="../commun/notifs.js"></script>
 <script src="../commun/routine.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="moteur.js"></script>
@@ -474,7 +476,7 @@ function renderTodos(){
    [Google.ready||Store.inClaude,'Brancher Google','Agenda, mails, Drive et synchronisation, avec un petit script à toi. Pas d\'ID client, 5 minutes.','google'],
    [!!localStorage.getItem('vie:_sync')||Store.inClaude,'Première synchronisation Drive','Elle part toute seule dès que Google est branché, sur ton PC puis sur ton téléphone.','google'],
    [!!localStorage.getItem('vie:_installee')||matchMedia('(display-mode: standalone)').matches,'Installer l\'app sur ton téléphone','Ouvre cette page dans Chrome (Android) ou Safari (iPhone) → « Ajouter à l\'écran d\'accueil ».'],
-   [!!localStorage.getItem('vie:_ics')||!!R.rappelsAgenda,'Notifications sur ton téléphone','Choisis celles que tu veux, puis « Envoyer sur mon téléphone ».','#rapCard'],
+   [Notifs.actif||!!localStorage.getItem('vie:_ics')||!!R.rappelsAgenda,'Notifications sur ton téléphone','À faire sur ton téléphone : ouvre Ma vie depuis son icône et touche « Activer ».','#rapCard'],
    [!!JSON.parse(localStorage.getItem('vie:repas:profil')||'{}').kcal,'Ton objectif de calories','Athlete OS → Nutri : taille, poids, objectif, et le plan se calcule.',L('sport')+'#nutrition'],
    [!!num(B.revenus)||!!B.variables,'Tes revenus','Dans Budget Erasmus : un montant fixe, ou « revenus irréguliers » si ça change chaque mois.',L('budget')],
    [!!(S&&S.examsConfirmes),'Tes dates d\'examen','Dans Blocus Hub → Planning → Examens.',Moteur.BLOCUS],
@@ -542,13 +544,14 @@ $('ics').onclick=()=>{const BY={'':'','L-V':';BYDAY=MO,TU,WE,TH,FR',L:';BYDAY=MO
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ma vie//FR','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='rappels-ma-vie.ics';a.click();localStorage.setItem('vie:_ics','1');renderTodos();toast('Ouvre le fichier : ton agenda te proposera d\'ajouter les rappels.')};
 async function notify(t,u){try{const reg=await navigator.serviceWorker?.getRegistration?.();const opt={body:'Ma vie · touche pour ouvrir',icon:'../icons/icon-192.png',badge:'../icons/icon-192.png',data:{url:new URL(lienRap(u||'hub'),location.href).href},tag:t};if(reg)await reg.showNotification(t,opt);else new Notification(t,opt)}catch(e){toast(t)}}
-$('notif').onclick=async()=>{if(!('Notification' in window)){toast(/iPhone|iPad/.test(navigator.userAgent)?'Sur iPhone : ajoute d\'abord Ma vie à l\'écran d\'accueil, puis ouvre-la depuis l\'icône.':'Notifications non disponibles sur ce navigateur');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notifications activées':'Notifications refusées');renderRaps()};
+$('notif').onclick=async()=>{if(Notifs.possible()){try{const ok=await Notifs.activer();toast(ok?'Notifs activées, un test arrive dans la minute':'Presque fini : branche tes sauvegardes en haut de la page')}catch(e){toast(e.message)}renderRaps();return}if(!('Notification' in window)){toast(/iPhone|iPad/.test(navigator.userAgent)?'Sur iPhone : ajoute d\'abord Ma vie à l\'écran d\'accueil, puis ouvre-la depuis l\'icône.':'Notifications non disponibles sur ce navigateur');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notifications activées':'Notifications refusées');renderRaps()};
 $('notifTest').onclick=()=>{if(window.Notification&&Notification.permission==='granted')notify('🔔 Test : ça marche !');else toast('Active d\'abord les notifications')};
 // « seulement si pas encore fait »
 function dejaFait(k){const J=Store.peek('repas','jours')[ds]?.repas||[];const h=r=>+(r.h||'0').slice(0,2);
   if(k==='repas')return J.some(r=>h(r)>=11&&h(r)<16);if(k==='repas2')return J.some(r=>h(r)>=18);if(k==='ecran')return !!Store.peek('focus','ecran')[ds];
   if(k==='bilan')return !!(S&&S.bilanAuj);if(k==='journal'){const p=Store.peek('journal','pages')[ds];return !!(p&&(p.top||p.libre||p.humeur))}return false}
-function checkRappels(){if(!window.Notification||Notification.permission!=='granted')return;const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());const h1=pad(Math.max(0,n.getHours()-1))+':'+pad(n.getMinutes());const done=JSON.parse(localStorage.getItem('vie:_rapfaits')||'{}');
+function checkRappels(){if(Notifs.actif)return; // déjà envoyés de l'extérieur, app ouverte ou non
+  if(!window.Notification||Notification.permission!=='granted')return;const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());const h1=pad(Math.max(0,n.getHours()-1))+':'+pad(n.getMinutes());const done=JSON.parse(localStorage.getItem('vie:_rapfaits')||'{}');
   const vac=Moteur.vacances();for(const r of rap()){if(!r.on||(vac&&!r.vac))continue;const k=ds+'-'+r.id;if(r.h<=hm&&r.h>=h1&&jourOk(r.j)&&!done[k]){done[k]=1;if(!(r.smart&&dejaFait(r.smart)))notify(r.t,r.u)}}
   for(const k of Object.keys(done))if(k.slice(0,10)<addDays(ds,-3))delete done[k];
   localStorage.setItem('vie:_rapfaits',JSON.stringify(done))}
@@ -619,6 +622,7 @@ addEventListener('objectifs',()=>renderObj());
 $('actIA').onclick=async()=>{const b=$('actIA');b.disabled=true;b.textContent='Je réfléchis…';try{await Objectifs.actionsIA();renderObj()}catch(e){toast(e.message)}b.disabled=false;b.textContent='✨ Autres idées'};
 addEventListener('resize',()=>{clearTimeout(window._rc);window._rc=setTimeout(renderCollage,200)});
 renderObj();renderSide();
+Notifs.bandeau(document.querySelector('.wrap'));addEventListener('vie-notifs',()=>Notifs.bandeau(document.querySelector('.wrap')));
 try{if(!Store.live)CerveauAuto.alimente()}catch{}
 
 // ---------- le récap se met à jour tout seul, sans Claude ----------

@@ -31,11 +31,12 @@ input{font:16px Inter;border:1px solid var(--line);border-radius:12px;padding:11
     <div id="res"><p class="m">Je cherche…</p></div></section>
   <section class="card"><h2>Copie en ligne</h2><p class="m">Elle va dans ton dépôt GitHub privé, sur une branche à part. Tes photos, tes fichiers et tes clés n'y vont pas.</p>
     <details id="dB"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Brancher cet appareil</summary>
-    <ol><li>Crée un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">jeton GitHub</a> : « Only select repositories », puis <b>second-cerveau</b> seulement. Permission <b>Contents : Read and write</b>.</li><li>Colle-le ici. Il reste sur cet appareil.</li></ol>
+    <ol><li>Crée un <a href="https://github.com/settings/personal-access-tokens/new?name=Ma+vie&description=Sauvegarde+et+notifs&expires_in=366&contents=write" target="_blank" rel="noopener">jeton GitHub</a> : « Only select repositories », puis <b>second-cerveau</b> seulement. Permission <b>Contents : Read and write</b>.</li><li>Colle-le ici. Il reste sur cet appareil.</li></ol>
     <form id="gF" autocomplete="off"><input id="ghR" aria-label="Dépôt GitHub" value="mmalaisse/second-cerveau"><input id="ghT" type="password" placeholder="github_pat_…" aria-label="Jeton GitHub"><button class="v">Brancher et sauvegarder</button></form></details><p class="m" id="gS" role="status"></p></section>
 </div>
 <script src="../commun/sauvegarde.js"></script>
 <script src="../commun/store.js"></script>
+<script src="../commun/notifs.js"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),S=window.Sauvegarde;

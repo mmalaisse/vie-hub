@@ -43,6 +43,7 @@
     'style:tableau': v => ['', txt('Tableau de style', v.legende)],
     'voyages:voyages': v => ['', v.destination && txt('Voyage ' + v.destination, v.depart && 'départ ' + v.depart, v.avec && 'avec ' + v.avec)],
     'annee2027:objectifs': v => ['', v.titre && txt('Objectif : ' + v.titre, v.fait && 'atteint 🏆', (v.etapes || []).length && (v.etapes || []).filter(x => x.fait).length + ' étapes faites', v.notes && 'Mes idées : ' + v.notes)],
+    'annee2027:livret': v => ['', txt(v.t, v.win, v.rate, v.twist) && 'Livret 2027 : ' + txt(v.t, v.win, v.rate, v.twist)],
     'annee2027:evenements': v => [v.du && v.du <= jour() ? v.du : '', txt(v.quoi, v.ou, v.fait && 'fait')],
     'annee2027:jours': (v, id) => [id, txt((v.taches || v.trois || []).map(x => x && (x.t || x)).filter(x => typeof x === 'string').join(', '), v.note) || 'Journée mise à jour'],
     'annee2027:routine': (v, id) => [id, coches(v).length && 'Routine faite : ' + coches(v).map(k => ({ clarte: 'clarté', trad: 'traduction', calcul: 'calcul' }[k] || k)).join(', ')],
