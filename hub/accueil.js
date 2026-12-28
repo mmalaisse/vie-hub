@@ -23,11 +23,11 @@
     } catch (e) { erreur = e.message; } finally { delete enCours[m]; }
     rendre();
   }
-  function internes() {
+  function internes(jours) {
     const l = [], P = (a, c) => Object.entries(Store.peek(a, c) || {});
     for (const e of Moteur.stats().exams) l.push({ d: e.date, t: '🎓 ' + e.nom, k: 'exam', p: 0 });
     for (const [, v] of P('voyages', 'voyages')) if (v && v.depart) l.push({ d: v.depart, t: '✈️ ' + (v.titre || v.destination || 'Voyage'), k: 'voy', p: 1 });
-    for (const [, e] of P('annee2027', 'evenements')) if (e && e.date && e.quoi) l.push({ d: e.date, t: '📌 ' + e.quoi, k: 'obj', p: 2 });
+    for (const [, e] of P('annee2027', 'evenements')) if (e && e.quoi) for (const j of jours) if (Moteur.evLe(e, j)) l.push({ d: j, t: (e.fait ? '✓ ' : '📌 ') + e.quoi, k: 'obj', p: 2 });
     for (const [, t] of P('hub', 'taches')) if (t && t.date && t.titre) l.push({ d: t.date, t: (t.fait ? '✓ ' : '☐ ') + t.titre, k: 'tache', p: 4 });
     // une étape a un mois, pas un jour : elle est posée sur le dernier dimanche du mois
     for (const [, g] of Objectifs.liste()) if (!g.fait) for (const s of g.etapes) if (!s.fait) { const f = new Date(2027, (s.mois ?? 0) + 1, 0, 12); f.setDate(f.getDate() - f.getDay()); l.push({ d: today(f), t: (g.emoji || '🎯') + ' D\'ici fin du mois : ' + s.t, k: 'obj', p: 3 }); }
@@ -46,7 +46,7 @@
   }
   function parJour(jours) {
     const o = Object.fromEntries(jours.map(j => [j, []]));
-    for (const x of [...internes(), ...deGoogle(jours)]) if (o[x.d]) o[x.d].push(x);
+    for (const x of [...internes(jours), ...deGoogle(jours)]) if (o[x.d]) o[x.d].push(x);
     for (const l of Object.values(o)) l.sort((a, b) => (a.p <= 1 ? 0 : 1) - (b.p <= 1 ? 0 : 1) || (a.iso || '9').localeCompare(b.iso || '9') || a.p - b.p);
     return o;
   }

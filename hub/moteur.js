@@ -101,6 +101,9 @@
     return { inc, budget, spent, left, parJour: dl ? Math.max(0, (left + spentToday) / dl - spentToday) : left, pct: budget > 0 ? spent / budget : 0, mois: now.getDate() / dim };
   }
   // Blocus Hub d'abord ; sinon les dates gardées dans Ma vie (utile sur un appareil où Blocus n'a jamais servi)
+  // un événement de « Mon année 2027 » (du, au, hebdo) tombe-t-il ce jour-là ? Même règle que annee-2027/
+  const evLe = (e, j) => !!e.du && (e.hebdo ? j >= e.du && new Date(j + 'T12:00').getDay() === new Date(e.du + 'T12:00').getDay() : j >= e.du && j <= (e.au || e.du));
+
   function examens(b) {
     const l = (b.courses || []).filter(c => c.examDate).map(c => ({ nom: c.short || c.name, date: c.examDate }));
     return (l.length ? l : (Recevoir.liste().dates || []).map(x => ({ nom: x.nom, date: x.date }))).filter(x => x.date >= ds).map(x => ({ ...x, j: daysBetween(ds, x.date) })).sort((a, b) => a.j - b.j);
@@ -132,7 +135,7 @@
     // 2027
     const og = Object.values(D.annee.obj); s.objTotal = og.length; s.objFaits = og.filter(o => o.fait).length;
     const tj = D.annee.jours[ds]; s.trois = tj ? (tj.trois || []).filter(t => t && t.t) : []; s.troisFaites = s.trois.filter(t => t.fait).length;
-    s.evAuj = Object.values(D.annee.ev).filter(e => e.date === ds);
+    s.evAuj = Object.values(D.annee.ev).filter(e => evLe(e, ds));
     // lecture
     const bl = Object.values(D.biblio); s.enCours = bl.filter(x => x.statut === 'en-cours'); s.livres = bl.length; s.lusAnnee = bl.filter(x => x.statut === 'fini' && (x.fin || x.date || '').startsWith(ds.slice(0, 4))).length;
     // budget
@@ -247,5 +250,5 @@
     return askIA(`Tu es l'assistant personnel de ${P.prenom || 'cet étudiant'} (étudiant belge à l'ICHEC, Erasmus à Milan, kick boxing le mardi). Écris son récap du matin en français, en tutoyant, ton direct et chaleureux, 6 à 9 lignes courtes, sans titre ni markdown, une idée par ligne avec un emoji au début : météo + quoi porter, rendez-vous avec l'heure, les mails qui comptent vraiment (ignore pubs, réseaux sociaux et newsletters, dis seulement combien il y en a), examens proches, budget du jour, puis une suggestion concrète pour bien utiliser la journée. Si un mail parle d'entretien ou de candidature, dis-lui d'ouvrir la Banque d'histoires. S'il est en vacances (champ vacances), garde un ton détendu : pas d'études ni de productivité, propose plutôt de profiter, bouger, lire ou prendre une belle photo pour son journal. N'invente rien. Données : ${JSON.stringify(data)}`);
   }
 
-  window.Moteur = { vacances, villeActive, meteo, stats, synthese, habitudes, pistes, recapLocal, recapIA, link, BLOCUS, monday, daysBetween };
+  window.Moteur = { vacances, villeActive, meteo, stats, synthese, habitudes, pistes, recapLocal, recapIA, link, BLOCUS, monday, daysBetween, evLe };
 })();
