@@ -164,7 +164,10 @@
   $('gX').onclick = () => D.close();
   async function connecter(texte) {
     $('gEtat').textContent = 'Je teste la connexion…'; $('gOk').disabled = true;
-    try { await Google.brancher(texte); await Google.agenda(ds, addDays(ds, 1)); $('gUrl').value = ''; $('gEtat').textContent = '✓ Google est branché.'; qr(); dispatchEvent(new Event('google')); chargerMois(mois, true); drive(); }
+    try {
+      const avant = Google.compte; await Google.brancher(texte);
+      if (avant && avant !== Google.compte) { $('gEtat').textContent = '✓ Nouveau compte branché, je recharge…'; await nouveauCompte(); await suite; location.reload(); return; }
+      await Google.agenda(ds, addDays(ds, 1)); $('gUrl').value = ''; $('gEtat').textContent = '✓ Google est branché.'; qr(); dispatchEvent(new Event('google')); chargerMois(mois, true); drive(); }
     catch (e) { $('gEtat').textContent = e.message; } $('gOk').disabled = false;
   }
   $('gF').onsubmit = e => { e.preventDefault(); connecter($('gUrl').value); };
@@ -175,6 +178,12 @@
     if (window.qrcode) { const q = qrcode(0, 'L'); q.addData(Google.lienAppareil()); q.make(); $('gQr').innerHTML = q.createSvgTag({ scalable: true, margin: 8 }); }
   }
   $('gLien').onclick = e => copier(e.target, Google.lienAppareil());
+  $('gChange').onclick = () => { $('gGuide').hidden = false; $('gDeja').hidden = true; $('gEtat').textContent = 'L\'ancien compte reste branché tant que le nouveau ne marche pas.'; $('gGuide').scrollIntoView(); };
+  // autre compte : on oublie les rendez-vous et mails lus dans l'ancien, et on repose là-bas les choses à venir
+  async function nouveauCompte() {
+    await Store.put('cache', 'mois', {}); await Store.put('cache', 'google', {}); await Store.del('recaps', ds);
+    for (const [id, t] of Object.entries(Store.peek('hub', 'taches') || {})) if (t && t.gid) { const { gid, ...x } = t; await Store.put('taches', id, x); if (t.h && !t.fait && t.date >= today()) versGoogle(id); }
+  }
   $('gStop').onclick = () => { if (!confirm('Débrancher Google sur cet appareil ?')) return; Google.debrancher(); location.reload(); };
   document.addEventListener('click', e => { if (e.target.closest('[data-google]')) { e.preventDefault(); ouvrir(); } });
   if (location.hash.startsWith('#pont=')) {

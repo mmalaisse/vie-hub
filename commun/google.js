@@ -35,7 +35,9 @@
       const deja = conf(); c = { url: u, cle: deja && deja.url === u ? deja.cle : [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('') };
     }
     await appel('jumeler', {}, c);
-    localStorage.setItem(K, JSON.stringify(c));
+    const avant = conf(); localStorage.setItem(K, JSON.stringify(c));
+    // autre compte : rappels et synchro repartent de zéro là-bas, rien de l'ancien ne reste affiché
+    if (avant && avant.url !== c.url) for (const k of ['vie:_gcalsync', 'vie:_sync']) localStorage.removeItem(k);
     if (l && l.gem && !Reglages.get().geminiKey) Reglages.set({ geminiKey: l.gem });
     return true;
   }
@@ -149,7 +151,7 @@
   }
 
   window.Google = {
-    get ready() { return !!conf(); }, get connected() { return !!conf(); },
+    get ready() { return !!conf(); }, get connected() { return !!conf(); }, get compte() { return (conf() || {}).url || ''; },
     connect: async () => { if (!conf()) throw new Error('noclient'); return true; },
     brancher, debrancher, lireLien, lienAppareil, agenda, mails, drive, sync, exporter, importer, rappels, poser
   };
