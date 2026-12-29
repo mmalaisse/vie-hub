@@ -42,17 +42,17 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <div class="wrap">
   <h1>La bibliothèque de ta vie</h1>
   <p class="sub">Livres, articles, newsletters, vidéos : tout ce que tu lis ou regardes, et surtout ce que tu en retiens.</p>
-  <form class="ask" id="askF"><input id="q" placeholder="Qu'est-ce que j'ai appris sur… (ex. la discipline, le focus)"><button class="btn">Chercher</button><button class="btn ghost" type="button" id="askAi">Demander à l’IA</button></form>
+  <form class="ask" id="askF"><input id="q" aria-label="Chercher dans ma bibliothèque" placeholder="Qu'est-ce que j'ai appris sur… (ex. la discipline, le focus)"><button class="btn">Chercher</button><button class="btn ghost" type="button" id="askAi">Demander à l’IA</button></form>
   <div class="res" id="res"></div>
   <div class="cols">
     <div class="card"><h2>Ajouter</h2>
       <form id="f">
-        <select id="fT"><option value="livre">Livre</option><option value="article">Article</option><option value="newsletter">Newsletter</option><option value="video">Vidéo YouTube</option><option value="podcast">Podcast</option></select>
-        <input id="fTi" placeholder="Titre" required>
-        <input id="fA" placeholder="Auteur ou chaîne">
-        <input id="fU" placeholder="Lien (facultatif)">
-        <textarea id="fN" rows="5" placeholder="Ce que j'en retiens : idées, citations, à appliquer…"></textarea>
-        <select id="fS"><option value="a-lire">À lire / voir</option><option value="en-cours">En cours</option><option value="fini" selected>Fini</option></select>
+        <select id="fT" aria-label="Type"><option value="livre">Livre</option><option value="article">Article</option><option value="newsletter">Newsletter</option><option value="video">Vidéo YouTube</option><option value="podcast">Podcast</option></select>
+        <input id="fTi" aria-label="Titre" placeholder="Titre" required>
+        <input id="fA" aria-label="Auteur ou chaîne" placeholder="Auteur ou chaîne">
+        <input id="fU" aria-label="Lien" placeholder="Lien (facultatif)">
+        <textarea id="fN" aria-label="Ce que j'en retiens" rows="5" placeholder="Ce que j'en retiens : idées, citations, à appliquer…"></textarea>
+        <select id="fS" aria-label="Où j'en suis"><option value="a-lire">À lire / voir</option><option value="en-cours">En cours</option><option value="fini" selected>Fini</option></select>
         <button class="btn">Ranger dans la bibliothèque</button>
       </form>
     </div>

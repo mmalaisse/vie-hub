@@ -48,13 +48,13 @@ ol.imp li b{background:var(--acc);color:#fff;border-radius:50%;width:24px;height
   <p class="sub" id="sub">Chaque soir, deux minutes. En fin de semaine, ce qu'on améliore pour la suivante.</p>
   <div class="cols">
     <form class="nb" id="f" data-auto>
-      <div class="row" style="margin:0;justify-content:space-between"><h2 id="dT">Ce soir</h2><input type="date" id="d" style="width:auto"></div>
-      <label class="plus">+ Ce qui a marché <span>une victoire, même petite</span></label><textarea id="plus"></textarea>
-      <label class="minus">− Ce qui a coincé <span>sans te juger</span></label><textarea id="moins"></textarea>
+      <div class="row" style="margin:0;justify-content:space-between"><h2 id="dT">Ce soir</h2><input type="date" id="d" aria-label="Jour du bilan" style="width:auto"></div>
+      <label class="plus">+ Ce qui a marché <span>une victoire, même petite</span></label><textarea id="plus" aria-label="Ce qui a marché"></textarea>
+      <label class="minus">− Ce qui a coincé <span>sans te juger</span></label><textarea id="moins" aria-label="Ce qui a coincé"></textarea>
       <label>Énergie</label><div class="scale" data-k="energie"></div>
       <label>Focus</label><div class="scale" data-k="focus"></div>
-      <label>Heures de travail vraiment concentré</label><input id="h" type="number" step="0.5" min="0">
-      <label>Demain, la chose la plus importante</label><input id="demain">
+      <label>Heures de travail vraiment concentré</label><input id="h" aria-label="Heures de travail concentré" type="number" step="0.5" min="0">
+      <label>Demain, la chose la plus importante</label><input id="demain" aria-label="Demain, la chose la plus importante">
       <div class="row"><button class="btn">Enregistrer</button><span class="status" id="st"></span></div>
     </form>
     <div>
