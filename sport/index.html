@@ -103,7 +103,7 @@ h1 span,h1 em{color:var(--mute)!important}
         <button class="btn">Enregistrer la journée</button>
       </form>
     </div>
-    <div class="c w2"><h3>Ce que je te conseille aujourd'hui</h3><p id="advice" class="out"></p><h3 style="margin-top:12px">Prévu au plan</h3><p id="todayPlan"></p></div>
+    <div class="c w2"><h3>Ce que je te conseille aujourd'hui</h3><p id="advice" class="out"></p><h3 style="margin-top:12px">Prévu au plan</h3><p id="todayPlan"></p><p><a class="btn" id="versPrepa" href="../semi-ironman/" style="display:inline-block;text-decoration:none">Prépa semi-Ironman</a></p></div>
   </div>
 </section>
 
@@ -160,7 +160,7 @@ h1 span,h1 em{color:var(--mute)!important}
 <section class="view" id="v-plan">
   <div class="c"><h3>Mon objectif sportif</h3>
     <form class="form" id="pForm"><label>Course ou défi<input id="pC" placeholder="ex. Semi-marathon de Milan"></label><label>Date<input id="pDt" type="date"></label><label>Temps visé<input id="pTm" placeholder="ex. 1:45:00"></label><button class="btn">Enregistrer</button></form>
-    <div class="phase" id="phase"></div><p class="status" id="phaseTxt"></p>
+    <div class="phase" id="phase"></div><p class="status" id="phaseTxt"></p><p><a class="btn" href="../semi-ironman/" style="display:inline-block;text-decoration:none">Ouvrir ma prépa semi-Ironman</a></p>
   </div>
   <div class="c" style="margin-top:14px"><h3>Mes 3 séances de muscu</h3><div class="grid" id="prog"></div><p class="status">Charge : garde 1 à 2 répétitions en réserve. Quand tu fais le haut de la fourchette sur toutes les séries, ajoute 2 kg la fois suivante. Repos : 2 min sur les gros exercices, 1 min sur les autres.</p></div>
   <h3 style="margin:18px 0 8px">Ma semaine type</h3>
@@ -223,7 +223,7 @@ function renderJour(){
   $('hrv').innerHTML=d.vfc?d.vfc+'<small> ms</small>':'–';line('hrvLine',l7.map(x=>J[x]?.vfc),'#8fa4ff');
   $('rhr').innerHTML=d.fc_repos?d.fc_repos+'<small> bpm</small>':'–';line('rhrLine',l7.map(x=>J[x]?.fc_repos),'#f87171');
   [['fSl','sommeil'],['fHrv','vfc'],['fRhr','fc_repos'],['fFat','fatigue'],['fSore','courbatures'],['fKg','poids'],['fPas','pas'],['fProt','proteines']].forEach(([i,k])=>$(i).value=d[k]??'');
-  const plan=(P.semaine||['','Kick boxing 17 h','','','','',''])[(new Date().getDay()+6)%7]||'';$('todayPlan').textContent=plan||'Rien au plan (va dans Plan pour remplir ta semaine type).';
+  const plan=(P.semaine||['','Kick boxing 17 h','','','','',''])[(new Date().getDay()+6)%7]||'';const pj=Object.values(Store.peek('sport','prepasem')||{}).flatMap(s=>s.items||[]).filter(x=>x.date===ds&&x.statut!=='saute').map(x=>x.nom+(x.k==='course-jour'?'':', '+(x.reel||x.min)+' min')+(x.statut==='fait'?' (faite)':''));$('todayPlan').textContent=[...pj,plan].filter(Boolean).join(' · ')||'Rien au plan (va dans Plan pour remplir ta semaine type).';
   let a=[];if(r==null)a.push('Note ton sommeil et ta fatigue pour que je calcule ta forme.');else if(r<34)a.push('Remplace la séance dure par 30 min de marche ou de mobilité.','Couche-toi 30 min plus tôt ce soir.');else if(r<67)a.push('Garde la séance prévue mais en intensité modérée (tu dois pouvoir parler).');else a.push('Bonne journée pour une séance intense ou un test.');
   if(d.sommeil!=null&&d.sommeil<7)a.push('Moins de 7 h de sommeil : évite les gros efforts en fin de journée.');
   $('advice').textContent=a.map(x=>'• '+x).join('\n');

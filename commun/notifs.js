@@ -54,7 +54,8 @@
     }
   }
   window.Notifs = { activer, bandeau, lire, code, possible, mobile, get actif() { const s = lire(); return !!(s && s.ok); } };
-  const go = () => setTimeout(() => entretenir().catch(e => console.warn('notifs', e.message)), 2000);
+  let minuteur, occupe = false; // une seule inscription à la fois : deux envois ensemble se gênent
+  const go = () => { clearTimeout(minuteur); minuteur = setTimeout(() => { if (occupe) return; occupe = true; entretenir().catch(e => console.warn('notifs', e.message)).finally(() => { occupe = false; }); }, 2000); };
   addEventListener('vie-sauvegarde', () => { const x = lire(); if (x && !x.ok) go(); }); // le jeton vient d'être branché
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
 })();

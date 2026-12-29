@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr" data-app="sport">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prépa semi-Ironman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f1ea;--carte:#fffdf9;--ink:#1c1a17;--mute:#6f685e;--line:#e4ddd1;--acc:#c2410c;--nat:#0369a1;--velo:#b45309;--run:#15803d;--ok:#15803d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px clamp(14px,3vw,32px) 80px}
+h1{font:400 clamp(34px,6vw,54px)/1.05 "Instrument Serif",Georgia,serif;margin:14px 0 4px}h2{font:600 19px/1.3 "Inter Tight";margin:0 0 10px}
+p{margin:6px 0}.sub{color:var(--mute);font-size:15px}
+section{background:var(--carte);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--carte);border:1px solid #cfc5b5;border-radius:12px;padding:10px 16px;min-height:46px;font-weight:600;cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+#page .r,.note .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+input,select{width:100%;background:#fff;border:1px solid #cfc5b5;border-radius:10px;padding:10px 12px;min-height:46px}
+label{display:block;font-size:14px;color:var(--mute)}label>input,label>select{margin-top:4px;color:var(--ink);font-size:16px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#page .auj h2{font:400 32px/1.1 "Instrument Serif",Georgia,serif}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,var(--mute));margin-right:7px}
+.Natation{--c:var(--nat)}.Vélo{--c:var(--velo)}.Course{--c:var(--run)}.jourJ{--c:var(--acc)}
+#page .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#page .j{border:1px solid var(--line);border-radius:12px;padding:8px;min-height:130px;background:var(--bg)}
+#page .j.now{border:2px solid var(--acc)}
+#page .j.off{background:repeating-linear-gradient(135deg,var(--bg) 0 8px,#ece5d9 8px 10px)}
+#page .j.sur{outline:3px dashed var(--acc)}
+#page .j header{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+#page .j header button{border:0;background:none;color:var(--mute);cursor:pointer;min-width:32px;min-height:32px;margin:-6px -6px 0 0}
+#page .s{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c,var(--mute));background:var(--carte);border-radius:8px;padding:8px;margin-top:6px;font-size:14px;line-height:1.3;cursor:pointer}
+#page .s b{display:block;font-weight:600}
+#page .s.fait{opacity:.7}
+#page .s.fait b::before{content:"✓ ";color:var(--ok)}
+#page .s.saute{opacity:.55;text-decoration:line-through}
+#page .vol{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:10px}
+#page .vol button{flex:1;padding:0;border:0;border-radius:4px 4px 0 0;background:#d8cdbb;cursor:pointer;min-width:0}
+#page .vol .recup{background:#ece5d9}
+#page .vol .now{background:var(--acc)}
+#page .vol .vu{box-shadow:0 3px 0 var(--ink)}
+#page .et{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+#page .et i{display:block;height:10px;border-radius:6px;background:#ece5d9;overflow:hidden}
+#page .et i u{display:block;height:100%;background:var(--c)}
+#page .f{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#page .f7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px}
+.note{background:#fbeee4;border:1px solid #efcfb8;border-radius:12px;padding:12px 14px;margin-top:14px}.note ul{margin:4px 0;padding-left:20px}
+dialog{border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));background:var(--carte);color:var(--ink)}dialog::backdrop{background:#1c1a1788}dialog .btn{width:100%;margin-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:760px){#page .sem{grid-template-columns:1fr}
+#page .j{min-height:0;display:grid;grid-template-columns:92px 1fr;column-gap:8px;align-items:start}
+#page .j .s{grid-column:2;margin-top:0}
+#page .j .s+.s{margin-top:6px}
+#page .j header{grid-row:1/span 9;flex-direction:column}
+#page .j header button{text-align:left;margin:0;padding:0}
+#page .f7{grid-template-columns:repeat(4,minmax(0,1fr))}
+#page .auj .btn{flex:1 1 calc(50% - 8px)}}
+#page h2,dialog h2{font-family:"Inter Tight",system-ui,sans-serif}#page .auj h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+#page .f7 select{padding:10px 4px}#page .j>.sub{display:block}
+</style>
+</head>
+<body>
+<main>
+<a href="../sport/#jour" style="color:var(--mute)">← Athlete OS</a>
+<h1 id="titre">Prépa semi-Ironman</h1><p class="sub" id="reste"></p>
+<div id="note" role="status"></div>
+<div id="page"></div>
+</main>
+<script src="../commun/sauvegarde.js"></script>
+<script src="../commun/store.js"></script>
+<script src="../commun/cerveau-auto.js"></script>
+<script src="../commun/activite.js"></script>
+<script src="../commun/prepa.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),P=Prepa,fr=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'});
+let reg=null,sem={},jours={},vue=null,avant=null,notes=null,brouillon=null;
+const cls=x=>x.k==='course-jour'?'jourJ':x.s,h=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+const ref=d=>{const[y,m,j]=d.split('-');return y&&m&&j?d:''};
+function lire(){const r=Store.local('prepa').reglages;reg=r?{...P.DEFAUT,...r}:null;sem=Store.local('prepasem')||{};jours=Store.local('prepajours')||{};const pl=(Store.local('plan')||{}).principal||{};if(reg)reg.autres=pl.semaine||['','Kick boxing 17 h','','','','','']}
+async function ranger(n){for(const[l,s]of Object.entries(n))if(JSON.stringify(sem[l])!==JSON.stringify(s)){sem[l]=s;await Store.put('prepasem',l,s)}}
+const photo=()=>{avant=JSON.stringify({sem,jours,reg})};
+async function regRanger(){const{autres,...r}=reg;await Store.put('prepa','reglages',r)}
+async function recalcul(){const n=P.generer(reg,sem,jours,today()),l0=P.lundi(today());for(const l of Object.keys(sem))if(l>=l0&&!n[l]){delete sem[l];await Store.del('prepasem',l)}await ranger(n);reg.vu=l0;await regRanger()}
+const items=()=>Object.values(sem).flatMap(s=>s.items),duJour=d=>items().filter(x=>x.date===d),trouve=id=>items().find(x=>x.id===id),semDe=x=>Object.keys(sem).find(l=>sem[l].items.some(y=>y.id===x.id));
+
+// ---------- changer un jour ----------
+async function etat(d,e,texte,max){photo();const j={...(jours[d]||{})};if(max)j.max=max;else j.etat=e;jours[d]=j;await Store.put('prepajours',d,j);
+  if(max){const l=P.lundi(d),n=JSON.parse(JSON.stringify(sem[l]));n.items.forEach(x=>{if(x.date===d&&x.statut==='prevu'&&x.min>max){x.min=max;x.dur=false}});await ranger({[l]:n});notes={t:'Séance raccourcie à '+max+' min. C\'est mieux que rien, le reste ne bouge pas.',l:[]};draw();return}
+  await refaire(d,e,texte)}
+async function refaire(d,e,texte){const r=P.refaire(reg,sem,jours,today(),d,e);await ranger(r.sem);notes={t:texte,l:r.notes};draw()}
+const semaine7=()=>[...Array(7)].filter((_,i)=>(jours[P.plus(today(),-i)]||{}).etat==='fatigue').length;
+async function fatigue(d){await etat(d,'fatigue',semaine7()>=2?'Troisième jour de fatigue en une semaine ou presque : ton corps te parle. Dors, mange, et ne rattrape rien.':'Repos aujourd\'hui. J\'ai refait la suite.');
+  if(semaine7()>=3){const n=JSON.parse(JSON.stringify(sem)),l=P.lundi(today());n[l].items.forEach(x=>{if(x.statut==='prevu'&&x.k!=='course-jour'&&!x.doux){x.doux=true;x.dur=false;x.min=P.arr(x.min*.7)}});await ranger(n);notes.l.push('Le reste de la semaine passe en version facile.','Si ça dure plus de deux semaines, parles-en à un médecin.');draw()}}
+async function malade(d,n){photo();for(let i=0;i<n;i++){const x=P.plus(d,i);jours[x]={...(jours[x]||{}),etat:'malade'};await Store.put('prepajours',x,jours[x])}await plage(d,n,'malade','Soigne-toi, on ne rattrape rien. La reprise sera facile. Fièvre ou douleur dans la poitrine : pas de sport, vois un médecin.')}
+async function absent(d,n){photo();for(let i=0;i<n;i++){const x=P.plus(d,i);jours[x]={...(jours[x]||{}),etat:'absent'};await Store.put('prepajours',x,jours[x])}await plage(d,n,'absent',n>1?n+' jours libérés. J\'ai refait la suite.':'Journée libérée. J\'ai refait la suite.')}
+async function plage(d,n,e,t){const tous=[];let l=P.lundi(d);const fin=P.plus(d,n-1);while(l<=fin){const r=P.refaire(reg,sem,jours,today(),l<d?d:l,e);await ranger(r.sem);tous.push(...r.notes);l=P.plus(l,7)}notes={t,l:[...new Set(tous)].slice(0,12)};draw()}
+async function rendre(d){photo();delete jours[d];await Store.del('prepajours',d);await recalcul();notes={t:'Ce jour est de nouveau libre. Planning refait.',l:[]};draw()}
+async function deplacer(id,d){const x=trouve(id);if(!x||x.date===d||d<today()||x.k==='course-jour')return;if(d>=reg.date){notes={t:'Impossible : c\'est le jour de la course ou après.',l:[]};draw();return}photo();const n=JSON.parse(JSON.stringify(sem)),l=semDe(x),m=P.lundi(d);if(!n[m])return;
+  const y=n[l].items.find(z=>z.id===id),aut=n[m].items.find(z=>z.date===d&&z.statut==='prevu'&&z.k!=='course-jour'),de=y.date;n[l].items=n[l].items.filter(z=>z.id!==id);
+  if(aut&&de>=today()&&l===m){aut.date=de;aut.fixe=true}Object.assign(y,{date:d,fixe:true,statut:'prevu'});delete y.raison;n[m].items.push(y);for(const k of[l,m])n[k].items.sort((a,b)=>a.date.localeCompare(b.date));
+  await ranger(n);notes={t:y.nom+' : '+fr(d)+'.'+(aut&&de>=today()&&l===m?' Échangée avec '+aut.nom+'.':aut?' Deux séances ce jour-là.':'')+' Je ne la bougerai plus sans toi.',l:[]};draw()}
+async function fait(id,reel,effort){photo();const n=JSON.parse(JSON.stringify(sem)),x=Object.values(n).flatMap(s=>s.items).find(z=>z.id===id);x.statut='fait';x.reel=reel;x.effort=effort;await ranger(n);
+  await Store.put('seances','prepa-'+id,{date:x.date,type:{Natation:'Natation','Vélo':'Vélo',Course:'Course'}[x.s]||'Autre',duree:reel,distance:null,effort:effort||null,fc:null,note:x.nom+' (prépa)'});notes={t:'Bien joué, c\'est noté dans Athlete OS aussi.'+(effort>=9?' C\'était très dur : demain, vas-y doucement.':''),l:[]};draw()}
+async function defait(id){photo();const n=JSON.parse(JSON.stringify(sem)),x=Object.values(n).flatMap(s=>s.items).find(z=>z.id===id);x.statut='prevu';delete x.reel;delete x.effort;await ranger(n);await Store.del('seances','prepa-'+id);notes=null;draw()}
+async function rate(d){photo();const n=JSON.parse(JSON.stringify(sem));let l;for(const[k,s]of Object.entries(n))for(const x of s.items)if(x.date===d&&x.statut==='prevu')l=k;
+  // séance d'un jour passé : elle repart dans les jours qui restent, s'il y a de la place
+  const x=n[l].items.find(z=>z.date===d&&z.statut==='prevu');if(P.lundi(d)===P.lundi(today())){x.date=today();sem=n;const deja=n[l].items.some(z=>z!==x&&z.date===today()&&z.statut!=='saute');if(deja||P.libre(reg,jours,today())<20){const r=P.refaire(reg,n,jours,today(),today(),'absent');sem=JSON.parse(avant).sem;await ranger(r.sem);notes={t:'Pas grave. J\'ai refait la fin de la semaine.',l:r.notes}}else{sem=JSON.parse(avant).sem;await ranger(n);notes={t:'Pas grave, je te la propose aujourd\'hui.',l:[]}}}
+  else{x.statut='saute';x.raison='pas faite';await ranger(n);notes={t:'Pas grave, on continue sans la rattraper.',l:[]}}draw()}
+async function annuler(){const v=JSON.parse(avant);avant=null;const S0=sem,J0=jours;sem=S0;for(const l of Object.keys(S0))if(!v.sem[l]){delete sem[l];await Store.del('prepasem',l)}await ranger(v.sem);for(const d of new Set([...Object.keys(J0),...Object.keys(v.jours)])){if(!v.jours[d]){delete jours[d];await Store.del('prepajours',d)}else if(JSON.stringify(v.jours[d])!==JSON.stringify(J0[d])){jours[d]=v.jours[d];await Store.put('prepajours',d,v.jours[d])}}
+  for(const x of items())if(x.statut!=='fait'&&(Store.local('seances')||{})['prepa-'+x.id])await Store.del('seances','prepa-'+x.id);if(v.reg){reg=v.reg;await regRanger()}notes={t:'Annulé, tout est comme avant.',l:[]};draw()}
+
+// ---------- fenêtres ----------
+function fen(html){const d=document.createElement('dialog');d.innerHTML=html;d.addEventListener('close',()=>d.remove());document.body.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});d.showModal();return d}
+function fenSeance(id){const x=trouve(id),ph=sem[semDe(x)].phase;if(!x)return;const futur=x.date>=today();
+  const d=fen(`<h2><span class="pt ${cls(x)}"></span>${esc(x.nom)}, ${h(x.reel||x.min)}</h2><p class="sub">${fr(x.date)}</p>${P.contenu(x,ph).map(t=>`<p>${esc(t)}</p>`).join('')}${x.statut==='saute'?`<p class="sub">Laissée tomber : ${esc(x.raison||'')}.</p>`:''}
+  ${x.k==='course-jour'?'':x.statut==='fait'?'<button class="btn" data-n>Finalement pas faite</button>':`${x.date<=today()?'<button class="btn p" data-f>Séance faite</button>':''}<label style="margin-top:12px">Déplacer au<input type="date" min="${today()}" max="${P.plus(reg.date,-1)}" value="${futur?x.date:today()}"></label><button class="btn" data-d>Déplacer</button>`}<button class="btn" data-x>Fermer</button>`);
+  d.addEventListener('click',e=>{const t=e.target;if(t.matches('[data-f]')){d.close();fenFait(id)}if(t.matches('[data-n]')){d.close();defait(id)}if(t.matches('[data-d]')){const v=d.querySelector('input').value;d.close();if(v)deplacer(id,v)}})}
+function fenFait(id){const x=trouve(id),d=fen(`<h2>${esc(x.nom)}</h2><label>Durée réelle (min)<input type="number" id="fM" min="1" max="900" inputmode="numeric" value="${x.min}"></label><label style="margin-top:10px">C'était comment ?<select id="fE"><option value="3">Facile</option><option value="5" selected>Normal</option><option value="7">Dur</option><option value="9">Très dur</option></select></label><button class="btn p" data-ok>Enregistrer</button><button class="btn" data-x>Annuler</button>`);d.querySelector('[data-ok]').onclick=()=>{const m=Math.max(1,Math.min(900,+d.querySelector('#fM').value||x.min)),e=+d.querySelector('#fE').value;d.close();fait(id,m,e)}}
+function fenJour(d){const e=(jours[d]||{}).etat,f=fen(`<h2>${fr(d)}</h2>${e?`<p>${{fatigue:'Fatigué',absent:'Pas dispo',malade:'Malade'}[e]}</p><button class="btn p" data-r>Finalement je peux</button>`:`<button class="btn p" data-a>Pas dispo ce jour</button><button class="btn" data-m>J'ai seulement 30 minutes</button><label style="margin-top:14px">Pas dispo pendant<select>${[2,3,4,5,7,10,14].map(n=>`<option value="${n}">${n} jours</option>`).join('')}</select></label><button class="btn" data-p>Libérer ces jours</button><button class="btn" data-mal>Malade ou blessé ces jours</button>`}<button class="btn" data-x>Fermer</button>`);
+  f.addEventListener('click',x=>{const t=x.target,n=+(f.querySelector('select')||{}).value;const go=g=>{f.close();g()};if(t.matches('[data-r]'))go(()=>rendre(d));if(t.matches('[data-a]'))go(()=>absent(d,1));if(t.matches('[data-m]'))go(()=>etat(d,null,'',30));if(t.matches('[data-p]'))go(()=>absent(d,n));if(t.matches('[data-mal]'))go(()=>malade(d,n))})}
+
+// ---------- affichage ----------
+const OPT=[0,30,45,60,90,120,150,180,240];
+function formulaire(r,neuf){const min=P.plus(today(),7);return `<section id="reg"><h2>${neuf?'On règle ta prépa':'Date, niveau et temps libre'}</h2><form>
+  <div class="f"><label>Date de la course<input type="date" name="date" min="${min}" value="${esc(r.date)}" required></label><label>Nom de la course<input name="nom" value="${esc(r.nom)}" placeholder="Pas encore choisie"></label></div>
+  <div class="r" role="group" aria-label="Date rapide">${[12,16,20,26,32].map(n=>`<button type="button" class="btn" data-sem="${n}">Dans ${n} sem.</button>`).join('')}</div>
+  <div class="f" style="margin-top:14px"><label>Je nage sans m'arrêter (min)<input type="number" name="nat" min="5" max="120" value="${r.nat}"></label><label>Je roule facilement (min)<input type="number" name="velo" min="20" max="400" value="${r.velo}"></label><label>Je cours facilement (min)<input type="number" name="course" min="10" max="180" value="${r.course}"></label><label>Mon point faible<select name="faible">${[['nat','Natation'],['velo','Vélo'],['course','Course']].map(([v,t])=>`<option value="${v}" ${r.faible===v?'selected':''}>${t}</option>`).join('')}</select></label><label>Maximum par semaine (h)<input type="number" name="heures" min="2" max="20" step="0.5" value="${r.heures}"></label></div>
+  <p style="margin-top:14px;font-weight:600">Temps possible chaque jour</p><div class="f7">${P.JOURS.map((j,i)=>`<label>${j.slice(0,3)}.<select name="j${i}">${OPT.map(m=>`<option value="${m}" ${r.dispo[i]===m?'selected':''}>${m?h(m):'Repos'}</option>`).join('')}</select></label>`).join('')}</div>
+  <div class="note" id="apercu" aria-live="polite"></div><div class="r"><button class="btn p">${neuf?'Créer mon planning':'Refaire mon planning'}</button>${neuf?'':'<button type="button" class="btn" data-ferme>Fermer</button>'}</div></form></section>`}
+function lireForm(f){const n=(k,a,b,d)=>{const v=Number(String(f[k].value).replace(',','.'));return Number.isFinite(v)&&v>0?Math.max(a,Math.min(b,v)):d};return{...(reg||P.DEFAUT),autres:(reg||{}).autres,date:ref(f.date.value),nom:f.nom.value.trim().slice(0,80),nat:n('nat',5,120,20),velo:n('velo',20,400,60),course:n('course',10,180,35),heures:n('heures',2,20,6),faible:f.faible.value,dispo:P.JOURS.map((_,i)=>+f['j'+i].value)}}
+const barres=(l)=>l.map(x=>`<div class="et ${ {nat:'Natation',velo:'Vélo',course:'Course'}[x.c]}"><span>${ {nat:'Natation',velo:'Vélo',course:'Course'}[x.c]}</span><i><u style="width:${Math.min(100,x.max/x.vise*100)}%"></u></i><span>${h(x.max)} sur ${h(x.vise)}</span></div>`).join('');
+function apercu(){const f=$('#reg form'),z=$('#apercu');if(!f||!z)return;const r=lireForm(f);if(!r.date||r.date<=today()){z.innerHTML='Choisis une date pour voir où tu en serais.';return}
+  const s=P.generer({...r,debut:reg&&reg.debut||P.lundi(today())},sem,jours,today()),n=P.nbSemaines(r,today());z.innerHTML=`<b>${n} semaines</b>, ta plus longue séance avant la course :${barres(P.prevision(s,r))}<p>${esc(P.avis(r,s,today()))}</p>`}
+function draw(){
+  $('#note').innerHTML=notes?`<div class="note"><b>${esc(notes.t)}</b>${notes.l.length?`<ul>${notes.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${avant?'<button class="btn" data-annule>Annuler</button>':''}</div>`:'';
+  if(!reg){$('#titre').textContent='Prépa semi-Ironman';$('#reste').textContent='1,9 km de natation, 90 km de vélo, 21,1 km de course. Donne ta date et ton temps libre, le planning se fait et se refait tout seul.';$('#page').innerHTML=formulaire(P.DEFAUT,true);apercu();return}
+  const a=today(),l0=P.lundi(a),N=P.ecart(a,reg.date);vue=sem[vue]?vue:sem[l0]?l0:Object.keys(sem).sort()[0];
+  $('#titre').textContent=reg.nom||'Prépa semi-Ironman';$('#reste').textContent=N>1?`J-${N}, soit ${Math.floor(N/7)} semaines et ${N%7} jour${N%7>1?'s':''}. ${fr(reg.date,{day:'numeric',month:'long',year:'numeric'})}.`:N===1?'C\'est demain. Prépare ton sac et couche-toi tôt.':N===0?'C\'est aujourd\'hui. Profite.':'Course passée. Repose-toi, puis choisis la suivante.';
+  const dj=duJour(a).filter(x=>x.statut!=='saute'),e=(jours[a]||{}).etat;
+  const oubli=items().filter(x=>x.statut==='prevu'&&x.date<a&&x.date>=P.plus(a,-6)&&x.k!=='course-jour').sort((x,y)=>y.date.localeCompare(x.date))[0];
+  const cur=sem[vue],pr=P.prevision(sem,reg),ls=Object.keys(sem).sort(),mx=Math.max(60,...ls.map(l=>sem[l].items.filter(x=>x.k!=='course-jour'&&x.statut!=='saute').reduce((t,x)=>t+x.min,0)));
+  const jr=x=>`<h2><span class="pt ${cls(x)}"></span>${esc(x.nom)}, ${h(x.reel||x.min)}</h2>${x.statut==='fait'?'<p>Faite. Mange, bois, dors.</p>':P.contenu(x,(sem[l0]||{}).phase).map(t=>`<p>${esc(t)}</p>`).join('')}${x.statut==='fait'||x.k==='course-jour'?'':`<div class="r"><button class="btn p" data-fait="${x.id}">Séance faite</button>`}`;
+  $('#page').innerHTML=(N<0?'':`${oubli?`<div class="note"><b>${fr(oubli.date,{weekday:'long'})} : ${esc(oubli.nom)}, ${h(oubli.min)}. Tu l'as faite ?</b><div class="r"><button class="btn p" data-fait="${oubli.id}">Oui</button><button class="btn" data-rate="${oubli.date}">Non</button></div></div>`:''}
+  <section class="auj"><p class="sub">Aujourd'hui, ${fr(a)}</p>${dj.length?dj.map(x=>jr(x)+(x.statut==='prevu'&&x.k!=='course-jour'?'</div>':'')).join(''):`<h2>${e==='malade'?'Repos, soigne-toi':'Repos'}</h2><p>${e?'Rien aujourd\'hui, le planning s\'est adapté.':'Marche un peu, étire-toi si tu veux. Le repos fait partie du plan.'}</p>`}
+  ${dj.some(x=>x.statut==='prevu'&&x.k!=='course-jour')?`<div class="r"><button class="btn" data-fat>Je suis fatigué, décale</button><button class="btn" data-abs>Pas dispo aujourd'hui</button><button class="btn" data-court>J'ai que 30 min</button><button class="btn" data-jour="${a}">Autre</button></div>`:e?`<div class="r"><button class="btn" data-rendre="${a}">Finalement je peux</button></div>`:''}</section>
+  <section><h2>Semaine du ${fr(vue,{day:'numeric',month:'long'})}</h2><p class="sub">${cur.phase}${cur.recup?', semaine plus légère pour récupérer':''}. Fais glisser une séance ou touche-la pour la déplacer.</p>
+  <div class="r" style="margin:0 0 10px"><button class="btn" data-v="-7" ${sem[P.plus(vue,-7)]?'':'disabled'}>Avant</button><button class="btn" data-v="7" ${sem[P.plus(vue,7)]?'':'disabled'}>Après</button>${vue!==l0&&sem[l0]?'<button class="btn" data-v="0">Cette semaine</button>':''}</div>
+  <div class="sem">${[...Array(7)].map((_,i)=>{const d=P.plus(vue,i),j=jours[d]||{},l=duJour(d),au=(reg.autres||[])[i];return `<div class="j ${d===a?'now':''} ${j.etat?'off':''}" data-d="${d}"><header><span>${P.JOURS[i].slice(0,3)}. ${+d.slice(8)}</span>${d>=a&&d<reg.date?`<button data-jour="${d}" aria-label="Changer ${fr(d)}">•••</button>`:''}</header>${l.map(x=>`<button class="s ${cls(x)} ${x.statut}" data-s="${x.id}" ${x.statut==='prevu'&&x.k!=='course-jour'?'draggable="true"':''}><b>${esc(x.nom)}</b>${x.k==='course-jour'?'Jour J':h(x.reel||x.min)}${x.fixe&&x.k!=='course-jour'?', choisi par toi':''}</button>`).join('')||`<span class="sub">${j.etat?{fatigue:'Fatigué',absent:'Pas dispo',malade:'Malade'}[j.etat]:'Repos'}</span>`}${au?`<span class="sub" style="grid-column:2">+ ${esc(au)}</span>`:''}</div>`}).join('')}</div></section>
+  <section><h2>Jusqu'à la course</h2><div class="vol" role="group" aria-label="Volume par semaine">${ls.map(l=>{const t=sem[l].items.filter(x=>x.k!=='course-jour'&&x.statut!=='saute').reduce((q,x)=>q+x.min,0);return `<button data-l="${l}" class="${sem[l].recup?'recup':''} ${l===l0?'now':''} ${l===vue?'vu':''}" style="height:${Math.max(6,t/mx*100)}%" title="${fr(l,{day:'numeric',month:'short'})} : ${h(t)}, ${sem[l].phase}" aria-label="Semaine du ${fr(l,{day:'numeric',month:'long'})}, ${h(t)}, ${sem[l].phase}"></button>`}).join('')}</div>
+  <h2 style="margin-top:18px">Ta plus longue séance avant la course</h2>${barres(pr)}<p>${esc(P.avis(reg,sem,a))}</p><p class="sub">Repères prudents, pas une promesse. Une douleur qui reste, on s'arrête ; en eau libre, jamais seul.</p></section>`)
+  +(brouillon||N<0?formulaire({...reg,...(brouillon||{})},false):'<div class="r"><button class="btn" data-regle>Changer la date, mon niveau ou mon temps libre</button></div>');
+  apercu()}
+
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;const a=today(),q=t.dataset;
+  if('fat'in q)await fatigue(a);else if('abs'in q)await absent(a,1);else if('court'in q)await etat(a,null,'',30);else if(q.jour)fenJour(q.jour);else if(q.rendre)await rendre(q.rendre);else if(q.fait)fenFait(q.fait);else if(q.rate)await rate(q.rate);else if(q.s)fenSeance(q.s);
+  else if(q.v){vue=q.v==='0'?P.lundi(a):P.plus(vue,+q.v);draw()}else if(q.l){vue=q.l;draw()}else if('annule'in q)await annuler();else if('regle'in q){brouillon={};draw();$('#reg').scrollIntoView()}else if('ferme'in q){brouillon=null;draw()}
+  else if(q.sem){const i=$('#reg [name=date]');i.value=P.plus(P.lundi(a),7*q.sem+6);apercu()}});
+document.addEventListener('input',e=>{if(e.target.closest('#reg'))apercu()});
+document.addEventListener('submit',async e=>{if(!e.target.closest('#reg'))return;e.preventDefault();const r=lireForm(e.target);if(!r.date||r.date<=today())return;const neuf=!reg;if(!neuf)photo();const vieux=reg&&reg.date;reg=r;lireAutres();if(neuf||vieux<today())reg.debut=P.lundi(today());brouillon=null;await recalcul();
+  const p=(Store.local('plan')||{}).principal||{};await Store.put('plan','principal',{...p,course:reg.nom||'Semi-Ironman',date:reg.date});notes={t:neuf?'Ton planning est prêt.':'Planning refait jusqu\'à ta nouvelle date. Ce que tu as déjà fait est gardé.',l:[]};draw();scrollTo(0,0)});
+function lireAutres(){const pl=(Store.local('plan')||{}).principal||{};reg.autres=pl.semaine||['','Kick boxing 17 h','','','','','']}
+// glisser une séance d'un jour à l'autre (ordinateur ; au téléphone, toucher la séance)
+let pris=null;document.addEventListener('dragstart',e=>{const s=e.target.closest&&e.target.closest('.s');if(s){pris=s.dataset.s;e.dataTransfer.setData('text/plain',pris);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const j=pris&&e.target.closest('.j');document.querySelectorAll('.j.sur').forEach(x=>x!==j&&x.classList.remove('sur'));if(j&&j.dataset.d>=today()){e.preventDefault();j.classList.add('sur')}});
+document.addEventListener('drop',e=>{const j=pris&&e.target.closest('.j');if(j){e.preventDefault();deplacer(pris,j.dataset.d)}});document.addEventListener('dragend',()=>{pris=null;document.querySelectorAll('.j.sur').forEach(x=>x.classList.remove('sur'))});
+
+async function load(){await Promise.all(['prepa','prepasem','prepajours','plan','seances'].map(c=>Store.list(c)));lire();
+  // nouvelle semaine : la suite se cale sur ce qui a vraiment été fait
+  if(reg&&reg.date>=today()&&reg.vu!==P.lundi(today()))await recalcul();
+  if(!brouillon&&!document.querySelector('dialog[open]')&&!(document.activeElement&&document.activeElement.closest('#reg')))draw()}
+load();Store.onLive(load);
+}
+</script>
+</body>
+</html>
