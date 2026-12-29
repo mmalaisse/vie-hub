@@ -28,7 +28,7 @@
     for (const e of Moteur.stats().exams) l.push({ d: e.date, t: '🎓 ' + e.nom, k: 'exam', p: 0 });
     for (const [, v] of P('voyages', 'voyages')) if (v && v.depart) l.push({ d: v.depart, t: '✈️ ' + (v.titre || v.destination || 'Voyage'), k: 'voy', p: 1 });
     for (const [, e] of P('annee2027', 'evenements')) if (e && e.quoi) for (const j of jours) if (Moteur.evLe(e, j)) l.push({ d: j, t: (e.fait ? '✓ ' : '📌 ') + e.quoi, k: 'obj', p: 2 });
-    for (const [, t] of P('hub', 'taches')) if (t && t.date && t.titre) l.push({ d: t.date, t: (t.fait ? '✓ ' : '☐ ') + t.titre, k: 'tache', p: 4 });
+    for (const [, t] of P('hub', 'taches')) if (t && t.date && t.titre) l.push({ d: t.date, t: (t.fait ? '✓ ' : '☐ ') + t.titre, k: 'tache', p: 4, ...(t.h ? { h: t.h.replace(':', 'h'), iso: new Date(t.date + 'T' + t.h).toISOString() } : {}) });
     // une étape a un mois, pas un jour : elle est posée sur le dernier dimanche du mois
     for (const [, g] of Objectifs.liste()) if (!g.fait) for (const s of g.etapes) if (!s.fait) { const f = new Date(2027, (s.mois ?? 0) + 1, 0, 12); f.setDate(f.getDate() - f.getDay()); l.push({ d: today(f), t: (g.emoji || '🎯') + ' D\'ici fin du mois : ' + s.t, k: 'obj', p: 3 }); }
     return l;
@@ -97,6 +97,53 @@
   $('agG2').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; choisi = b.dataset.j; agenda(); $('agG2').querySelector(`[data-j="${choisi}"]`)?.focus({ preventScroll: true }); if (innerWidth < 721) $('agJ').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   $('agF').onsubmit = async e => { e.preventDefault(); const t = $('agI').value.trim(); if (!t) return; $('agI').value = ''; await Store.put('taches', Store.id(), { titre: t, date: choisi, fait: false }); dispatchEvent(new Event('taches')); rendre(); };
 
+  // ---------- « Qu'est-ce que tu veux faire aujourd'hui ? » : posé à une heure libre au hasard ----------
+  const enMin = h => +h.slice(0, 2) * 60 + +h.slice(3), enH = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  function occupe(j, sauf) {
+    const l = [], z = new Date(j + 'T00:00').getTime();
+    for (const m of Object.values(cache())) for (const e of m.evts || []) if (e.start.dateTime && !e.libre) l.push([(new Date(e.start.dateTime) - z) / 6e4, (new Date(e.end.dateTime) - z) / 6e4]);
+    for (const [id, t] of Object.entries(Store.peek('hub', 'taches') || {})) if (t && t.h && t.date === j && id !== sauf && !t.fait) l.push([enMin(t.h), enMin(t.h) + 30]);
+    return l;
+  }
+  function heureLibre(j, sauf, pas) {
+    const n = new Date(), des = j === today() ? n.getHours() * 60 + n.getMinutes() + 10 : 9 * 60, oc = occupe(j, sauf);
+    const cherche = (a, b) => { const l = []; for (let m = Math.ceil(Math.max(a, des) / 15) * 15; m <= b; m += 15) if (!oc.some(([x, y]) => m < y && m + 30 > x) && enH(m) !== pas) l.push(m); return l; };
+    const l = cherche(9 * 60, 21 * 60); const k = l.length ? l : cherche(8 * 60, 23 * 60 + 15);
+    return k.length ? enH(k[Math.floor(Math.random() * k.length)]) : '';
+  }
+  // « demain », « à 16h30 » sont compris ; le reste est le titre
+  function comprendre(t) {
+    let date = today(), h = '';
+    t = t.replace(/(^|\s)(après[- ]demain|demain|aujourd['’]hui)(?=\s|$|,)/i, (_, a, q) => { date = addDays(date, /^apr/i.test(q) ? 2 : /^dem/i.test(q) ? 1 : 0); return a; });
+    t = t.replace(/(?:^|\s)(?:à|a|vers)\s*(\d{1,2})\s*(?:h|:|heures?)\s*(\d{2})?(?=\s|$|,)|(?:^|\s)(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?=\s|$|,)/i, (x, a, b, c, d, f) => { const H = +(a ?? c), M = +(b ?? d ?? f ?? 0); if (H > 23 || M > 59) return x; h = pad(H) + ':' + pad(M); return ' '; });
+    t = t.replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, ''); return { titre: t ? t[0].toUpperCase() + t.slice(1) : '', date, h };
+  }
+  const tache = id => (Store.peek('hub', 'taches') || {})[id];
+  async function garder(id, x) { await Store.put('taches', id, x); dispatchEvent(new Event('taches')); rendre(); }
+  let vite = null, info = '';
+  function direVite() {
+    const t = vite && tache(vite); if (!t) { $('vR').innerHTML = info ? `<p class="status" style="margin:10px 0 0">${esc(info)}</p>` : ''; return; }
+    const j = t.date === today() ? 'aujourd\'hui' : t.date === addDays(today(), 1) ? 'demain' : lisible(t.date, { weekday: 'long', day: 'numeric', month: 'long' });
+    $('vR').innerHTML = `<p style="margin:12px 0 8px"><b>${esc(t.titre)}</b>, ${j} à ${esc(t.h.replace(':', ' h '))}.${info ? ` <span class="status">${esc(info)}</span>` : ''}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-v="h">Autre heure</button><button class="btn ghost sm" data-v="j">Plus tard</button><button class="btn ghost sm" data-v="x">Annuler</button></div>`;
+  }
+  // recopie dans l'agenda Google « Ma vie · à faire », une demande à la fois
+  let suite = Promise.resolve();
+  const versGoogle = (id, retire) => { if (!Google.ready) return; suite = suite.then(async () => { const t = tache(id); try { const gid = await Google.poser(retire || !t || !t.h ? null : t, retire || (t && t.gid)); if (!retire && tache(id)) await Store.put('taches', id, { ...tache(id), gid }); if (id === vite) { info = 'Aussi dans ton Google Agenda.'; direVite(); } } catch (e) { if (id === vite && !retire) { info = e.message.includes('refus') || e.message.includes('déjà lié') ? 'Pas dans Google : ton script est une ancienne version.' : 'Pas encore dans Google.'; direVite(); } } }); };
+  async function placer(id, date, h) { const t = tache(id); if (!t) return; await garder(id, { ...t, date, h }); versGoogle(id); }
+  async function deplacer(id, date) { const t = tache(id); if (t) await placer(id, date, t.h ? heureLibre(date, id) : ''); }
+  async function retirer(id) { const t = tache(id); await Store.del('taches', id); dispatchEvent(new Event('taches')); rendre(); if (t && t.gid) versGoogle(id, t.gid); if (id === vite) { vite = null; info = ''; direVite(); } }
+  $('vF').onsubmit = async e => {
+    e.preventDefault(); const x = comprendre($('vT').value); if (!x.titre) return; $('vT').value = ''; info = '';
+    if (!x.h) { x.h = heureLibre(x.date); if (!x.h) { x.date = addDays(x.date, 1); x.h = heureLibre(x.date) || '18:00'; info = 'Ta journée est finie, je l\'ai mis demain.'; } }
+    vite = Store.id(); await garder(vite, { ...x, fait: false }); direVite(); versGoogle(vite);
+  };
+  $('vR').onclick = async e => {
+    const b = e.target.closest('[data-v]'), t = b && tache(vite); if (!t) return; info = '';
+    if (b.dataset.v === 'h') { await placer(vite, t.date, heureLibre(t.date, vite, t.h) || t.h); direVite(); }
+    else if (b.dataset.v === 'j') Objectifs.demanderJour(t.titre, async d => { await deplacer(vite, d); direVite(); });
+    else retirer(vite);
+  };
+
   // ---------- Drive ----------
   const icone = t => /spreadsheet|excel|csv/.test(t) ? '📊' : /presentation|powerpoint/.test(t) ? '📽️' : /pdf/.test(t) ? '📕' : /image/.test(t) ? '🖼️' : /video/.test(t) ? '🎬' : '📄';
   async function drive(mots) {
@@ -135,6 +182,6 @@
     if (Google.lireLien(lien) && confirm('Brancher cet appareil à ton Google ?\n\nAccepte seulement si ce lien ou ce QR code vient de TON autre appareil.')) setTimeout(() => { ouvrir(); connecter(lien); }, 300);
   }
 
-  window.Accueil = { ouvrir, phrase, rendre, drive, charger: f => { chargerMois(ds.slice(0, 7), f); if (mois !== ds.slice(0, 7)) chargerMois(mois, f); } };
+  window.Accueil = { deplacer, retirer, ouvrir, phrase, rendre, drive, charger: f => { chargerMois(ds.slice(0, 7), f); if (mois !== ds.slice(0, 7)) chargerMois(mois, f); } };
   phrase(null); rendre();
 })();

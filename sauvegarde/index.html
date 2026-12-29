@@ -9,13 +9,13 @@
 :root{color-scheme:light;--bg:#faf7f2;--card:#fff;--line:#e6dfd3;--ink:#1d1b18;--mute:#6f685e;--ok:#15803d;--ko:#b91c1c}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .page{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 96px}
-h1{font:400 clamp(36px,8vw,50px)/1.05 'Instrument Serif',serif;margin:0 0 16px}h2{font:600 18px Inter;margin:0 0 6px}
+h1{font:400 clamp(36px,8vw,50px)/1.05 'Instrument Serif',serif;margin:0 0 16px}h2{font:600 18px Inter,system-ui,sans-serif;margin:0 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
 .st{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.st i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ok);font-size:14px;font-weight:700}.st.ko i{background:var(--ko)}
 p{margin:4px 0}.m{color:var(--mute);font-size:14.5px}
 button,.b{font:600 15px Inter,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 button.v{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.5}
-input{font:16px Inter;border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;background:#fff;color:var(--ink)}
+input{font:16px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;background:#fff;color:var(--ink)}
 .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}form{display:grid;gap:8px;margin-top:10px}
 .t{border-top:1px solid var(--line);padding:12px 0}.t pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:4px 0 0;max-height:220px;overflow:auto}
 :focus-visible{outline:3px solid #2563eb;outline-offset:2px}ol{padding-left:20px;margin:8px 0}
@@ -29,7 +29,7 @@ input{font:16px Inter;border:1px solid var(--line);border-radius:12px;padding:11
     <p class="m">Anciennes versions, textes effacés et copies des derniers jours de cet appareil. Rien n'est remplacé sans que tu touches « Remettre ».</p>
     <input id="q" type="search" placeholder="Un mot dont tu te souviens…" aria-label="Chercher un texte perdu" style="margin-top:8px">
     <div id="res"><p class="m">Je cherche…</p></div></section>
-  <section class="card"><h2>Copie en ligne</h2><p class="m">Elle va dans ton dépôt GitHub privé, sur une branche à part. Tes photos, tes fichiers et tes clés n'y vont pas.</p>
+  <section class="card"><h2>Copie en ligne (facultatif)</h2><p class="m">Elle va dans ton dépôt GitHub privé, sur une branche à part. Tes photos, tes fichiers et tes clés n'y vont pas.</p>
     <details id="dB"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Brancher cet appareil</summary>
     <ol><li>Crée un <a href="https://github.com/settings/personal-access-tokens/new?name=Ma+vie&description=Sauvegarde+et+notifs&expires_in=366&contents=write" target="_blank" rel="noopener">jeton GitHub</a> : « Only select repositories », puis <b>second-cerveau</b> seulement. Permission <b>Contents : Read and write</b>.</li><li>Colle-le ici. Il reste sur cet appareil.</li></ol>
     <form id="gF" autocomplete="off"><input id="ghR" aria-label="Dépôt GitHub" value="mmalaisse/second-cerveau"><input id="ghT" type="password" placeholder="github_pat_…" aria-label="Jeton GitHub"><button class="v">Brancher et sauvegarder</button></form></details><p class="m" id="gS" role="status"></p></section>
@@ -46,10 +46,12 @@ const NOMS={journal:'Journal',bilan:'Bilan',annee2027:'Mon année',dossiers:'Dos
 const AUTO=/^vie:(activite:|annee2027:(actions|photos)|hub:(recaps|pistes|meteo|liens|syntheses)|parolefr:|paroleen:|calcul:|italien:|focus:)/;
 function etat(){const e=S.etat(),l=(ok,t,m)=>`<div class="st${ok?'':' ko'}"><i>${ok?'✓':'!'}</i><div><b>${t}</b><p class="m">${m}</p></div></div>`;
   $('etat').innerHTML=l(!e.plein,e.plein?'La mémoire de cet appareil est pleine':'Sur cet appareil : ça s\'enregistre pendant que tu écris',e.plein?'Télécharge une sauvegarde dans Réglages, puis retire quelques photos.':'Chaque frappe est gardée, même si tu fermes la page.')
-  +(e.branche?l(!e.erreur&&e.enLigne,e.erreur?'Copie en ligne arrêtée':e.enLigne?'Copie en ligne active':'Première copie en ligne en attente',e.erreur?esc(e.erreur):e.enLigne?'Dernière copie : '+quand(e.enLigne)+'. Elle repart toute seule après chaque changement.':'Touche « Sauvegarder maintenant ».')
-  :l(false,'Pas de copie en ligne sur cet appareil','Si tu perds cet appareil ou vides le navigateur, tes textes partent avec. Branche-le plus bas.'))
-  +(e.branche?'<div class="r"><button class="v" id="go">Sauvegarder maintenant</button></div>':'');
-  $('dB').open=!e.branche||!!e.erreur;
+  +(S.dossier.etat.possible?(d=>l(d.ok,d.ok?'Copie dans le dossier « '+esc(d.nom)+' »':d.nom?'Le dossier « '+esc(d.nom)+' » doit être réautorisé':'Pas encore de dossier sur cet appareil',d.ok?'Dernière copie : '+quand(d.t)+'. Une par jour est gardée, 30 jours.':'Un vrai fichier à toi, qui reste même si tu vides le navigateur.'))(S.dossier.etat):'')
+  +(e.branche?l(!e.erreur&&e.enLigne,e.erreur?'Copie en ligne arrêtée':e.enLigne?'Copie en ligne active':'Première copie en ligne en attente',e.erreur?esc(e.erreur):e.enLigne?'Dernière copie : '+quand(e.enLigne)+'. Elle repart toute seule après chaque changement.':'Touche « Copier en ligne maintenant ».')
+  :'')
+  +'<div class="r">'+(S.dossier.etat.possible&&!S.dossier.etat.ok?'<button class="v" id="dos">'+(S.dossier.etat.nom?'Réautoriser le dossier':'Choisir un dossier')+'</button>':'')+(e.branche?'<button id="go">Copier en ligne maintenant</button>':'')+'</div>';
+  if($('dos'))$('dos').onclick=async()=>{try{S.dossier.etat.nom?await S.dossier.autoriser():await S.dossier.choisir()}catch(x){if(x.name!=='AbortError')alert(x.message)}etat()};
+  $('dB').open=!!e.erreur||location.hash==='#brancher';
   if($('go'))$('go').onclick=async()=>{$('go').disabled=true;$('go').textContent='Sauvegarde…';try{await S.maintenant()}catch{}etat();charger()}}
 addEventListener('vie-sauvegarde',etat);
 const copies=()=>new Promise(res=>{const r=indexedDB.open('vie-backup',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onerror=()=>res([]);r.onsuccess=()=>{const o=[],t=r.result.transaction('s');t.objectStore('s').openCursor().onsuccess=e=>{const c=e.target.result;if(c){o.push([c.key,c.value]);c.continue()}};t.oncomplete=()=>res(o);t.onerror=()=>res([])}});

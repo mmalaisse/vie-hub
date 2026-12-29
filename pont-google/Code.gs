@@ -1,16 +1,17 @@
 // Pont entre « Ma vie » et ton compte Google. Il ne sait faire que les actions ci-dessous :
-// lire ton agenda, tes mails et la liste de tes fichiers, gérer SON agenda de rappels
+// lire ton agenda, tes mails et la liste de tes fichiers, gérer SES agendas (rappels, à faire)
 // et SON fichier de synchronisation. Il n'envoie aucun mail et ne supprime rien d'autre.
 // Le premier appareil qui se connecte fixe la clé. Pour recommencer : exécuter oublierCle().
 const PROPS = PropertiesService.getScriptProperties();
 const NOM_RAPPELS = 'Ma vie · rappels';
+const NOM_AFAIRE = 'Ma vie · à faire';
 const NOM_SYNCHRO = 'Ma vie · synchronisation.json';
 
 const ACTIONS = {
   jumeler: () => true,
 
   agenda: ({ debut, fin }) => {
-    const agendas = (Calendar.CalendarList.list({ maxResults: 50 }).items || []).filter((c) => c.selected && (c.summaryOverride || c.summary) !== NOM_RAPPELS).slice(0, 10);
+    const agendas = (Calendar.CalendarList.list({ maxResults: 50 }).items || []).filter((c) => c.selected && [NOM_RAPPELS, NOM_AFAIRE].indexOf(c.summaryOverride || c.summary) < 0).slice(0, 10);
     const tout = [];
     agendas.forEach((c) => {
       let evts = [];
@@ -47,6 +48,19 @@ const ACTIONS = {
       (Calendar.Events.list(id, { maxResults: 250 }).items || []).forEach((e) => { try { Calendar.Events.remove(id, e.id); } catch (x) { } });
       evenements.slice(0, 40).forEach((e) => Calendar.Events.insert(e, id));
       return evenements.length;
+    } finally { verrou.releaseLock(); }
+  },
+
+  // Une chose à faire, posée dans l'agenda « Ma vie · à faire » (créé par ce script). ancien : l'événement à remplacer.
+  poser: ({ evenement, ancien }) => {
+    const verrou = LockService.getScriptLock(); verrou.waitLock(30000);
+    try {
+      let id = PROPS.getProperty('AFAIRE');
+      if (id) { try { Calendar.Calendars.get(id); } catch (e) { id = null; } }
+      if (!id && !evenement) return null;
+      if (!id) { id = Calendar.Calendars.insert({ summary: NOM_AFAIRE, description: 'Créé par Ma vie. Tu peux le supprimer à tout moment.', timeZone: 'Europe/Brussels' }).id; PROPS.setProperty('AFAIRE', id); }
+      if (ancien) { try { Calendar.Events.remove(id, String(ancien)); } catch (x) { } }
+      return evenement ? Calendar.Events.insert(evenement, id).id : null;
     } finally { verrou.releaseLock(); }
   },
 

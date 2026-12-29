@@ -1,7 +1,8 @@
 // Sauvegarde commune à Ma vie, Blocus Hub et Studio 2027 (même adresse, même navigateur).
 // 1. repère chaque changement et le date, document par document ;
 // 2. garde les anciennes versions et les textes tapés, pour pouvoir les retrouver ;
-// 3. copie tout dans le dépôt GitHub PRIVÉ de l'utilisateur (branche « sauvegardes ») et fusionne entre appareils.
+// 3. garde un double complet sur l'appareil (coffre IndexedDB) et, si l'utilisateur en choisit un, dans un vrai dossier ;
+// 4. copie tout dans le dépôt GitHub PRIVÉ de l'utilisateur (branche « sauvegardes ») et fusionne entre appareils.
 // Ne dépend d'aucun autre fichier. Clés et jetons (« vie:_g… ») ne partent jamais.
 (() => {
   if (window.Sauvegarde || (window.claude && window.claude.use)) return;
@@ -31,8 +32,9 @@
   }
 
   // ---------- repérer et dater les changements ----------
-  const vu = {}; let aEnvoyer = false;
+  const vu = {}; let aEnvoyer = false, blocusVu0;
   function verifier() {
+    const bl = localStorage.getItem(BLOCUS); if (bl !== blocusVu0) { if (blocusVu0 !== undefined) local(); blocusVu0 = bl; }
     const D = lire(DATES, {}), premier = !Object.keys(D).length, now = Date.now(); let n = 0;
     for (const k of cles()) {
       const raw = localStorage.getItem(k); if (vu[k] && vu[k].raw === raw) continue;
@@ -47,7 +49,7 @@
       for (const id of Object.keys(avant)) if (!(id in col) && textes(avant[id]).length >= 12) garder(k, id, avant[id], 'effacé');
       vu[k] = { raw, col };
     }
-    if (n) { ecrire(DATES, D); aEnvoyer = true; if (!premier) planifier(); }
+    if (n) { ecrire(DATES, D); aEnvoyer = true; local(); if (!premier) planifier(); }
     return n;
   }
 
@@ -82,7 +84,7 @@
     ecrire(SUPPR, S); ecrire(DATES, D);
     if (recu.reglages) { const l = lire('vie:reglages', {}), r = { ...recu.reglages }; delete r.geminiKey; delete r.gClientId; const m = { ...r, ...l }; if (JSON.stringify(m) !== JSON.stringify(l)) ecrire('vie:reglages', m); }
     if (recu.blocus && fusionBlocus(recu.blocus)) n++;
-    if (n) dispatchEvent(new Event('vie-maj'));
+    if (n) { dispatchEvent(new Event('vie-maj')); local(); }
     return n;
   }
 
@@ -227,6 +229,73 @@
     const S = lire(SUPPR, {}); delete S[cle + '/' + id]; ecrire(SUPPR, S); verifier(); dispatchEvent(new Event('vie-maj'));
   }
 
+  // ---------- coffre : un double complet dans une autre mémoire de l'appareil, remis tout seul si la première est vidée ----------
+  const MARQUE = 'vie:_gcoffre', duCoffre = k => (k.startsWith('vie:') && k !== MARQUE) || k === BLOCUS;
+  const perdu = !localStorage.getItem(MARQUE);
+  let cdb, coffreOk = false, tc = null;
+  const coffreBase = () => cdb || (cdb = new Promise((res, rej) => { const r = indexedDB.open('vie-coffre', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const coffre = async (mode, fn) => { const d = await coffreBase(); return new Promise((res, rej) => { const t = d.transaction('c', mode), r = fn(t.objectStore('c')); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => rej(t.error); }); };
+  async function remplirCoffre() {
+    clearTimeout(tc); tc = null; if (!coffreOk) return;
+    const c = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (duCoffre(k)) c[k] = localStorage.getItem(k); }
+    if (!Object.keys(c).some(suivi) && !c[BLOCUS]) return; // rien à garder : on ne remplace jamais un coffre plein par du vide
+    await coffre('readwrite', s => s.put({ t: Date.now(), c }, 'tout')); ecrire(MARQUE, String(Date.now()));
+  }
+  async function rendreCoffre() {
+    const x = perdu ? await coffre('readonly', s => s.get('tout')) : null; if (!x || !x.c) return false;
+    const j = (k, d) => { try { return JSON.parse(x.c[k]) ?? d; } catch { return d; } }, docs = {};
+    for (const [k, v] of Object.entries(x.c)) {
+      if (suivi(k)) { const d = j(k, null); if (d !== null) docs[k] = obj(d) ? d : { '': d }; }
+      else if (k !== DATES && k !== SUPPR && k !== 'vie:reglages' && localStorage.getItem(k) === null) ecrire(k, v);
+    }
+    ecrire('vie:reglages', { ...j('vie:reglages', {}), ...lire('vie:reglages', {}) });
+    fusionner({ docs, dates: j(DATES, {}), suppr: j(SUPPR, {}) }); return true;
+  }
+
+  // ---------- dossier : un vrai fichier sur l'ordinateur (ou le téléphone, si son navigateur le permet) ----------
+  const dossierPossible = 'showDirectoryPicker' in window;
+  let doss = null, dossEtat = { possible: dossierPossible, nom: '', ok: false, t: 0, erreur: '' }, dossEnCours = null, td = null;
+  const lisible = () => { // les textes en clair, pour les relire sans l'app
+    const p = photo(), l = ['# Mes textes, copiés le ' + new Date().toLocaleString('fr-BE'), ''];
+    for (const k of Object.keys(p.docs)) if (/^vie:(journal|bilan|dossiers|voyages|bibliotheque|entretiens|style|cerveau|marque|annee2027:(livret|objectifs)|hub:notes)/.test(k)) for (const [id, d] of Object.entries(p.docs[k]).sort((a, b) => b[0].localeCompare(a[0]))) { if (d && d.auto) continue; const t = textes(d).trim(); if (t.length >= 12) l.push('## ' + k.slice(4).replace(':', ' · ') + ' · ' + id, '', t, ''); }
+    for (const n of (p.blocus && p.blocus.notes) || []) { const t = textes({ a: n.title, b: n.content ?? n.body ?? n.text }).replace(/<[^>]+>/g, ' ').trim(); if (t.length >= 12) l.push('## Blocus Hub · ' + (n.title || 'Note'), '', t, ''); }
+    return l.join('\r\n');
+  };
+  async function poser(h, nom, texte) { const w = await (await h.getFileHandle(nom, { create: true })).createWritable(); await w.write(texte); await w.close(); }
+  async function versDossier() {
+    if (!doss) return false; if (dossEnCours) return dossEnCours;
+    const f = async () => {
+      if (await doss.queryPermission({ mode: 'readwrite' }) !== 'granted') { dossEtat.ok = false; dossEtat.erreur = 'autorisation'; return false; }
+      let deja = null; try { deja = await (await (await doss.getFileHandle(FICHIER)).getFile()).text(); } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+      if (deja) { let j = null; try { j = JSON.parse(deja); } catch { await poser(doss, 'ma-vie-illisible-' + Date.now() + '.json', deja); } if (j && j.docs) fusionner(j); }
+      const s = JSON.stringify(photo());
+      if (s !== deja) { await poser(doss, FICHIER, s); await poser(doss, 'mes-textes.md', lisible()); }
+      const c = await doss.getDirectoryHandle('copies', { create: true }), nom = 'ma-vie-' + new Date().toLocaleDateString('sv-SE') + '.json'; await poser(c, nom, s);
+      const l = []; for await (const [n] of c.entries()) if (/^ma-vie-\d{4}-\d\d-\d\d\.json$/.test(n)) l.push(n); for (const n of l.sort().slice(0, -30)) await c.removeEntry(n);
+      dossEtat = { ...dossEtat, ok: true, t: Date.now(), erreur: '' }; return true;
+    };
+    dossEnCours = (navigator.locks ? navigator.locks.request('vie-dossier', f) : f()).catch(e => { dossEtat.ok = false; dossEtat.erreur = e.name === 'NotFoundError' ? 'Le dossier n\'existe plus.' : e.message; console.warn('Dossier :', e.message); return false; }).finally(() => { dossEnCours = null; dispatchEvent(new Event('vie-sauvegarde')); });
+    return dossEnCours;
+  }
+  async function choisirDossier() {
+    if (!dossierPossible) throw new Error('Ce navigateur ne sait pas écrire dans un dossier. Sur PC : Chrome ou Edge.');
+    const h = await showDirectoryPicker({ id: 'ma-vie', mode: 'readwrite', startIn: 'documents' });
+    await coffre('readwrite', s => s.put(h, 'dossier')); doss = h; dossEtat = { possible: true, nom: h.name, ok: false, t: 0, erreur: '' };
+    if (!await versDossier()) throw new Error(dossEtat.erreur || 'Écriture impossible.'); return h.name;
+  }
+  // après un redémarrage, le navigateur peut redemander l'accord : seulement sur un clic
+  async function autoriserDossier() { if (doss && await doss.requestPermission({ mode: 'readwrite' }) === 'granted') return versDossier(); return false; }
+  async function oublierDossier() { await coffre('readwrite', s => s.delete('dossier')); doss = null; dossEtat = { possible: dossierPossible, nom: '', ok: false, t: 0, erreur: '' }; dispatchEvent(new Event('vie-sauvegarde')); }
+  // regroupe les écritures : coffre après 1,5 s, fichier après 8 s
+  function local() { if (!tc) tc = setTimeout(() => remplirCoffre().catch(e => console.warn('coffre', e)), 1500); if (doss && !td) td = setTimeout(() => { td = null; versDossier(); }, 8000); }
+  const pretLocal = rendreCoffre().catch(e => { console.warn('coffre', e); return false; }).then(async rendu => {
+    coffreOk = true; await remplirCoffre().catch(e => console.warn('coffre', e));
+    if (rendu) { dispatchEvent(new Event('vie-maj')); location.reload(); return; }
+    try { doss = await coffre('readonly', s => s.get('dossier')) || null; } catch { }
+    if (doss) { dossEtat.nom = doss.name; await versDossier(); }
+    dispatchEvent(new Event('vie-sauvegarde'));
+  });
+
   // ---------- messages ----------
   function alerte() {
     if (plein) return; plein = true;
@@ -236,12 +305,13 @@
   addEventListener('vie-plein', alerte);
 
   const etat = () => ({ branche: pret(), repo: conf().repo, enLigne: +localStorage.getItem('vie:_genligne') || 0, erreur: localStorage.getItem('vie:_gerreur') || '', attente: aEnvoyer, plein });
-  window.Sauvegarde = { verifier, fusionner, reunirBlocus, photo, maintenant, etat, versions: () => lister('versions'), textes: async () => { vider(); return lister('textes'); }, remettre, texteDe: textes, perte, vider };
+  window.Sauvegarde = { dossier: { choisir: choisirDossier, autoriser: autoriserDossier, oublier: oublierDossier, ecrire: versDossier, get etat() { return { ...dossEtat }; } }, get coffre() { return +localStorage.getItem(MARQUE) || 0; }, pretLocal, verifier, fusionner, reunirBlocus, photo, maintenant, etat, versions: () => lister('versions'), textes: async () => { vider(); return lister('textes'); }, remettre, texteDe: textes, perte, vider };
 
-  const quitter = () => { vider(); verifier(); if (aEnvoyer && pret() && navigator.onLine) doux(); };
+  const quitter = () => { vider(); verifier(); if (tc) remplirCoffre().catch(() => { }); if (td) { clearTimeout(td); td = null; versDossier(); } if (aEnvoyer && pret() && navigator.onLine) doux(); };
   verifier(); setInterval(() => { if (!document.hidden) verifier(); }, 3000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) quitter(); else if (pret() && Date.now() - dernier > PAUSE) doux(); });
-  addEventListener('pagehide', () => { vider(); verifier(); });
+  addEventListener('pagehide', () => { vider(); verifier(); if (tc) remplirCoffre().catch(() => { }); });
+  addEventListener('storage', e => { if (e.key === BLOCUS) local(); });
   addEventListener('online', () => { if (pret()) planifier(); });
   const demarre = () => { rendreBrouillons(); menage().catch(() => { }); if (pret() && navigator.onLine) setTimeout(doux, 1500); };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', () => setTimeout(demarre, 0)) : demarre();

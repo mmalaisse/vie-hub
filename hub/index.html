@@ -197,7 +197,8 @@ label{font-size:13px;color:var(--mute);display:block}
 <nav class="side" id="side" aria-label="Toutes tes apps"><div class="brand"><i>M</i>Ma vie</div><div id="sideL"></div>
   <div class="bottom"><a href="#rapCard" data-open="rapCard"><i style="--c:#444">🔔</i>Notifications</a><a href="#cfgSet" data-open="cfgSet"><i style="--c:#444">⚙️</i>Réglages</a></div></nav>
 <div class="wrap">
-  <p style="margin:0 0 12px"><a class="btn g" href="../livret-2027/#jour" style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px">📖 Mon livret 2027 : à faire aujourd'hui</a> <a class="btn" href="https://mmalaisse.github.io/studio-2027/" style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px;margin-top:8px">🎬 Studio 2027</a></p>
+  <p style="margin:0 0 12px"><a class="btn g" href="../annee-2027/#jour" style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px">📖 Mon année 2027</a> <a class="btn" href="https://mmalaisse.github.io/studio-2027/" style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px;margin-top:8px">🎬 Studio 2027</a></p>
+  <section class="card" style="margin:0 0 14px" aria-labelledby="hVite"><form id="vF"><label for="vT" id="hVite" style="font-weight:600;font-size:17px;display:block;margin-bottom:8px">Qu'est-ce que tu veux faire aujourd'hui ?</label><div style="display:flex;gap:8px"><input id="vT" placeholder="Faire un chocolat chaud" autocomplete="off" enterkeyhint="done" style="flex:1;min-height:48px;font-size:16px"><button class="btn g" style="min-height:48px">Ajouter</button></div></form><div id="vR" role="status"></div></section>
   <section class="collage" id="collage" aria-label="Mes objectifs en photos"></section>
   <section class="haut" aria-label="Aujourd'hui">
     <div class="hm">
@@ -296,7 +297,8 @@ label{font-size:13px;color:var(--mute);display:block}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="lockBox"></div>
     <p class="status" style="margin-top:6px">Le verrou cache tes apps dès que le téléphone reste 5 minutes sans toi. Tes données restent sur ton téléphone et dans ton Google Drive. Ta clé Gemini et la clé du script Google ne sont jamais synchronisées.</p>
     <h3 style="margin:18px 0 6px;font:600 16px Inter">Sauvegarde et synchronisation</h3>
-    <p style="margin:0 0 10px"><a class="btn" href="../sauvegarde/" style="text-decoration:none;display:inline-flex;align-items:center">🛟 Mes sauvegardes et textes perdus</a></p>
+    <ul id="svEtat" style="list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px" aria-live="polite"></ul>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"><button class="btn g" id="svDos" type="button" hidden>Garder une copie dans un dossier</button><a class="btn ghost" href="../sauvegarde/" style="text-decoration:none;display:inline-flex;align-items:center">Retrouver un texte perdu</a></p>
     <p class="status" id="syncSt"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="sync">Synchroniser avec Google Drive</button><button class="btn ghost" id="exp">Télécharger une sauvegarde</button><label class="btn ghost" style="font-size:14px;color:inherit">Importer un fichier<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
     <p class="status" style="margin-top:8px">La sauvegarde téléchargée contient tout, photos comprises. En plus, l'app garde toute seule une copie par jour sur cet appareil (14 jours) pour revenir en arrière. Elle ne protège pas si tu perds le téléphone : pour ça, télécharge une sauvegarde ou synchronise.</p>
@@ -338,7 +340,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTi
 
 // ---------- apps ----------
 const APPS=[
- ['annee','#4338ca','🗓️','Mon année 2027','Vision, objectifs, jour, semaine, mois'],
+ ['annee','#4338ca','🗓️','Mon année 2027','Aujourd\'hui, caps, objectifs, calendrier'],
  ['dossiers','#0e7490','🗂️','Mes dossiers','Démarches, BNP, jobs, LinkedIn, à faire'],
  ['sport','#c2410c','🥊','Athlete OS','Forme du jour, séances, plan · bêta'],
  ['italien','#15803d','🇮🇹','Italiano','Italien pour Milan : 10 min par jour'],
@@ -376,9 +378,9 @@ function renderKpis(){if(!S)return;const k=[];const e=S.exams[0];
 }
 
 // ---------- tâches ----------
-function renderTasks(){const l=Object.entries(T).filter(([,t])=>t.date===ds||(!t.fait&&t.date<ds));$('tasks').innerHTML=l.map(([id,t])=>`<label class="task ${t.fait?'done':''}"><input type="checkbox" data-t="${esc(id)}" ${t.fait?'checked':''}><span>${esc(t.titre)}${t.date<ds?' <small class="status">(reportée)</small>':''}</span><button type="button" data-tdel="${esc(id)}" aria-label="Supprimer">×</button></label>`).join('')||'<p class="status">Rien pour aujourd\'hui.</p>'}
+function renderTasks(){const l=Object.entries(T).filter(([,t])=>t.date===ds||(!t.fait&&t.date<ds));$('tasks').innerHTML=l.map(([id,t])=>`<label class="task ${t.fait?'done':''}"><input type="checkbox" data-t="${esc(id)}" ${t.fait?'checked':''}><span>${t.h?`<b>${esc(t.h.replace(':','h'))}</b> `:''}${esc(t.titre)}${t.date<ds?' <small class="status">(reportée)</small>':''}</span>${t.fait?'':`<button type="button" data-tplus="${esc(id)}" style="width:auto;font-size:13.5px;padding:6px 8px">Plus tard</button>`}<button type="button" data-tdel="${esc(id)}" aria-label="Supprimer">×</button></label>`).join('')||'<p class="status">Rien pour aujourd\'hui.</p>'}
 $('tForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('tIn').value.trim();if(!v)return;const id=Store.id();T[id]={titre:v,date:ds,fait:false};$('tIn').value='';renderTasks();await Store.put('taches',id,T[id]);Accueil.rendre()});
-$('tasks').addEventListener('click',async e=>{const b=e.target.closest('[data-tdel]');if(!b)return;e.preventDefault();delete T[b.dataset.tdel];renderTasks();await Store.del('taches',b.dataset.tdel)});
+$('tasks').addEventListener('click',async e=>{const b=e.target.closest('[data-tdel]');const pl=e.target.closest('[data-tplus]');if(pl){e.preventDefault();const id=pl.dataset.tplus;Objectifs.demanderJour(T[id].titre,d=>Accueil.deplacer(id,d));return}if(!b)return;e.preventDefault();Accueil.retirer(b.dataset.tdel)});
 
 // ---------- agenda & mails ----------
 const pad=n=>String(n).padStart(2,'0');
@@ -566,6 +568,15 @@ $('sForm').addEventListener('submit',e=>{e.preventDefault();const villeChange=$(
 function syncSt(){const t=+localStorage.getItem('vie:_sync');$('syncSt').textContent=t?'Dernière synchro : '+new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Jamais synchronisé. La synchro garde une copie privée de tes données dans un dossier caché de ton Google Drive, pour retrouver tout sur ton téléphone et ton PC.'}
 let syncing=false;async function syncDrive(interactive){if(syncing||Store.inClaude)return;if(!Google.ready){if(interactive)Accueil.ouvrir();return}syncing=true;try{if(interactive)await Google.connect(true);await Google.sync();syncSt();renderTodos();$('st').textContent='Synchronisé avec Drive';if(interactive){toast('Synchronisé');setTimeout(()=>location.reload(),700)}}catch(e){if(interactive)toast(e.message)}syncing=false}
 $('sync').onclick=()=>syncDrive(true);
+// ---------- mes sauvegardes, dans les réglages ----------
+function svEtat(){const S=window.Sauvegarde;if(!S)return;const d=S.dossier.etat,h=t=>new Date(t).toLocaleString('fr-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),gs=+localStorage.getItem('vie:_sync')||0,l=[[true,'Sur cet appareil : gardé pendant que tu écris, avec un double de secours.']];
+  if(d.possible)l.push(d.nom?[d.ok,d.ok?`Dossier « ${d.nom} » : à jour, ${h(d.t)}.`:`Dossier « ${d.nom} » : il faut le réautoriser.`]:[false,'Dossier sur cet appareil : pas encore choisi.']);
+  l.push([Google.ready,Google.ready?'Entre ton PC et ton téléphone : par ton Google'+(gs?', '+h(gs):'')+'.':'Entre ton PC et ton téléphone : branche Google sur les deux.']);
+  $('svEtat').innerHTML=l.map(([ok,t])=>`<li><b style="color:${ok?'#15803d':'#b45309'}">${ok?'✓':'○'}</b> ${esc(t)}</li>`).join('');
+  $('svDos').hidden=!d.possible||d.ok;$('svDos').textContent=d.nom?'Réautoriser le dossier':'Garder une copie dans un dossier'}
+$('svDos').onclick=async()=>{const D=Sauvegarde.dossier;try{if(D.etat.nom)await D.autoriser();else{await D.choisir();toast('Copie écrite dans le dossier')}}catch(e){if(e.name!=='AbortError')toast(e.message)}svEtat()};
+{const o=()=>{const e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView()}};addEventListener('hashchange',o);setTimeout(o,400)}
+addEventListener('vie-sauvegarde',svEtat);addEventListener('google',svEtat);svEtat();
 $('exp').onclick=()=>Google.exporter();
 const listeCopies=async()=>{try{await Activite.sauver();const l=await Activite.copies();$('copies').innerHTML=l.map(d=>`<option value="${d}">Copie du ${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'})}</option>`).join('')}catch(e){console.warn(e)}};setTimeout(listeCopies,800);
 $('restore').onclick=async()=>{const d=$('copies').value;if(!d||!confirm('Remettre tes données comme dans la copie du '+d+' ? Ce qui a été ajouté depuis sera perdu.'))return;try{await Activite.restaurer(d);location.reload()}catch(e){toast(e.message)}};

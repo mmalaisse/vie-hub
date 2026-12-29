@@ -231,7 +231,7 @@
 
   // ---------- Hors de Claude : le même menu sur le côté dans toutes les apps ----------
   window.VIE_APPS = [
-    ['Aujourd\'hui', [['livret-2027', '#123c36', '📖', 'Mon livret 2027'], ['annee-2027', '#4338ca', '🗓️', 'Mon année 2027'], ['dossiers', '#0e7490', '🗂️', 'Mes dossiers'], ['bilan', '#5b21b6', '🌙', 'Bilan'], ['journal', '#9a3412', '📓', 'Journal'], ['sauvegarde', '#15803d', '🛟', 'Mes sauvegardes']]],
+    ['Aujourd\'hui', [['annee-2027', '#123c36', '📖', 'Mon année 2027'], ['dossiers', '#0e7490', '🗂️', 'Mes dossiers'], ['bilan', '#5b21b6', '🌙', 'Bilan'], ['journal', '#9a3412', '📓', 'Journal']]],
     ['Corps & santé', [['sport', '#c2410c', '🥊', 'Athlete OS'], ['repas', '#b45309', '🥗', 'Repas & courses']]],
     ['Argent & vie', [['budget', '#0f766e', '💶', 'Budget Erasmus'], ['voyages', '#0369a1', '✈️', 'Voyages'], ['style', '#57534e', '🧥', 'Style & envies']]],
     ['Apprendre', [['__blocus', '#1e3a5f', '🎓', 'Blocus Hub'], ['calcul', '#ca8a04', '🧮', 'Calcul & mémoire'], ['italien', '#15803d', '🇮🇹', 'Italiano'], ['parole-fr', '#be123c', '🎙️', 'Parole'], ['parole-en', '#1d4ed8', '🇬🇧', 'Speak English'], ['bibliotheque', '#7c2d12', '📚', 'Bibliothèque'], ['entretiens', '#4d5b23', '💼', 'Banque d\'histoires'], ['cerveau', '#a21caf', '🧠', 'Second cerveau']]]
@@ -264,7 +264,7 @@ body.vie-on nav.side h1{display:none}body.vie-on nav.side a{flex:none}
 @media print{.vie-side,.vie-menu{display:none}body.vie-on{padding-left:0}}`;
       document.head.appendChild(css);
       const n = document.createElement('nav'); n.className = 'vie-side'; n.setAttribute('aria-label', 'Toutes tes apps');
-      n.innerHTML = '<a class="b" href="../hub/"><i>M</i>Ma vie</a><a class="l" href="../hub/"><i style="background:#d9603f">🏠</i>Accueil</a>' + VIE_APPS.map(([g, l]) => '<div class="g">' + g + '</div>' + l.map(([d, c, e, t]) => '<a class="l" href="' + (d === '__blocus' ? 'https://mmalaisse.github.io/App--tude-/" target="_blank" rel="noopener' : '../' + d + '/') + '"' + (d === dir ? ' aria-current="page"' : '') + '><i style="background:' + c + '">' + e + '</i>' + t + '</a>').join('')).join('') ;
+      n.innerHTML = '<a class="b" href="../hub/"><i>M</i>Ma vie</a><a class="l" href="../hub/"><i style="background:#d9603f">🏠</i>Accueil</a>' + VIE_APPS.map(([g, l]) => '<div class="g">' + g + '</div>' + l.map(([d, c, e, t]) => '<a class="l" href="' + (d === '__blocus' ? 'https://mmalaisse.github.io/App--tude-/" target="_blank" rel="noopener' : '../' + d + '/') + '"' + (d === dir ? ' aria-current="page"' : '') + '><i style="background:' + c + '">' + e + '</i>' + t + '</a>').join('')).join('') + '<a class="l" href="../hub/#cfgSet" style="margin-top:12px"><i style="background:#444">⚙️</i>Réglages</a>';
       const sc = document.createElement('div'); sc.className = 'vie-scrim';
       const m = document.createElement('button'); m.className = 'vie-menu vie-retour'; m.setAttribute('aria-label', 'Ouvrir le menu des apps'); m.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
       const ferme = () => { n.classList.remove('open'); sc.classList.remove('on'); };

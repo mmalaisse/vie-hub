@@ -69,6 +69,13 @@
     localStorage.setItem('vie:_gcalsync', String(Date.now())); return n;
   }
 
+  // une chose à faire dans l'agenda « Ma vie · à faire » : { titre, date, h } ; t vide = retirer
+  function poser(t, ancien) {
+    let evenement = null;
+    if (t) { const [h, m] = t.h.split(':').map(Number), f = Math.min(1439, h * 60 + m + 30), tz = Intl.DateTimeFormat().resolvedOptions().timeZone; evenement = { summary: t.titre, start: { dateTime: t.date + 'T' + t.h + ':00', timeZone: tz }, end: { dateTime: t.date + 'T' + String(Math.floor(f / 60)).padStart(2, '0') + ':' + String(f % 60).padStart(2, '0') + ':00', timeZone: tz }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] } }; }
+    return appel('poser', { evenement, ancien });
+  }
+
   // ---------- Synchronisation entre appareils (un fichier dans ton Drive) ----------
   function snapshot() {
     const o = {};
@@ -144,6 +151,6 @@
   window.Google = {
     get ready() { return !!conf(); }, get connected() { return !!conf(); },
     connect: async () => { if (!conf()) throw new Error('noclient'); return true; },
-    brancher, debrancher, lireLien, lienAppareil, agenda, mails, drive, sync, exporter, importer, rappels
+    brancher, debrancher, lireLien, lienAppareil, agenda, mails, drive, sync, exporter, importer, rappels, poser
   };
 })();
