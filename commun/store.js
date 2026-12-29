@@ -233,7 +233,7 @@
   window.VIE_APPS = [
     ['Aujourd\'hui', [['annee-2027', '#123c36', '📖', 'Mon année 2027'], ['dossiers', '#0e7490', '🗂️', 'Mes dossiers'], ['bilan', '#5b21b6', '🌙', 'Bilan'], ['journal', '#9a3412', '📓', 'Journal']]],
     ['Corps & santé', [['sport', '#c2410c', '🥊', 'Athlete OS'], ['repas', '#b45309', '🥗', 'Repas & courses']]],
-    ['Argent & vie', [['budget', '#0f766e', '💶', 'Budget Erasmus'], ['voyages', '#0369a1', '✈️', 'Voyages'], ['immo', '#1c4a96', '🏠', 'Alertes immo'], ['style', '#57534e', '🧥', 'Style & envies']]],
+    ['Argent & vie', [['budget', '#0f766e', '💶', 'Budget Erasmus'], ['voyages', '#0369a1', '✈️', 'Voyages'], ['style', '#57534e', '🧥', 'Style & envies']]],
     ['Apprendre', [['__blocus', '#1e3a5f', '🎓', 'Blocus Hub'], ['calcul', '#ca8a04', '🧮', 'Calcul & mémoire'], ['italien', '#15803d', '🇮🇹', 'Italiano'], ['parole-fr', '#be123c', '🎙️', 'Parole'], ['parole-en', '#1d4ed8', '🇬🇧', 'Speak English'], ['bibliotheque', '#7c2d12', '📚', 'Bibliothèque'], ['entretiens', '#4d5b23', '💼', 'Banque d\'histoires'], ['cerveau', '#a21caf', '🧠', 'Second cerveau']]]
   ];
   if (!inClaude && APP !== 'hub') {
