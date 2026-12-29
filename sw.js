@@ -1,5 +1,5 @@
 // Ma vie — fonctionne hors ligne : réseau d'abord, copie en cache si pas d'internet.
-const C = 'ma-vie-v7';
+const C = 'ma-vie-v8';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.all(['./annee-2027/','./bibliotheque/','./bilan/','./budget/','./calcul/','./cerveau/','./dossiers/','./entretiens/','./focus/','./hub/','./journal/','./parole-en/','./parole-fr/','./repas/','./sport/','./semi-ironman/','./commun/prepa.js','./style/','./voyages/','./commun/activite.js','./commun/cerveau-auto.js','./commun/carte-cerveau.js','./commun/carte-cerveau.css','./commun/polices/gabarito.woff2','./commun/google.js','./commun/objectifs.js','./commun/parole.css','./commun/parole.js','./commun/pont.js','./commun/recevoir.js','./commun/qr.js','./hub/accueil.js','./pont-google/Code.gs','./pont-google/appsscript.json','./commun/routine.js','./commun/sauvegarde.js','./commun/notifs.js','./livret-2027/','./sauvegarde/','./commun/store.js','./hub/moteur.js','./manifest.webmanifest','./icons/icon-192.png'].map(u => c.add(u).catch(() => {}))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

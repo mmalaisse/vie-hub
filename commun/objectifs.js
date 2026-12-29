@@ -266,5 +266,6 @@
     else if (autre != null) autreIdee(ds, +autre); else laisser(ds, +non);
   });
 
+  injecteCSS(); // la routine de l'accueil utilise ce style même sans objectif
   window.Objectifs = { proposer, reporter, laisser, autreIdee, demanderJour, enExam, examens, lignesHTML, MOIS, liste, get, save, ouvrir, actions, actionsIA, actionsHTML, agenda, agendaHTML, couleur, photoDe, avance, moisCourant, injecteCSS };
 })();
