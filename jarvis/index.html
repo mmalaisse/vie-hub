@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jarvis</title>
+<meta name="theme-color" content="#05070a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#05070a;color:#e8f3f8;font:17px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:560px;margin:0 auto;padding:max(36px,env(safe-area-inset-top)) 20px 48px}
+.orbe{display:block;width:84px;height:84px;margin:0 0 20px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}.sub{color:#9db4c0;margin:0 0 28px}
+section{background:#0e151b;border-radius:18px;padding:20px;margin:0 0 16px}
+h2{font-size:20px;margin:0 0 8px}p{margin:0 0 14px}p:last-child{margin:0}ol{margin:0;padding-left:22px}li+li{margin-top:8px}
+#texte{white-space:pre-wrap;overflow-wrap:anywhere}time{display:block;color:#9db4c0;font-size:15px;margin-bottom:8px}
+button{font:600 17px system-ui,sans-serif;min-height:50px;width:100%;border:0;border-radius:14px;padding:12px 18px;background:#8fdcff;color:#05202c;cursor:pointer}
+button.s{background:#1c2a33;color:#e8f3f8;margin-top:10px}button:disabled{opacity:.6}
+input,textarea{width:100%;border:1px solid #4d6571;border-radius:14px;padding:12px;background:#05070a;color:#e8f3f8;font:16px system-ui,sans-serif;margin:0 0 10px}
+summary{cursor:pointer;padding:12px 0;color:#b9d3df}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<svg class="orbe" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#8fdcff"><circle cx="32" cy="32" r="30" stroke-width="3"/><circle cx="32" cy="32" r="19" stroke-width="2.5" stroke-dasharray="5 4"/></g><circle cx="32" cy="32" r="8" fill="#e8f8ff"/></svg>
+<h1>Jarvis</h1><p class="sub">Ta journée, chaque matin.</p>
+<section id="jour" hidden><h2>Ton dernier debrief</h2><time id="quand"></time><p id="texte"></p></section>
+<section id="installer" hidden><h2>Ajoute Jarvis à ton écran d'accueil</h2><ol><li>Ouvre cette page dans Safari.</li><li>Touche Partager, puis « Sur l'écran d'accueil ».</li><li>Ouvre Jarvis depuis sa nouvelle icône.</li></ol></section>
+<section id="activer" hidden><h2>Active les notifs de Jarvis</h2><p>Elles arrivent avec l'icône Jarvis, séparées de Ma vie.</p><button type="button" id="bActiver">Activer</button></section>
+<section id="relier" hidden><h2>Dernière étape</h2><p>Copie ton code et colle-le à Claude dans ta conversation. Tu recevras un test.</p><button type="button" id="bCopier">Copier mon code</button><textarea id="code" rows="4" readonly hidden aria-label="Ton code"></textarea><button type="button" class="s" id="bRecu">J'ai reçu le test</button>
+<details><summary>Relier avec mon jeton GitHub</summary><form id="fJeton"><input type="password" id="jeton" autocomplete="off" placeholder="github_pat_…" aria-label="Jeton GitHub" required><button>Relier</button></form></details></section>
+<section id="ok" hidden><h2>✓ Jarvis est relié</h2><p>Ton debrief arrive vers 7h20.</p></section>
+<p id="etat" role="status"></p>
+</main>
+<script>
+(() => {
+  const CLE = 'BAzGukExmIwEFprPAHNLrO55YFYbNHjPShFv9oLc1KwkSnHSloCiRBWQvfExwGlZ6KGGZOUzHDekw4uyxjF_sf8', K = 'jarvis:push', DEPOT = 'mmalaisse/second-cerveau';
+  const $ = i => document.getElementById(i), dire = t => { $('etat').textContent = t; };
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const lire = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch { return null; } }, garder = o => localStorage.setItem(K, JSON.stringify(o));
+  const octets = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const possible = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+  // le service worker de Jarvis, pas celui de Ma vie qui couvre aussi ce dossier
+  const pret = !('serviceWorker' in navigator) ? null : navigator.serviceWorker.register('sw.js', { scope: './' }).then(r => r.active ? r : new Promise(ok => { const w = r.installing || r.waiting; w.addEventListener('statechange', () => w.state === 'activated' && ok(r)); }));
+  if (pret) pret.catch(e => console.warn('service worker', e.message));
+
+  function voir() {
+    const s = lire(), g = possible && Notification.permission === 'granted';
+    const v = iphone && !installee ? 'installer' : !s || !g ? 'activer' : s.ok ? 'ok' : 'relier';
+    for (const i of ['installer', 'activer', 'relier', 'ok']) $(i).hidden = i !== v;
+  }
+  async function debrief() {
+    if (!pret) return; await pret; const m = await fetch('dernier.json').then(r => r.json()).catch(() => null); if (!m || !m.corps) return;
+    $('quand').textContent = new Date(m.date).toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' }); $('texte').textContent = m.corps; $('jour').hidden = false;
+  }
+  async function abonner() {
+    const reg = await pret, sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(CLE) });
+    const { endpoint, keys } = sub.toJSON(), av = lire(); garder({ endpoint, keys, ok: !!(av && av.ok && av.endpoint === endpoint) });
+  }
+  $('bActiver').onclick = async e => {
+    const x = e.currentTarget; x.disabled = true; dire('');
+    try {
+      if (!possible) throw new Error('Ce navigateur ne sait pas recevoir de notifications.');
+      if (await Notification.requestPermission() !== 'granted') throw new Error(iphone ? 'Refusé. Va dans Réglages iPhone → Notifications → Jarvis → Autoriser.' : 'Refusé. Autorise les notifications de cette page dans ton navigateur.');
+      await abonner(); voir();
+    } catch (err) { dire(err.message); }
+    x.disabled = false;
+  };
+  $('bCopier').onclick = async e => {
+    const x = e.currentTarget, s = lire(), t = 'JARVIS-NOTIF:' + btoa(JSON.stringify({ endpoint: s.endpoint, keys: s.keys }));
+    try { await navigator.clipboard.writeText(t); x.textContent = '✓ Copié, colle-le à Claude'; } catch { $('code').hidden = false; $('code').value = t; $('code').select(); x.textContent = 'Copie le texte ci-dessous'; }
+  };
+  const fini = () => { garder({ ...lire(), ok: true }); dire(''); voir(); };
+  $('bRecu').onclick = fini;
+  // le jeton sert une fois pour inscrire cet appareil ; Jarvis ne le garde pas
+  $('fJeton').onsubmit = async ev => {
+    ev.preventDefault(); const x = ev.currentTarget.querySelector('button'); x.disabled = true; dire('Un instant…');
+    try {
+      const s = lire(), h = { Authorization: 'Bearer ' + $('jeton').value.trim(), Accept: 'application/vnd.github+json' }, api = 'https://api.github.com/repos/' + DEPOT;
+      const info = await fetch(api, { headers: h, cache: 'no-store' }); if (!info.ok || (await info.json()).private !== true) throw new Error('Ce jeton ne marche pas.');
+      const id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.endpoint)))].slice(0, 8).map(n => n.toString(16).padStart(2, '0')).join(''), u = api + '/contents/abonnements/' + id + '.json';
+      if (!(await fetch(u + '?ref=notifs', { headers: h, cache: 'no-store' })).ok) {
+        const r = await fetch(u, { method: 'PUT', headers: h, body: JSON.stringify({ message: 'Nouvel appareil Jarvis', branch: 'notifs', content: btoa(JSON.stringify({ endpoint: s.endpoint, keys: s.keys, sujet: 'jarvis', date: new Date().toISOString().slice(0, 10) })) }) });
+        if (!r.ok) throw new Error('GitHub a refusé (' + r.status + ').');
+      }
+      $('jeton').value = ''; fini();
+    } catch (err) { dire(err.name === 'TypeError' ? 'GitHub ne répond pas. Réessaie dans un instant.' : err.message); }
+    x.disabled = false;
+  };
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', debrief);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) debrief(); });
+  voir(); debrief();
+  // l'adresse d'envoi peut changer : on redemande alors de relier
+  if (possible && Notification.permission === 'granted' && lire()) abonner().then(voir).catch(e => console.warn('notifs', e.message));
+})();
+</script>
+</body>
+</html>
