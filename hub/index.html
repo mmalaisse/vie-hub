@@ -301,9 +301,10 @@ body[data-v=jour] .wrap>[data-vue]:not([data-vue=jour]),body[data-v=agenda] .wra
     <form class="set" id="sForm">
       <label>Prénom<input id="sNom" autocomplete="given-name"></label>
       <label>Ville (pour la météo)<input id="sVille" placeholder="Milan"></label>
-      <label>Clé Gemini gratuite<input id="sGem" type="password" placeholder="AIza…" autocomplete="off"></label>
+      <label>Clé Gemini gratuite<input id="sGem" type="password" placeholder="AIza…" autocomplete="off" aria-describedby="sGemSt"></label>
       <button class="btn">Enregistrer</button>
     </form>
+    <p class="status" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span id="sGemSt" aria-live="polite"></span><button class="btn ghost" id="sGemX" type="button" hidden>Effacer la clé</button></p>
     <div class="guide"><b>Clé Gemini (gratuite, 1 minute)</b><ol><li>Va sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> avec ton compte Google.</li><li>« Create API key », copie-la, colle-la ici. Elle reste uniquement sur cet appareil (et sert aussi à Blocus Hub).</li></ol></div>
     <div class="guide"><b>Google (agenda, mails, Drive, rappels, synchronisation)</b><p id="gRegl" style="margin:4px 0 8px"></p><button class="btn sm" data-google type="button">Google</button></div>
     <h3 style="margin:18px 0 6px;font:600 16px Inter">Sécurité</h3>
@@ -378,7 +379,8 @@ function renderApps(badges){if(window.renderSide)try{renderSide(badges)}catch{}
 
 let P=Reglages.get(),T={},mails=null,events=null,meteo=null,S=null;
 $('date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function hello(){P=Reglages.get();const h=new Date().getHours();$('hello').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(P.prenom?' '+P.prenom:'');$('sNom').value=P.prenom||'';$('sVille').value=P.ville||'';$('sGem').value=P.geminiKey||'';$('gRegl').textContent=Google.ready?'✓ Branché sur cet appareil.':'Pas encore branché : 5 minutes, sans ID client.'}
+function gemSt(){const k=Reglages.get().geminiKey;$('sGemSt').textContent=k?'✓ Clé gardée sur cet appareil (finit par '+k.slice(-4)+').':'Aucune clé sur cet appareil.';$('sGemX').hidden=!k}
+function hello(){P=Reglages.get();const h=new Date().getHours();$('hello').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(P.prenom?' '+P.prenom:'');$('sNom').value=P.prenom||'';$('sVille').value=P.ville||'';if(document.activeElement!==$('sGem')&&(P.geminiKey||!$('sGem').value))$('sGem').value=P.geminiKey||'';gemSt();$('gRegl').textContent=Google.ready?'✓ Branché sur cet appareil.':'Pas encore branché : 5 minutes, sans ID client.'}
 function chips(){const c=[];if(meteo&&meteo.temp!=null)c.push(meteo.icone+' '+Math.round(meteo.temp)+'°');if(events)c.push(events.length+' rendez-vous');if(mails)c.push(mails.length+' mails non lus');if(S&&S.exams[0])c.push('🎓 '+S.exams[0].nom+' J-'+S.exams[0].j);$('chips').innerHTML=c.map(x=>`<span>${esc(x)}</span>`).join('')}
 
 // ---------- KPI ----------
@@ -592,7 +594,11 @@ $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=awa
 addEventListener('appinstalled',()=>{localStorage.setItem('vie:_installee','1');renderTodos()});
 
 // ---------- réglages, sauvegarde, synchro ----------
-$('sForm').addEventListener('submit',e=>{e.preventDefault();const villeChange=$('sVille').value.trim()!==P.ville;Reglages.set({prenom:$('sNom').value.trim(),ville:$('sVille').value.trim(),geminiKey:$('sGem').value.trim()});hello();renderTodos();toast('Réglages enregistrés');if(villeChange)weather(true);});
+// la clé s'enregistre dès qu'elle est collée ; un champ vide ne l'efface jamais, seul le bouton le fait
+const gemOk=v=>/^[\w.-]{30,}$/.test(v);
+$('sGem').addEventListener('input',()=>{const v=$('sGem').value.trim();if(gemOk(v)&&v!==Reglages.get().geminiKey){Reglages.set({geminiKey:v});gemSt();renderTodos()}});
+$('sGemX').onclick=()=>{if(!confirm('Effacer la clé Gemini de cet appareil ?'))return;Reglages.set({geminiKey:''});try{const b=JSON.parse(localStorage.getItem('blocus-hub-v1'));if(b&&b.settings&&b.settings.geminiKey){b.settings.geminiKey='';localStorage.setItem('blocus-hub-v1',JSON.stringify(b))}}catch{}$('sGem').value='';hello();renderTodos();toast('Clé effacée')};
+$('sForm').addEventListener('submit',e=>{e.preventDefault();const villeChange=$('sVille').value.trim()!==P.ville;Reglages.set({prenom:$('sNom').value.trim(),ville:$('sVille').value.trim(),geminiKey:$('sGem').value.trim()||Reglages.get().geminiKey});$('sGem').blur();hello();renderTodos();toast('Réglages enregistrés');if(villeChange)weather(true);});
 function syncSt(){const t=+localStorage.getItem('vie:_sync');$('syncSt').textContent=t?'Dernière synchro : '+new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Jamais synchronisé. La synchro garde une copie privée de tes données dans un dossier caché de ton Google Drive, pour retrouver tout sur ton téléphone et ton PC.'}
 let syncing=false;async function syncDrive(interactive){if(syncing||Store.inClaude)return;if(!Google.ready){if(interactive)Accueil.ouvrir();return}syncing=true;try{if(interactive)await Google.connect(true);await Google.sync();syncSt();renderTodos();$('st').textContent='Synchronisé avec Drive';if(interactive){toast('Synchronisé');setTimeout(()=>location.reload(),700)}}catch(e){if(interactive)toast(e.message)}syncing=false}
 $('sync').onclick=()=>syncDrive(true);

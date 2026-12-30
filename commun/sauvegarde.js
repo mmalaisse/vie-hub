@@ -32,9 +32,10 @@
   }
 
   // ---------- repérer et dater les changements ----------
-  const vu = {}; let aEnvoyer = false, blocusVu0;
+  const vu = {}; let aEnvoyer = false, blocusVu0, reglVu;
   function verifier() {
     const bl = localStorage.getItem(BLOCUS); if (bl !== blocusVu0) { if (blocusVu0 !== undefined) local(); blocusVu0 = bl; }
+    const rg = localStorage.getItem('vie:reglages'); if (rg !== reglVu) { if (reglVu !== undefined) local(); reglVu = rg; } // la clé Gemini va aussi dans le coffre de l'appareil
     const D = lire(DATES, {}), premier = !Object.keys(D).length, now = Date.now(); let n = 0;
     for (const k of cles()) {
       const raw = localStorage.getItem(k); if (vu[k] && vu[k].raw === raw) continue;
