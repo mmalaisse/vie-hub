@@ -114,11 +114,11 @@
 
   // ---------- affichage ----------
   const APPLIS = [['🇮🇹', 'Italiano Mio', '../../italienapp/'], ['🎓', 'Blocus Hub', 'https://mmalaisse.github.io/App--tude-/'], ['📅', 'Agenda', 'https://calendar.google.com/'], ['✉️', 'Gmail', 'https://mail.google.com/'], ['📁', 'Drive', 'https://drive.google.com/'], ['🤖', 'Claude', 'https://claude.ai/'], ['💬', 'WhatsApp', 'https://web.whatsapp.com/'], ['🗒️', 'Notion', 'https://www.notion.so/'], ['📨', 'Outlook', 'https://outlook.live.com/mail/'], ['👥', 'Teams', 'https://teams.microsoft.com/'], ['💼', 'LinkedIn', 'https://www.linkedin.com/'], ['📸', 'Instagram', 'https://www.instagram.com/'], ['🎵', 'Spotify', 'https://open.spotify.com/'], ['⌚', 'Garmin', 'https://connect.garmin.com/'], ['🚆', 'Trains BE', 'https://www.belgiantrain.be/fr'], ['🚄', 'Trenitalia', 'https://www.trenitalia.com/']];
-  const CSS = `.pont{background:#fffdf9;color:#1c1a17;border:1px solid #e4ddd1;border-radius:18px;padding:16px;margin:16px 0;font:15px/1.45 Inter,system-ui,sans-serif;color-scheme:light}
-.pont h2{font:600 19px Inter,system-ui,sans-serif;margin:0 0 8px;color:#1c1a17}.pont .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pont input,.pont select{font:16px Inter,system-ui,sans-serif;border:1px solid #e4ddd1;border-radius:10px;padding:10px;background:#fff;color:#1c1a17;min-width:0}
-.pont input.g{flex:1 1 200px}.pont button,.pont a.p{font:600 14px Inter,system-ui,sans-serif;border:1px solid #e4ddd1;background:#fff;color:#1c1a17;border-radius:10px;min-height:42px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.pont button.v{background:#15803d;border-color:#15803d;color:#fff}.pont small{color:#6f685e}.pont .res p{margin:8px 0;border-top:1px solid #e4ddd1;padding-top:8px;overflow-wrap:anywhere}.pont details summary{cursor:pointer;font-weight:600;min-height:32px}`;
+  const CSS = `.pont{background:var(--card,#fffdf9);color:var(--ink,#1c1a17);border:1px solid var(--line,#e4ddd1);border-radius:18px;padding:16px;margin:16px 0;font:15px/1.45 Inter,system-ui,sans-serif}
+.pont h2{font:600 19px Inter,system-ui,sans-serif;margin:0 0 8px;color:var(--ink,#1c1a17)}.pont .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pont input,.pont select{font:16px Inter,system-ui,sans-serif;border:1px solid var(--line,#e4ddd1);border-radius:10px;padding:10px;background:var(--card,#fffdf9);color:var(--ink,#1c1a17);min-width:0}
+.pont input.g{flex:1 1 200px}.pont button,.pont a.p{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line,#e4ddd1);background:var(--card,#fffdf9);color:var(--ink,#1c1a17);border-radius:10px;min-height:42px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.pont button.v{background:#15803d;border-color:#15803d;color:#fff}.pont small{color:var(--mute,#6f685e)}.pont .res p{margin:8px 0;border-top:1px solid var(--line,#e4ddd1);padding-top:8px;overflow-wrap:anywhere}.pont details summary{cursor:pointer;font-weight:600;min-height:32px}`;
   const boite = (idb, html) => { const s = document.createElement('section'); s.className = 'pont'; s.id = idb; s.innerHTML = html; return s; };
   const msg = (e, t) => { e.textContent = t; };
 

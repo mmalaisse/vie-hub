@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f4f1,#131114);--card:light-dark(#fff,#1e1b1f);--soft:light-dark(#f3ece7,#29242a);--line:light-dark(#e8dfd8,#38313a);--ink:light-dark(#1c1719,#f3eeea);--mute:light-dark(#71676a,#a99fa3);--acc:#e8481f;--hot:#d6283b;--good:light-dark(#1d8a52,#4ade80);--hero:linear-gradient(160deg,#1c1a22,#2a2230 60%,#3a2026);--display:Sora,Inter,sans-serif}
+:root{color-scheme:light;--bg:light-dark(#f7f4f1,#131114);--card:light-dark(#fff,#1e1b1f);--soft:light-dark(#f3ece7,#29242a);--line:light-dark(#e8dfd8,#38313a);--ink:light-dark(#1c1719,#f3eeea);--mute:light-dark(#71676a,#a99fa3);--acc:#e8481f;--hot:#d6283b;--good:light-dark(#1d8a52,#4ade80);--hero:linear-gradient(160deg,#1c1a22,#2a2230 60%,#3a2026);--display:Sora,Inter,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 </style>
 <link rel="stylesheet" href="../commun/parole.css">
@@ -25,7 +25,7 @@
       <div class="row"><button class="btn ghost" id="next">Autre sujet</button><button class="btn ghost" id="aiTopic">Sujet par l’IA</button><button class="btn ghost needTts" id="listen" hidden>Écouter le modèle</button></div>
       <div class="live" id="live">Appuie sur le bouton et parle.</div>
       <div class="mic"><button id="rec">Parler</button><div><div id="clock">1:00</div><div class="status" id="micInfo"></div></div></div>
-      <details><summary style="cursor:pointer">Pas de micro ? Écris ou colle ce que tu as dit</summary><textarea id="typed" rows="4" style="color:#fff;border-color:#fff6;margin-top:8px"></textarea><div class="row" style="margin-top:8px"><input id="typedSecs" type="number" placeholder="Durée en secondes" style="color:#fff;border-color:#fff6;flex:1"><button class="btn ghost" id="analyseTyped">Analyser</button></div></details>
+      <details><summary style="cursor:pointer">Pas de micro ? Écris ou colle ce que tu as dit</summary><textarea id="typed" rows="4" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><input id="typedSecs" type="number" placeholder="Durée en secondes" style="flex:1"><button class="btn ghost" id="analyseTyped">Analyser</button></div></details>
     </div>
     <div class="card" id="result"><h2>Ton résultat</h2><p class="status">Après ta prise de parole : ton score, ton débit, tes tics, tes pauses et les conseils de l’IA.</p>
       <div class="tips">

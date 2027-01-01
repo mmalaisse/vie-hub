@@ -7,6 +7,11 @@
   const jourDe = e => e.start.dateTime ? today(new Date(e.start.dateTime)) : e.start.date;
   let mois = ds.slice(0, 7), choisi = ds, erreur = '';
 
+  // une tâche sans vraie date (ancien bug de « Pour quand ? ») revient à aujourd'hui au lieu de bloquer la page
+  const estJour = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
+  function reparer() { for (const [id, t] of Object.entries(Store.peek('hub', 'taches') || {})) if (t && !estJour(t.date)) Store.poke('hub', 'taches', id, { ...t, date: ds }); }
+  reparer(); addEventListener('vie-maj', reparer);
+
   // ---------- événements : Google (gardés par mois) + examens, voyages, tâches, étapes d'objectifs ----------
   const cache = () => Store.local('cache').mois || {};
   // toutes les semaines (lundi → dimanche) qui touchent le mois
@@ -28,7 +33,7 @@
     for (const e of Moteur.stats().exams) l.push({ d: e.date, t: '🎓 ' + e.nom, k: 'exam', p: 0 });
     for (const [, v] of P('voyages', 'voyages')) if (v && v.depart) l.push({ d: v.depart, t: '✈️ ' + (v.titre || v.destination || 'Voyage'), k: 'voy', p: 1 });
     for (const [, e] of P('annee2027', 'evenements')) if (e && e.quoi) for (const j of jours) if (Moteur.evLe(e, j)) l.push({ d: j, t: (e.fait ? '✓ ' : '📌 ') + e.quoi, k: 'obj', p: 2 });
-    for (const [, t] of P('hub', 'taches')) if (t && t.date && t.titre) l.push({ d: t.date, t: (t.fait ? '✓ ' : '☐ ') + t.titre, k: 'tache', p: 4, ...(t.h ? { h: t.h.replace(':', 'h'), iso: new Date(t.date + 'T' + t.h).toISOString() } : {}) });
+    for (const [, t] of P('hub', 'taches')) if (t && estJour(t.date) && t.titre) l.push({ d: t.date, t: (t.fait ? '✓ ' : '☐ ') + t.titre, k: 'tache', p: 4, ...(/^\d\d:\d\d$/.test(t.h || '') ? { h: t.h.replace(':', 'h'), iso: new Date(t.date + 'T' + t.h).toISOString() } : {}) });
     // une étape a un mois, pas un jour : elle est posée sur le dernier dimanche du mois
     for (const [, g] of Objectifs.liste()) if (!g.fait) for (const s of g.etapes) if (!s.fait) { const f = new Date(2027, (s.mois ?? 0) + 1, 0, 12); f.setDate(f.getDate() - f.getDay()); l.push({ d: today(f), t: (g.emoji || '🎯') + ' D\'ici fin du mois : ' + s.t, k: 'obj', p: 3 }); }
     return l;
@@ -90,7 +95,7 @@
     const l = parJour([ds])[ds].filter(x => x.k !== 'tache' && x.k !== 'obj');
     $('agenda').innerHTML = l.map(x => `<div class="it"><time>${x.h || 'Journée'}</time><span>${esc(x.t)}${x.lieu ? `<br><small class="status">${esc(x.lieu)}</small>` : ''}</span></div>`).join('') || '<p class="status">Aucun rendez-vous aujourd\'hui.</p>';
   }
-  function rendre() { prochains(); agenda(); semaine(); jourMeme(); }
+  function rendre() { for (const f of [prochains, agenda, semaine, jourMeme]) try { f(); } catch (e) { console.error(e); } }
   const change = n => { const d = new Date(mois + '-01T12:00'); d.setMonth(d.getMonth() + n); mois = today(d).slice(0, 7); choisi = mois === ds.slice(0, 7) ? ds : mois + '-01'; agenda(); chargerMois(mois); };
   $('agP').onclick = () => change(-1); $('agN').onclick = () => change(1);
   $('agA').onclick = () => { mois = ds.slice(0, 7); choisi = ds; agenda(); chargerMois(mois); };
@@ -124,13 +129,14 @@
   function direVite() {
     const t = vite && tache(vite); if (!t) { $('vR').innerHTML = info ? `<p class="status" style="margin:10px 0 0">${esc(info)}</p>` : ''; return; }
     const j = t.date === today() ? 'aujourd\'hui' : t.date === addDays(today(), 1) ? 'demain' : lisible(t.date, { weekday: 'long', day: 'numeric', month: 'long' });
-    $('vR').innerHTML = `<p style="margin:12px 0 8px"><b>${esc(t.titre)}</b>, ${j} à ${esc(t.h.replace(':', ' h '))}.${info ? ` <span class="status">${esc(info)}</span>` : ''}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-v="h">Autre heure</button><button class="btn ghost sm" data-v="j">Plus tard</button><button class="btn ghost sm" data-v="x">Annuler</button></div>`;
+    $('vR').innerHTML = `<p style="margin:12px 0 8px">✓ Enregistré : <b>${esc(t.titre)}</b>, <b>${j}${t.h ? ' à ' + esc(t.h.replace(':', ' h ')) : ''}</b>.${info ? ` <span class="status">${esc(info)}</span>` : ''}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="font-size:14px">Quel jour<input type="date" data-vd value="${esc(t.date)}" min="${today()}" style="display:block;min-height:44px;font-size:16px"></label><label style="font-size:14px">À quelle heure<input type="time" data-vh value="${esc(t.h || '')}" style="display:block;min-height:44px;font-size:16px"></label><button class="btn ghost sm" data-v="x" style="min-height:44px">Supprimer</button></div>`;
   }
   // recopie dans l'agenda Google « Ma vie · à faire », une demande à la fois
   let suite = Promise.resolve();
   const versGoogle = (id, retire) => { if (!Google.ready) return; suite = suite.then(async () => { const t = tache(id); try { const gid = await Google.poser(retire || !t || !t.h ? null : t, retire || (t && t.gid)); if (!retire && tache(id)) await Store.put('taches', id, { ...tache(id), gid }); if (id === vite) { info = 'Aussi dans ton Google Agenda.'; direVite(); } } catch (e) { if (id === vite && !retire) { info = e.message.includes('refus') || e.message.includes('déjà lié') ? 'Pas dans Google : ton script est une ancienne version.' : 'Pas encore dans Google.'; direVite(); } } }); };
   async function placer(id, date, h) { const t = tache(id); if (!t) return; await garder(id, { ...t, date, h }); versGoogle(id); }
-  async function deplacer(id, date) { const t = tache(id); if (t) await placer(id, date, t.h ? heureLibre(date, id) : ''); }
+  async function deplacer(id, date) { const t = tache(id); if (t && estJour(date)) await placer(id, date, t.h || ''); }
   async function retirer(id) { const t = tache(id); await Store.del('taches', id); dispatchEvent(new Event('taches')); rendre(); if (t && t.gid) versGoogle(id, t.gid); if (id === vite) { vite = null; info = ''; direVite(); } }
   $('vF').onsubmit = async e => {
     e.preventDefault(); const x = comprendre($('vT').value); if (!x.titre) return; $('vT').value = ''; info = '';
@@ -138,10 +144,13 @@
     vite = Store.id(); await garder(vite, { ...x, fait: false }); direVite(); versGoogle(vite);
   };
   $('vR').onclick = async e => {
-    const b = e.target.closest('[data-v]'), t = b && tache(vite); if (!t) return; info = '';
-    if (b.dataset.v === 'h') { await placer(vite, t.date, heureLibre(t.date, vite, t.h) || t.h); direVite(); }
-    else if (b.dataset.v === 'j') Objectifs.demanderJour(t.titre, async d => { await deplacer(vite, d); direVite(); });
-    else retirer(vite);
+    const b = e.target.closest('button[data-v]'), t = b && tache(vite); if (!t) return; info = '';
+    if (b.dataset.v === 'x') retirer(vite);
+  };
+  // le jour et l'heure se changent directement, et s'enregistrent tout de suite
+  $('vR').onchange = async e => {
+    const t = tache(vite), i = e.target; if (!t || (!('vd' in i.dataset) && !('vh' in i.dataset))) return; if ('vd' in i.dataset && !estJour(i.value)) return;
+    info = ''; await placer(vite, 'vd' in i.dataset ? i.value : t.date, 'vh' in i.dataset ? i.value : t.h || ''); direVite();
   };
 
   // ---------- Drive ----------

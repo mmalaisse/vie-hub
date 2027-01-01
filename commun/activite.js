@@ -97,17 +97,17 @@
   const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
   let vue = 'mois', mois = jour().slice(0, 7), sel = null, boite = null;
   const GLOBAL = ['hub', 'cerveau'];
-  const CSS = `.act{background:#fffdf9;color:#1c1a17;border:1px solid #e4ddd1;border-radius:18px;padding:16px;margin:18px 0;font:15px/1.45 Inter,system-ui,sans-serif;color-scheme:light}
-.act h2{font:600 19px Inter,system-ui,sans-serif;margin:0;color:#1c1a17}.act-h{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.act button{font:600 14px Inter,system-ui,sans-serif;border:1px solid #e4ddd1;background:#fff;color:#1c1a17;border-radius:10px;min-height:36px;min-width:36px;padding:4px 10px;cursor:pointer}.act button[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
-.act-n{display:flex;gap:6px;align-items:center}.act-n b{min-width:125px;text-align:center;text-transform:capitalize}.act-r{color:#6f685e;margin:8px 0}
-.act-c{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px}.act-c span{font-size:11px;color:#6f685e;text-align:center}
+  const CSS = `.act{background:var(--card,#fffdf9);color:var(--ink,#1c1a17);border:1px solid var(--line,#e4ddd1);border-radius:18px;padding:16px;margin:18px 0;font:15px/1.45 Inter,system-ui,sans-serif}
+.act h2{font:600 19px Inter,system-ui,sans-serif;margin:0;color:var(--ink,#1c1a17)}.act-h{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.act button{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line,#e4ddd1);background:var(--card,#fffdf9);color:var(--ink,#1c1a17);border-radius:10px;min-height:36px;min-width:36px;padding:4px 10px;cursor:pointer}.act button[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+.act-n{display:flex;gap:6px;align-items:center}.act-n b{min-width:125px;text-align:center;text-transform:capitalize}.act-r{color:var(--mute,#6f685e);margin:8px 0}
+.act-c{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px}.act-c span{font-size:11px;color:var(--mute,#6f685e);text-align:center}
 .act .act-c button{aspect-ratio:1;min-width:0;min-height:0;padding:0;background:#f2eee6;border-color:transparent;position:relative;font-size:13px}
 .act .act-c button.f{background:#bbf7d0;border-color:#16a34a}.act .act-c button.f2{background:#4ade80;border-color:#15803d}.act .act-c button.f::after{content:'✓';position:absolute;right:3px;bottom:0;font-size:11px;color:#14532d}
 .act .act-c button.s{outline:2px solid #1c1a17}.act .act-c button:disabled{opacity:.35;cursor:default}
 .act-y{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.act .act-y button{text-align:left;padding:8px;text-transform:capitalize}
 .act-y div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:5px}.act-y i{aspect-ratio:1;border-radius:2px;background:#ece7dd}.act-y i.f{background:#16a34a}.act-y i.x{visibility:hidden}
-.act-d{border-top:1px solid #e4ddd1;margin-top:12px;padding-top:8px}.act-d p{margin:6px 0;overflow-wrap:anywhere}.act-d p b{margin-right:6px}`;
+.act-d{border-top:1px solid var(--line,#e4ddd1);margin-top:12px;padding-top:8px}.act-d p{margin:6px 0;overflow-wrap:anywhere}.act-d p b{margin-right:6px}`;
   const jours = m => { const [y, mm] = m.split('-').map(Number); return [...Array(new Date(y, mm, 0).getDate())].map((_, i) => m + '-' + String(i + 1).padStart(2, '0')); };
   const dec = m => (new Date(m + '-01T12:00').getDay() + 6) % 7;
   const serie = set => { let n = 0; const d = new Date(); if (!set.has(jour(d))) d.setDate(d.getDate() - 1); while (set.has(jour(d))) { n++; d.setDate(d.getDate() - 1); } return n; };

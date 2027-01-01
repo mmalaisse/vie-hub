@@ -104,7 +104,7 @@
     const ch = [...(avecAujourdhui ? [['Aujourd\'hui', auj]] : []), ['Demain', plus(1)], ['Samedi', plus((6 - w + 7) % 7 || 7)], ['Lundi', plus((1 - w + 7) % 7 || 7)], ['Dans 2 semaines', plus(14)]].filter((x, i, l) => l.findIndex(y => y[1] === x[1]) === i);
     const b = document.createElement('dialog'); b.className = 'ob-d ob-p'; b.setAttribute('aria-label', 'Pour quand ?');
     b.innerHTML = `<div class="ob-b"><div><h3>Pour quand ?</h3><p style="margin:0;font-weight:600">${e(titre)}</p></div>${ch.map(([t, d]) => `<button class="ob-btn" data-v="${d}"><b>${t}</b> <small>${nom(d)}</small></button>`).join('')}<label>Un autre jour<input type="date" min="${auj}"></label><button class="ob-btn" data-v="">Annuler</button></div>`;
-    b.addEventListener('click', ev => { const x = ev.target.closest('[data-v]'); if (x) { b.close(); if (x.dataset.v) ok(x.dataset.v); } else if (ev.target === b) b.close(); });
+    b.addEventListener('click', ev => { const x = ev.target.closest('button[data-v]'); if (x) { b.close(); if (x.dataset.v) ok(x.dataset.v); } else if (ev.target === b) b.close(); });
     b.querySelector('input').addEventListener('change', ev => { if (ev.target.value >= auj) { b.close(); ok(ev.target.value); } });
     b.addEventListener('close', () => b.remove()); document.body.appendChild(b); b.showModal();
   }
@@ -160,13 +160,13 @@
 .ob-b{padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px}
 .ob-b h3{margin:0 0 6px;font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#6f685e)}
 .ob-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ob-b input[type=text],.ob-b select,.ob-b textarea{font:15px Inter,sans-serif;color:inherit;background:#fff;border:1px solid var(--line,#e4ddd1);border-radius:12px;padding:10px 12px;width:100%}
+.ob-b input[type=text],.ob-b select,.ob-b textarea{font:15px Inter,sans-serif;color:inherit;background:var(--card,#fffdf9);border:1px solid var(--line,#e4ddd1);border-radius:12px;padding:10px 12px;width:100%}
 .ob-b textarea{min-height:110px;resize:vertical}
 .ob-bar{height:8px;border-radius:4px;background:var(--line,#e4ddd1);overflow:hidden}.ob-bar i{display:block;height:100%;background:var(--oc,#15803d)}
 .ob-st{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#e4ddd1)}
 .ob-st input{width:20px;height:20px;accent-color:var(--oc,#15803d)}.ob-st.ok span{text-decoration:line-through;color:var(--mute,#6f685e)}
 .ob-st small{color:var(--mute,#6f685e);white-space:nowrap}.ob-st button{border:0;background:none;color:var(--mute,#6f685e);cursor:pointer;font-size:16px}
-.ob-btn{border:1px solid var(--line,#e4ddd1);background:#fff;color:inherit;border-radius:12px;padding:9px 13px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:42px}
+.ob-btn{border:1px solid var(--line,#e4ddd1);background:var(--card,#fffdf9);color:inherit;border-radius:12px;padding:9px 13px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:42px}
 .ob-btn.p{background:var(--oc,#15803d);color:#fff;border-color:var(--oc,#15803d)}.ob-btn.r{color:#b91c1c}
 .ob-ok{font-size:13px;color:#15803d;min-height:18px}
 .ob-ag{display:flex;flex-direction:column;gap:12px}.ob-mt{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#6f685e);margin-bottom:6px}
