@@ -75,7 +75,7 @@ dialog::backdrop{background:#251a3d80}dialog form{display:flex;flex-direction:co
 <script>
 {
 const Z=CarteCerveau.ZONES,CATS=['moi','objectifs','projets','sante','etudes','idees','decisions'].map(k=>[k,Z[k].nom]);
-let notes={},convs={},zone=null,sel=null;
+let notes={},convs={},depot=[],zone=null,sel=null;
 const $=i=>document.getElementById(i);
 $('fCat').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
 const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -86,7 +86,7 @@ const carte=CarteCerveau($('carte'),{note:open,zone:z=>{zone=z;sel=null;render()
 function tout(){
   const m=plat($('q').value).split(/\s+/).filter(Boolean);
   return [...Object.entries(notes).map(([id,n])=>({id,titre:n.titre||'Sans titre',texte:n.texte||'',date:n.date||'',zone:Z[n.categorie]?n.categorie:'idees',tags:(n.tags||[]).join(' ')})),
-    ...Object.entries(convs).map(([id,c])=>({id:'conv:'+id,titre:c.titre||'Conversation',texte:c.resume||'',date:c.date||'',zone:'discussions',tags:''}))]
+    ...Object.entries(convs).map(([id,c])=>({id:'conv:'+id,titre:c.titre||'Conversation',texte:c.resume||'',date:c.date||'',zone:'discussions',tags:''})),...depot]
     .filter(n=>m.every(x=>plat(n.titre+' '+n.texte+' '+n.tags).includes(x)));
 }
 function render(){
@@ -127,21 +127,34 @@ $('dlg').addEventListener('close',async()=>{
   notes[id]=n;await Store.put('notes',id,n);render();open(id);
 });
 
+// Un seul cerveau : les notes du dépôt privé (écrites par Claude, par le PC et chaque semaine) s'ajoutent à celles des apps.
+// Chaque fichier est gardé sur l'appareil et relu seulement s'il a changé. Le dossier « confidentiel » n'est pas affiché ici.
+const ZD={conversations:'discussions',semaines:'moi',pc:'discussions'};
+async function lireDepot(){
+  const r=localStorage.getItem('vie:_ghrepo'),t=localStorage.getItem('vie:_ghtoken');if(!r||!t)return false;
+  const api=(c,a)=>fetch('https://api.github.com/repos/'+r+c,{cache:'no-store',headers:{Authorization:'Bearer '+t,Accept:a||'application/vnd.github+json'}}).then(x=>{if(!x.ok)throw new Error(x.status===401?'Jeton GitHub expiré : remets-en un plus bas.':'GitHub ne répond pas ('+x.status+').');return x});
+  const arbre=(await(await api('/git/trees/main?recursive=1')).json()).tree.filter(f=>f.type==='blob'&&/^(claude|semaines|pc)\/.+\.md$/.test(f.path)&&!/confidentiel/.test(f.path)),C=window.caches?await caches.open('cerveau-notes'):null,out=[],file=[...arbre];
+  await Promise.all([...Array(6)].map(async()=>{for(let f;f=file.shift();){
+    const u=new URL('../cerveau/depot/'+f.sha,location.href).href;let x=C&&await C.match(u);if(!x){x=await api('/git/blobs/'+f.sha,'application/vnd.github.raw+json');if(C)await C.put(u,x.clone())}
+    const b=(await x.text()).replace(/\r/g,''),corps=b.replace(/^---\n[\s\S]*?\n---\n/,''),p=f.path.split('/'),z=p[0]==='claude'?p[1]:p[0];
+    out.push({id:'depot:'+f.path,titre:(corps.match(/^# (.+)$/m)||[,p.pop().slice(0,-3)])[1],texte:corps.replace(/^# .+\n+/,''),date:(b.slice(0,600).match(/^date ?: ?(\d{4}-\d\d-\d\d)/im)||[,''])[1],zone:ZD[z]||(Z[z]?z:'idees'),tags:z})}}));
+  if(C){const g=new Set(arbre.map(f=>f.sha));for(const q of await C.keys())if(!g.has(q.url.split('/').pop()))await C.delete(q)}
+  depot=out;return true}
 async function load(){
   if(window.CerveauAuto&&!Store.live)CerveauAuto.alimente();
   notes=await Store.list('notes');convs=await Store.list('conversations');
   const d=localStorage.getItem('vie:_ghdate');
-  $('st').textContent=`${Object.keys(notes).length+Object.keys(convs).length} notes. `+(d?`Envoyé vers GitHub le ${new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`:'Pas encore relié à GitHub.');
+  $('st').textContent=`${Object.keys(notes).length+Object.keys(convs).length+depot.length} notes, tout au même endroit. `+(depot.length?'':d?`Envoyé vers GitHub le ${new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`:'Pas encore relié à GitHub.');
   render();
 }
 $('maj').onclick=async()=>{
   $('maj').disabled=true;$('st').textContent='Mise à jour…';await load();
-  try{const n=await Pont.envoyer();await load();$('st').textContent=n+' notes envoyées vers GitHub.'}
+  try{await Pont.envoyer();await lireDepot();await load();$('st').textContent='À jour. '+$('st').textContent}
   catch(x){$('st').textContent=localStorage.getItem('vie:_ghtoken')?x.message:'Tes apps sont à jour ici. Pour envoyer vers GitHub, colle ton jeton plus bas, une seule fois.';if(!localStorage.getItem('vie:_ghtoken')){const d=document.querySelector('#exporte details');if(d){d.open=true;d.scrollIntoView({block:'center'})}}}
   $('maj').disabled=false;
 };
 addEventListener('envoye',load);
-load();Store.onLive(load);
+load().then(async()=>{try{if(await lireDepot())await load()}catch(e){$('st').textContent=e.message}});Store.onLive(load);
 }
 </script>
 </body>

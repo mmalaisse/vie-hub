@@ -33,7 +33,16 @@
 
   // ---------- repérer et dater les changements ----------
   const vu = {}; let aEnvoyer = false, blocusVu0, reglVu;
+  // Maths éco garde ses données sous sa propre clé : on en recopie l'activité par jour, pour l'analyse et la sauvegarde
+  let mathsVu;
+  function maths() {
+    const raw = localStorage.getItem('maths-eco'); if (!raw || raw === mathsVu) return; mathsVu = raw;
+    const j = (lire('maths-eco', {}) || {}).jours; if (!obj(j)) return;
+    const v = { ...lire('vie:maths:jours', {}) }; for (const [d, n] of Object.entries(j)) v[d] = { n: Math.max(+n || 0, (v[d] && v[d].n) || 0) };
+    const t = JSON.stringify(v); if (t !== localStorage.getItem('vie:maths:jours')) ecrire('vie:maths:jours', t);
+  }
   function verifier() {
+    maths();
     const bl = localStorage.getItem(BLOCUS); if (bl !== blocusVu0) { if (blocusVu0 !== undefined) local(); blocusVu0 = bl; }
     const rg = localStorage.getItem('vie:reglages'); if (rg !== reglVu) { if (reglVu !== undefined) local(); reglVu = rg; } // la clé Gemini va aussi dans le coffre de l'appareil
     const D = lire(DATES, {}), premier = !Object.keys(D).length, now = Date.now(); let n = 0;

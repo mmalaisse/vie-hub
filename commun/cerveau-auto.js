@@ -57,13 +57,6 @@
     // routine de 30 min et calcul
     const cs = Object.values(P('calcul', 'sessions')).filter(Boolean);
     if (cs.length) ajoute('calcul', { titre: '🧮 Calcul & mémoire', categorie: 'etudes', date: auj, tags: ['routine', 'mémoire'], texte: `${cs.length} jour(s) d'entraînement, ${Math.round(cs.reduce((a, x) => a + (x.sec || 0), 0) / 60)} min au total.` });
-    // le fil complet : tout ce qui a été fait, jour par jour, un par mois
-    if (window.Activite) {
-      const fil = {};
-      for (const x of Activite.items()) ((fil[moisDe(x.date)] = fil[moisDe(x.date)] || {})[x.date] = fil[moisDe(x.date)][x.date] || []).push((Activite.APPS[x.app] || ['•', x.app]).join(' ') + ' : ' + x.t);
-      for (const [m, j] of Object.entries(fil)) ajoute('fil-' + m, { titre: '🗓️ Tout ce que j\'ai fait · ' + nomMois(m), categorie: 'moi', date: Object.keys(j).sort().pop(), tags: ['fil', 'historique'],
-        texte: Object.keys(j).sort().reverse().map(d => d.slice(8) + '/' + d.slice(5, 7) + '\n' + j[d].map(t => '• ' + t).join('\n')).join('\n\n') });
-    }
     return out;
   }
 
@@ -72,6 +65,9 @@
     try {
       const k = 'vie:cerveau:notes', cur = JSON.parse(localStorage.getItem(k) || '{}'), tomb = JSON.parse(localStorage.getItem('vie:_suppr') || '{}');
       let n = 0;
+      // l'ancien « Tout ce que j'ai fait » listait chaque action : remplacé par l'analyse de la semaine (dossier semaines/ du second cerveau)
+      const vieux = Object.keys(cur).filter(i => i.startsWith('auto-fil-') && cur[i].auto);
+      if (vieux.length) { for (const i of vieux) { delete cur[i]; tomb['vie:cerveau:notes/' + i] = Date.now(); } localStorage.setItem('vie:_suppr', JSON.stringify(tomb)); localStorage.setItem(k, JSON.stringify(cur)); }
       for (const [id, note] of Object.entries(notes())) {
         if (tomb['vie:cerveau:notes/' + id]) continue;
         const old = cur[id];

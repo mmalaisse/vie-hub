@@ -352,6 +352,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTi
 
 // ---------- apps ----------
 const APPS=[
+ ['brasdroit','#14532d','🤝','Bras droit','Ce qui marche, ce qui ne marche pas, un conseil par jour'],
  ['annee','#4338ca','🗓️','Mon année 2027','Aujourd\'hui, caps, objectifs, calendrier'],
  ['dossiers','#0e7490','🗂️','Mes dossiers','Démarches, BNP, jobs, LinkedIn, à faire'],
  ['sport','#c2410c','🥊','Athlete OS','Forme du jour, séances, plan · bêta'],
@@ -641,7 +642,7 @@ renderLock();
 
 // ---------- menu sur le côté ----------
 const SITES=[['Studio 2027','🎬','#7c3aed','studio-2027/','Idées, tournages, montage'],['Muscu','💪','#b91c1c','muscu-2027/','Séances guidées par caméra'],['Maths éco','📐','#0f766e','maths-eco-revision/','Révisions de maths'],['Immo','🏠','#57534e','immo-alertes/','Alertes immo Bruxelles']].map(x=>{x[3]='https://mmalaisse.github.io/'+x[3];return x});
-const GROUPES=[['Aujourd\'hui',['annee','dossiers','bilan','journal']],['Corps & santé',['sport','repas']],['Argent & vie',['budget','voyages','style']],['Apprendre',['blocus','calcul','italien','parolefr','paroleen','biblio','entretiens','cerveau']]];
+const GROUPES=[['Aujourd\'hui',['brasdroit','annee','dossiers','bilan','journal']],['Corps & santé',['sport','repas']],['Argent & vie',['budget','voyages','style']],['Apprendre',['blocus','calcul','italien','parolefr','paroleen','biblio','entretiens','cerveau']]];
 function renderSide(badges){const A=Object.fromEntries(APPS.map(a=>[a[0],a]));const lien=k=>{if(k==='blocus')return `<a href="${Moteur.BLOCUS}" target="_blank" rel="noopener"><i style="--c:#1e3a5f">🎓</i>Blocus Hub${badges&&badges.blocus?`<small>•</small>`:''}</a>`;const [, c,i,n]=A[k];return `<a href="${L(k)}"${Store.inClaude?' target="_blank" rel="noopener"':''}><i style="--c:${c}">${i}</i>${esc(n)}${badges&&badges[k]?`<small>${/^\d/.test(badges[k])?esc(String(badges[k]).split(' ')[0]):'•'}</small>`:''}</a>`};
   $('sideL').innerHTML=`<a href="#top" class="on"><i style="--c:#d9603f">🏠</i>Accueil</a>`+GROUPES.map(([g,l])=>`<div class="grp">${g}</div>`+l.filter(k=>A[k]||k==='blocus').map(lien).join('')).join('')+`<div class="grp">Mes sites</div>`+SITES.map(([n,i,c,u])=>`<a href="${u}"><i style="--c:${c}">${i}</i>${n}</a>`).join('')}
 const fermeMenu=()=>{$('side').classList.remove('open');$('scrim').classList.remove('on');$('menuB').setAttribute('aria-expanded','false')};
@@ -654,7 +655,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fermeMenu()});
 const OBJ_DEF=[['🏊','Finir un Ironman','#1d4ed8,#0ea5e9'],['♟️','Progresser aux échecs','#334155,#64748b'],['🚴','Mon vélo, plus de sorties','#15803d,#84cc16'],['🎧','Mixer mon premier set','#7c3aed,#ec4899'],['📚','Lire plus','#9a3412,#f59e0b'],['🥗','Bien manger, cuisiner','#b45309,#fbbf24'],['⛵','Permis bateau','#0369a1,#67e8f9'],['🌸','Les parfums','#be185d,#f9a8d4']];
 const TMOB=[[4,4],[2,2],[2,2],[3,3],[3,3],[2,2],[2,2],[2,2],[2,2]];const TAILLES=[[4,4],[3,2],[2,2],[3,4],[3,2],[2,2],[2,2],[3,2],[2,2],[2,2],[2,2],[3,2],[3,2],[2,2]];
 function renderCollage(){const mob=matchMedia('(max-width:720px)').matches;const L0=Objectifs.liste().filter(([,g])=>!g.fait);
-  const T=L0.slice(0,mob?9:14).map(([id,g],i)=>{const ph=Objectifs.photoDe(g),oc=Objectifs.couleur(id),p=Math.round(Objectifs.avance(g)*100);
+  const T=L0.map(([id,g],i)=>{const ph=Objectifs.photoDe(g),oc=Objectifs.couleur(id),p=Math.round(Objectifs.avance(g)*100);
     return ['button',`class="t" data-obj="${esc(id)}" aria-label="${esc(g.titre)} : voir les étapes"`,ph?`background-image:linear-gradient(180deg,#0000 40%,#000b),url('${ph.replace(/'/g,'%27')}')`:`background:linear-gradient(135deg,${oc},#111)`,`<span>${esc(g.emoji||'🎯')}</span><b>${esc(g.court||g.titre)}</b>${p?`<i class="pg" style="width:${p}%"></i>`:''}`]});
   if(!T.length)OBJ_DEF.slice(0,6).forEach(([e,t,g])=>T.push(['button',`class="t" data-newobj="${esc(t)}"`,`background:linear-gradient(135deg,${g})`,`<span>${e}</span><b>${esc(t)}</b>`]));
   T.push(['button','class="add" data-newobj=""','','＋ Nouvel objectif']);

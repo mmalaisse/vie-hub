@@ -60,3 +60,9 @@ Artifacts are flat: copy the app's `index.html` and the `commun/` files it loads
 5. The second brain (`cerveau/` page aside) is developed in its own private repository, `mmalaisse/second-cerveau`.
 
 The apps on GitHub Pages update without Claude. The Claude artifact versions are an old backup: do not republish them unless asked.
+
+## Accueil, bras droit et cerveau unique (janvier 2027)
+- Accueil : une seule page longue, toutes les apps et tout le vision board visibles. Les onglets font défiler, ils ne cachent rien. Thème clair seulement.
+- Ne jamais mettre `data-v` sur `body` : `closest('[data-v]')` l'attrapait et enregistrait « jour » comme date, ce qui arrêtait toute la page. Toujours cibler `button[data-v]`.
+- `bras-droit/analyse.js` : moteur pur (navigateur et Node), utilisé aussi par les GitHub Actions du dépôt privé (notifs et analyse du lundi). Il juge et conseille, il ne liste pas les actions. Garder `module.exports` et l'URL du fichier.
+- Un seul second cerveau : le dépôt privé. La page `cerveau/` lit ses dossiers `claude/`, `semaines/` et `pc/` avec le jeton de l'appareil, sauf `confidentiel`.
