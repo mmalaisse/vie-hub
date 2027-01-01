@@ -27,7 +27,9 @@
     const vus = jget('vie:_recu', {}); let n = 0;
     for (const f of (await r.json()).filter(x => /\.json$/.test(x.name) && !vus[x.name]).sort((a, b) => a.name.localeCompare(b.name))) {
       const c = await lire('vers-ma-vie/' + encodeURIComponent(f.name), 'application/vnd.github.raw+json'); if (!c.ok) continue;
-      appliquer(await c.json()); vus[f.name] = Date.now(); localStorage.setItem('vie:_recu', JSON.stringify(vus)); n++;
+      // avant : une saisie dictée à Jarvis ne revient pas des mois plus tard sur un nouvel appareil
+      const envoi = await c.json(), perime = envoi.avant && envoi.avant < new Date().toLocaleDateString('sv-SE');
+      if (!perime) appliquer(envoi); vus[f.name] = Date.now(); localStorage.setItem('vie:_recu', JSON.stringify(vus)); n++;
     }
     if (n) examens();
     return n;
