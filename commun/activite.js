@@ -6,7 +6,7 @@
   const jour = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const estDate = s => /^\d{4}-\d{2}-\d{2}/.test(s || '');
   const txt = (...l) => l.filter(x => x !== undefined && x !== null && x !== '' && x !== false).map(x => String(x).replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
-  const APPS = { hub: ['🏠', 'Accueil'], annee2027: ['🎯', 'Mon année'], bilan: ['🌙', 'Bilan'], journal: ['📓', 'Journal'], repas: ['🥗', 'Repas'], sport: ['🥊', 'Sport'], budget: ['💶', 'Budget'], italien: ['🇮🇹', 'Italiano'], parolefr: ['🎙️', 'Parole'], paroleen: ['🇬🇧', 'Speak English'], calcul: ['🧮', 'Calcul'], focus: ['⏱️', 'Focus'], bibliotheque: ['📚', 'Bibliothèque'], entretiens: ['💼', 'Histoires'], dossiers: ['🗂️', 'Dossiers'], style: ['🧥', 'Style'], voyages: ['✈️', 'Voyages'], cerveau: ['🧠', 'Cerveau'] };
+  const APPS = { hub: ['🏠', 'Accueil'], annee2027: ['🎯', 'Mon année'], bilan: ['🌙', 'Bilan'], journal: ['📓', 'Journal'], decisions: ['⚖️', 'Décisions'], repas: ['🥗', 'Repas'], sport: ['🥊', 'Sport'], budget: ['💶', 'Budget'], italien: ['🇮🇹', 'Italiano'], parolefr: ['🎙️', 'Parole'], paroleen: ['🇬🇧', 'Speak English'], calcul: ['🧮', 'Calcul'], focus: ['⏱️', 'Focus'], bibliotheque: ['📚', 'Bibliothèque'], entretiens: ['💼', 'Histoires'], dossiers: ['🗂️', 'Dossiers'], style: ['🧥', 'Style'], voyages: ['✈️', 'Voyages'], cerveau: ['🧠', 'Cerveau'] };
 
   // Pour chaque collection : [date du contenu (ou rien), phrase qui décrit ce qui a été fait (ou rien)]
   const plus = (o) => o && typeof o === 'object' ? o : {};
@@ -36,6 +36,7 @@
     'bibliotheque:elements': v => [v.date, txt(v.statut === 'fini' ? 'Fini : ' + v.titre : v.titre, v.notes)],
     'entretiens:histoires': v => ['', v.titre && txt('Histoire : ' + v.titre, v.s, v.t, v.a, v.r)],
     'entretiens:preparations': v => ['', txt('Préparation d\'entretien', v.titre || v.entreprise || v.poste)],
+    'decisions:decisions': v => [v.relue || v.date, v.statut === 'prise' && txt(v.verdict ? 'Décision relue : ' + v.titre : 'Décision : ' + v.titre, v.attendu, v.bilan)],
     'dossiers:dossiers': v => ['', v.titre && txt('Dossier ' + v.titre, v.resume, (v.taches || []).filter(x => x.fait).length + '/' + (v.taches || []).length + ' tâches faites', v.notes)],
     'style:envies': v => ['', v.nom && txt(v.fait ? 'Acheté : ' + v.nom : 'Envie : ' + v.nom, v.prix && v.prix + ' €')],
     'style:garde': v => ['', txt('Garde-robe', v.legende || v.nom)],

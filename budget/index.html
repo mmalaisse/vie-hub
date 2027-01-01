@@ -57,6 +57,7 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
 .empty{color:var(--mute);padding:10px 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.imp{border-bottom:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:center}.imp input{width:20px;height:20px}.imp select{grid-column:2/4;padding:6px 8px}.imp small{color:var(--mute);overflow-wrap:anywhere}.imp em{color:var(--warn);font-style:normal}#impList{max-height:60vh;overflow-y:auto}
 [hidden]{display:none!important}</style>
 </head>
 <body>
@@ -105,6 +106,24 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
   </div>
 
   <div class="grid2">
+    <section class="card" aria-labelledby="h-csv">
+      <h2 id="h-csv">Importer ma banque</h2>
+      <label class="btn scan ghost"><input type="file" id="csvIn" accept=".csv,.txt,text/csv" hidden>📄 Choisir un export CSV</label>
+      <p class="sub" id="csvSt" style="margin:6px 0 12px">Lu et classé sur ton appareil, sans IA. Rien n'est ajouté avant ta validation.</p>
+      <div id="csvBox" hidden>
+        <div class="row" id="csvCols"></div>
+        <div id="impSum" class="advice"></div>
+        <div id="impList"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="impOk">Ajouter</button><button class="btn ghost" id="impNo">Annuler</button></div>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="h-abo">
+      <h2 id="h-abo">Abonnements repérés</h2>
+      <div id="abos"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
     <section class="card" aria-labelledby="h-set">
       <h2 id="h-set">Revenus et frais fixes</h2>
       <div class="row">
@@ -135,6 +154,7 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
 <script src="../commun/store.js"></script>
 <script src="../commun/cerveau-auto.js"></script>
 <script src="../commun/activite.js"></script>
+<script src="import.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CATS=[['courses','🛒 Courses'],['resto','🍕 Resto & bar'],['transport','🚇 Transport'],['sortie','🎉 Sorties'],['voyage','✈️ Voyages'],['sport','🥊 Sport'],['etudes','📚 Études'],['shopping','🛍️ Shopping'],['autre','• Autre']];
@@ -178,6 +198,8 @@ function render(){
   $('fixes').innerHTML=Object.entries(F).map(([id,f])=>`<div class="fix"><span>${esc(f.nom)}</span><span class="num">${eur0(num(f.montant))}</span><button class="x" data-fx="${id}" aria-label="Supprimer ${esc(f.nom)}">×</button></div>`).join('')||'<p class="empty">Aucun frais fixe.</p>';
   $('varie').checked=!!S.variables;$('rentrees').hidden=!S.variables;$('income').closest('label').hidden=!!S.variables;
   $('rlist').innerHTML=rec.map(([id,r])=>`<div class="fix"><span>${esc(r.nom||'Reçu')} <small class="sub">${r.date.slice(8)}/${r.date.slice(5,7)}</small></span><span class="num">${eur0(num(r.montant))}</span><button class="x" data-rx="${id}" aria-label="Supprimer">×</button></div>`).join('')||'<p class="empty">Rien reçu pour l\'instant.</p>';
+  const ab=ImportCSV.abonnements(D),act=ab.filter(a=>!a.fin);
+  $('abos').innerHTML=ab.length?`<p class="sub" style="margin:0 0 8px">Environ <b>${eur0(act.reduce((s,a)=>s+a.an,0))}</b> par an pour ceux en cours.</p>`+ab.map(a=>`<div class="fix" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(a.nom)}<br><small class="sub">${a.fin?'plus vu depuis le '+a.dernier.split('-').reverse().join('/'):a.sur?'régulier':'à confirmer, vu 2 fois'}</small></span><span class="num">${eur(a.prix)} / ${a.rythme}</span></div>`).join(''):'<p class="empty">Rien pour l\'instant. Il faut au moins deux mois de dépenses.</p>';
   // cagnotte
   const g=num(S.objectifMontant),saved=num(S.cagnotte);
   $('goaltxt').textContent=g?`${eur0(saved)} / ${eur0(g)}`:eur0(saved);
@@ -198,6 +220,33 @@ $('scanIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';le
     if(!l||!l.length){$('scanSt').textContent=iaErreur||'Je n\'ai pas réussi à lire ce ticket.';if(ph.id)Photos.del(ph.id);continue}
     for(const x of l){const m=num(x.montant);if(!m)continue;const id=Store.id();const dt=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=today()?x.date:today();D[id]={montant:Math.abs(m),categorie:CL[x.categorie]?x.categorie:'autre',note:String(x.note||'').slice(0,60),date:dt,t:Date.now(),photo:ph.id||undefined};await Store.put('depenses',id,D[id]);n++;tot+=Math.abs(m)}}
   render();if(n){$('scanSt').textContent=`${n} dépense(s) ajoutée(s) : ${eur(tot)} ✓ (vérifie la liste ci-dessous)`;toast('Ajouté : '+eur(tot))}};
+// ---- export CSV de la banque (lecture dans import.js) ----
+let csv=null,col={},imp=[],ign=0,RG={};
+const COLS=[['date','Date'],['desc','Description'],['montant','Montant (ou débit)'],['credit','Crédit, si colonne à part']];
+$('csvIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{csv=ImportCSV.lire(ImportCSV.decoder(await f.arrayBuffer()))}catch{csv=null}
+  if(!csv||csv.titres.length<3||!csv.lignes.length){$('csvBox').hidden=true;$('csvSt').textContent='Je ne reconnais pas de tableau dans ce fichier. Exporte-le en CSV depuis ta banque.';return}
+  col=ImportCSV.deviner(csv.titres);$('csvBox').hidden=false;$('csvSt').textContent=f.name+' : vérifie les colonnes, puis la liste.';
+  $('csvCols').innerHTML=COLS.map(([k,l])=>`<label>${l}<select data-c="${k}"><option value="-1">—</option>${csv.titres.map((t,i)=>`<option value="${i}"${col[k]===i?' selected':''}>${esc(t||'Colonne '+(i+1))}</option>`).join('')}</select></label>`).join('');analyseCsv()};
+$('csvCols').onchange=e=>{col[e.target.dataset.c]=+e.target.value;analyseCsv()};
+function analyseCsv(){if(col.date<0||col.montant<0){imp=[];$('impSum').textContent='Choisis au moins la date et le montant.';$('impList').innerHTML='';$('impOk').disabled=true;return}
+  const r=ImportCSV.analyser(csv,col,{depenses:D,fixes:F,regles:RG});imp=r.lignes;ign=r.ignores;listeCsv()}
+function listeCsv(){
+  const mo={};imp.forEach(x=>{const m=mo[x.date.slice(0,7)]=mo[x.date.slice(0,7)]||[0,0];m[x.entree?0:1]+=x.montant});
+  const deja=imp.filter(x=>x.deja).length,ent=imp.filter(x=>x.entree&&!x.deja).length;
+  $('impSum').textContent=Object.entries(mo).sort().reverse().map(([m,[a,b]])=>`${m.split('-').reverse().join('/')} : entrées ${eur(a)}, sorties ${eur(b)}, solde ${eur(a-b)}`).join('\n')+(deja?`\n${deja} ligne(s) déjà importée(s), laissées de côté.`:'')+(ign?`\n${ign} ligne(s) ignorée(s) : vides, sans date, refusées ou en attente.`:'')+(ent?`\n${ent} entrée(s) d'argent : comptées ici, pas ajoutées à tes revenus.`:'');
+  const l=imp.map((x,i)=>[x,i]).filter(([x])=>!x.deja&&!x.entree).sort((a,b)=>!!b[0].pourquoi-!!a[0].pourquoi);
+  $('impList').innerHTML=l.map(([x,i])=>`<div class="imp"><input type="checkbox" data-i="${i}"${x.choisi?' checked':''} aria-label="Ajouter ${esc(x.desc.slice(0,40))}"><span>${esc(x.desc.slice(0,70)||'Sans description')}<br><small>${x.date.split('-').reverse().join('/')}</small>${x.pourquoi?` <small><em>À vérifier : ${esc(x.pourquoi)}</em></small>`:''}</span><b class="num">${eur(x.montant)}</b><select data-i="${i}" aria-label="Catégorie">${CATS.map(([k,n])=>`<option value="${k}"${k===x.categorie?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')||'<p class="empty">Aucune nouvelle dépense dans ce fichier.</p>';compteCsv()}
+function compteCsv(){const l=imp.filter(x=>x.choisi);$('impOk').disabled=!l.length;$('impOk').textContent=l.length?`Ajouter ${l.length} dépense(s) · ${eur(l.reduce((a,x)=>a+x.montant,0))}`:'Rien de coché'}
+$('impList').onchange=async e=>{const x=imp[e.target.dataset.i];if(!x)return;
+  if(e.target.type==='checkbox'){x.choisi=e.target.checked;compteCsv();return}
+  // la correction vaut pour tout le marchand, et elle est retenue pour les prochains imports
+  const m=ImportCSV.marchand(x.desc),v=e.target.value,h=$('impList').scrollTop;imp.forEach(y=>{if(y===x||(m&&!y.entree&&ImportCSV.marchand(y.desc)===m)){y.categorie=v;if(y.pourquoi==='catégorie à choisir')y.pourquoi=''}});
+  listeCsv();$('impList').scrollTop=h;if(m){RG[m]=v;await Store.put('reglages','regles',RG)}};
+$('impNo').onclick=()=>{csv=null;imp=[];$('csvBox').hidden=true;$('csvSt').textContent='Import annulé, rien n\'a été ajouté.'};
+$('impOk').onclick=async()=>{const l=imp.filter(x=>x.choisi);$('impOk').disabled=true;$('csvSt').textContent='Ajout en cours…';
+  for(const x of l){D[x.id]={montant:x.montant,categorie:x.categorie,note:x.desc.slice(0,60),date:x.date,t:Date.now()};await Store.put('depenses',x.id,D[x.id])}
+  csv=null;imp=[];$('csvBox').hidden=true;$('csvSt').textContent=`${l.length} dépense(s) ajoutée(s) ✓`;if(l[0]){cur=new Date(l[0].date+'T12:00');cur.setDate(1)}render();toast('Import terminé')};
 async function saveS(){await Store.put('reglages','budget',S)}
 $('add').onclick=async()=>{const m=num($('amt').value);if(!m){$('amt').focus();return}
   const id=Store.id();D[id]={montant:m,categorie:cat,note:$('note').value.trim(),date:$('date').value||today(),t:Date.now()};
@@ -223,9 +272,9 @@ $('ask').onclick=async()=>{const b=$('ask');b.disabled=true;b.textContent='L’I
 
 (async()=>{
   [D,F]=await Promise.all([Store.list('depenses'),Store.list('fixes')]);
-  const r=await Store.list('reglages');S=r.budget||{};
+  const r=await Store.list('reglages');S=r.budget||{};RG=r.regles||{};
   render();
-  Store.onLive(async()=>{[D,F]=await Promise.all([Store.list('depenses'),Store.list('fixes')]);const r=await Store.list('reglages');S=r.budget||S;render()});
+  Store.onLive(async()=>{[D,F]=await Promise.all([Store.list('depenses'),Store.list('fixes')]);const r=await Store.list('reglages');S=r.budget||S;RG=r.regles||RG;render()});
 })();
 </script>
 </body>

@@ -45,6 +45,8 @@
     for (const [id, x] of Object.entries(P('bibliotheque', 'elements'))) if (x && x.titre && (x.notes || x.statut === 'fini')) ajoute('bib-' + id, { titre: '📚 ' + x.titre, categorie: 'idees', date: x.date || auj, tags: ['lecture', x.type || ''].filter(Boolean), texte: [x.auteur ? 'De ' + x.auteur + '.' : '', x.statut === 'fini' ? 'Fini.' : '', x.notes || ''].filter(Boolean).join(' ') });
     // histoires d'entretien (méthode STAR)
     for (const [id, h] of Object.entries(P('entretiens', 'histoires'))) if (h && h.titre) ajoute('his-' + id, { titre: '💼 ' + h.titre, categorie: 'projets', date: h.date || auj, tags: ['entretien', ...(h.competences || [])], texte: [h.s && 'Situation : ' + h.s, h.t && 'Tâche : ' + h.t, h.a && 'Action : ' + h.a, h.r && 'Résultat : ' + h.r].filter(Boolean).join('\n') });
+    // décisions, avec ce qui s'est vraiment passé
+    for (const [id, d] of Object.entries(P('decisions', 'decisions'))) if (d && d.titre && d.statut === 'prise') ajoute('dec-' + id, { titre: '⚖️ ' + d.titre, categorie: 'moi', date: d.date || auj, tags: ['décision', ...String(d.tags || '').split(',').map(x => x.trim()).filter(Boolean)], texte: [d.options && 'Options : ' + d.options, d.attendu && 'Attendu : ' + d.attendu, d.confiance && 'Confiance : ' + d.confiance + ' %', d.bilan && 'Bilan : ' + d.bilan].filter(Boolean).join('\n') });
     // sport : un résumé par mois
     const sm = {};
     for (const s of Object.values(P('sport', 'seances'))) { if (!s || !s.date) continue; const m = moisDe(s.date); const o = sm[m] = sm[m] || { n: 0, km: 0, min: 0, types: {} }; o.n++; o.km += +s.distance || 0; o.min += +s.duree || 0; o.types[s.type || 'séance'] = (o.types[s.type || 'séance'] || 0) + 1; }

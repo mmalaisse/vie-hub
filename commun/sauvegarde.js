@@ -267,7 +267,7 @@
   let doss = null, dossEtat = { possible: dossierPossible, nom: '', ok: false, t: 0, erreur: '' }, dossEnCours = null, td = null;
   const lisible = () => { // les textes en clair, pour les relire sans l'app
     const p = photo(), l = ['# Mes textes, copiés le ' + new Date().toLocaleString('fr-BE'), ''];
-    for (const k of Object.keys(p.docs)) if (/^vie:(journal|bilan|dossiers|voyages|bibliotheque|entretiens|style|cerveau|marque|annee2027:(livret|objectifs)|hub:notes)/.test(k)) for (const [id, d] of Object.entries(p.docs[k]).sort((a, b) => b[0].localeCompare(a[0]))) { if (d && d.auto) continue; const t = textes(d).trim(); if (t.length >= 12) l.push('## ' + k.slice(4).replace(':', ' · ') + ' · ' + id, '', t, ''); }
+    for (const k of Object.keys(p.docs)) if (/^vie:(journal|decisions|bilan|dossiers|voyages|bibliotheque|entretiens|style|cerveau|marque|annee2027:(livret|objectifs)|hub:notes)/.test(k)) for (const [id, d] of Object.entries(p.docs[k]).sort((a, b) => b[0].localeCompare(a[0]))) { if (d && d.auto) continue; const t = textes(d).trim(); if (t.length >= 12) l.push('## ' + k.slice(4).replace(':', ' · ') + ' · ' + id, '', t, ''); }
     for (const n of (p.blocus && p.blocus.notes) || []) { const t = textes({ a: n.title, b: n.content ?? n.body ?? n.text }).replace(/<[^>]+>/g, ' ').trim(); if (t.length >= 12) l.push('## Blocus Hub · ' + (n.title || 'Note'), '', t, ''); }
     return l.join('\r\n');
   };
