@@ -43,6 +43,7 @@ The apps run as a PWA on GitHub Pages (`https://mmalaisse.github.io/vie-hub/hub/
 - `commun/activite.js`: loaded by every app after `store.js`. Logs each change with its date, draws the month/year calendar at the bottom of each app, keeps one local copy of the data per day (14 kept). A new collection needs a line in its `SRC` table to show up in calendars and in the second brain.
 - `budget/import.js`: bank CSV import, pure functions, no AI. Imported expenses have stable `csv-…` ids so the same file twice adds nothing; learned merchant categories live in `budget:reglages/regles`. Subscriptions are recomputed from the expenses, never stored.
 - `decisions/`: decision journal (one document per decision, draft included, `relire` is the review date). The hub badge counts those to review.
+- `guide/`: user guide of the latest features (static, no data); update it when one of them changes.
 - `entretiens/`: the 5-question interview simulation is saved as a `preparations` document with a `sim` field.
 - `commun/carte-cerveau.js` + `.css`: the drawn brain (one zone per theme, one dot per note) used by `cerveau/`; the same files are copied in `second-cerveau/app/public/`, keep both identical.
 - `commun/pont.js` (hub and second brain): quick capture into the right app (Jarvis pre-fills it with `hub/#noter=text`; the user still clicks « Noter »), search across all data, external app links (`hub:liens`), share target, `.ics` export, Markdown export and upload of the second brain to a **private** GitHub repository (token kept in `vie:_ghtoken`, never synced).

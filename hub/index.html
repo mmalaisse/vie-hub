@@ -365,6 +365,7 @@ const APPS=[
  ['entretiens','#4d5b23','💼','Banque d\'histoires','Entretiens de stage, méthode STAR'],
  ['bilan','#5b21b6','🌙','Bilan','Bilan du soir et de la semaine'],
  ['decisions','#334e8c','⚖️','Décisions','Noter un choix, le relire plus tard'],
+ ['guide','#475569','❓','Mode d\'emploi','Comment utiliser les nouveautés'],
  ['journal','#9a3412','📓','Journal','Une page par jour, gratitude, idées'],
  ['cerveau','#a21caf','🧠','Second cerveau','Tout ce qui compte, relié'],
  ['calcul','#a16207','🧮','Calcul & mémoire','Calcul mental rapide, mémoire, 10 min par jour'],
@@ -643,7 +644,7 @@ renderLock();
 
 // ---------- menu sur le côté ----------
 const SITES=[['Studio 2027','🎬','#7c3aed','studio-2027/','Idées, tournages, montage'],['Muscu','💪','#b91c1c','muscu-2027/','Séances guidées par caméra'],['Maths éco','📐','#0f766e','maths-eco-revision/','Révisions de maths'],['Immo','🏠','#57534e','immo-alertes/','Alertes immo Bruxelles']].map(x=>{x[3]='https://mmalaisse.github.io/'+x[3];return x});
-const GROUPES=[['Aujourd\'hui',['brasdroit','annee','dossiers','bilan','journal','decisions']],['Corps & santé',['sport','repas']],['Argent & vie',['budget','voyages','style']],['Apprendre',['blocus','calcul','italien','parolefr','paroleen','biblio','entretiens','cerveau']]];
+const GROUPES=[['Aujourd\'hui',['brasdroit','annee','dossiers','bilan','journal','decisions']],['Corps & santé',['sport','repas']],['Argent & vie',['budget','voyages','style']],['Apprendre',['blocus','calcul','italien','parolefr','paroleen','biblio','entretiens','cerveau','guide']]];
 function renderSide(badges){const A=Object.fromEntries(APPS.map(a=>[a[0],a]));const lien=k=>{if(k==='blocus')return `<a href="${Moteur.BLOCUS}" target="_blank" rel="noopener"><i style="--c:#1e3a5f">🎓</i>Blocus Hub${badges&&badges.blocus?`<small>•</small>`:''}</a>`;const [, c,i,n]=A[k];return `<a href="${L(k)}"${Store.inClaude?' target="_blank" rel="noopener"':''}><i style="--c:${c}">${i}</i>${esc(n)}${badges&&badges[k]?`<small>${/^\d/.test(badges[k])?esc(String(badges[k]).split(' ')[0]):'•'}</small>`:''}</a>`};
   $('sideL').innerHTML=`<a href="#top" class="on"><i style="--c:#d9603f">🏠</i>Accueil</a>`+GROUPES.map(([g,l])=>`<div class="grp">${g}</div>`+l.filter(k=>A[k]||k==='blocus').map(lien).join('')).join('')+`<div class="grp">Mes sites</div>`+SITES.map(([n,i,c,u])=>`<a href="${u}"><i style="--c:${c}">${i}</i>${n}</a>`).join('')}
 const fermeMenu=()=>{$('side').classList.remove('open');$('scrim').classList.remove('on');$('menuB').setAttribute('aria-expanded','false')};
