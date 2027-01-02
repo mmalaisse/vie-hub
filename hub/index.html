@@ -534,17 +534,18 @@ $('modeF').onsubmit=e=>{e.preventDefault();Reglages.set({vacances:{on:true,ville
 // g = groupe ; smart = envoyé seulement si la chose n'est pas encore faite (dans l'app)
 const RAP_DEF=[
  {id:'matin',vac:true,g:'Matin',h:'07:30',t:'☀️ Ton récap du jour est prêt',j:'',u:'hub',on:true},
- {id:'oral',g:'Routine 30 min',h:'08:15',t:'🎙️ 10 min de clarté à l\'oral (Parole)',j:'',u:'parolefr',on:true},
+ {id:'oral',g:'Routine 30 min',h:'08:15',t:'🎙️ 10 min de clarté à l\'oral (Parole)',j:'',u:'parolefr',on:true,smart:'clarte'},
  {id:'obj',g:'Objectifs',h:'08:30',t:'🎯 Tes objectifs de la semaine',j:'L',u:'annee',on:true},
- {id:'italien',g:'Routine 30 min',h:'12:45',t:'🔁 10 min de traduction (Italiano)',j:'',u:'italien',on:true},
- {id:'calcul',g:'Routine 30 min',h:'18:15',t:'🧮 10 min de calcul rapide et mémoire',j:'',u:'calcul',on:true},
+ {id:'italien',g:'Routine 30 min',h:'12:45',t:'🔁 10 min de traduction (Italiano)',j:'',u:'italien',on:true,smart:'trad'},
+ {id:'calcul',g:'Routine 30 min',h:'17:45',t:'🧮 10 min de calcul rapide et mémoire',j:'',u:'calcul',on:true,smart:'calcul'},
  {id:'lecture',g:'Soir',h:'22:30',t:'📚 10 pages avant de dormir',j:'',u:'biblio',on:true},
- {id:'repasmidi',vac:true,g:'Repas',h:'13:30',t:'📷 Photo de ton déjeuner',j:'',u:'repas',on:true,smart:'repas'},
+ {id:'repasmatin',vac:true,g:'Repas',h:'08:00',t:'📷 Petit déjeuner : prends en photo ton plat',j:'',u:'repas',on:true,smart:'repas0'},
+ {id:'repasmidi',vac:true,g:'Repas',h:'13:00',t:'📷 Repas de midi : prends en photo ton plat',j:'',u:'repas',on:true,smart:'repas'},
  {id:'kick',g:'Sport',h:'16:15',t:'🥊 Kick boxing à 17 h : prépare ton sac',j:'Ma',u:'sport',on:true},
  {id:'prepa',g:'Sport',h:'17:00',t:'🏊 Ta séance du jour (prépa semi-Ironman)',j:'',u:'prepa',on:true,smart:'prepa'},
  {id:'studio',g:'Studio',h:'18:45',t:'🎬 Studio : filme cinq plans courts',j:'Me',u:'studio',on:true},
  {id:'studiod',g:'Studio',h:'11:00',t:'🎬 Studio : monte et publie une vidéo',j:'D',u:'studio#/atelier',on:true},
- {id:'repassoir',vac:true,g:'Repas',h:'20:30',t:'📷 Photo de ton dîner',j:'',u:'repas',on:true,smart:'repas2'},
+ {id:'repassoir',vac:true,g:'Repas',h:'20:30',t:'📷 Repas du soir : prends en photo ton plat',j:'',u:'repas',on:true,smart:'repas2'},
  {id:'ecran',g:'Soir',h:'21:15',t:'📱 Note ton temps d\'écran du jour',j:'',u:'focus',on:true,smart:'ecran'},
  {id:'bilan',g:'Soir',h:'21:30',t:'🌙 Bilan du soir (2 min)',j:'',u:'bilan',on:true,smart:'bilan'},
  {id:'journal',vac:true,g:'Soir',h:'22:00',t:'📓 Ta page de journal + la photo du jour',j:'',u:'journal',on:true,smart:'journal'},
@@ -581,7 +582,7 @@ async function notify(t,u){try{const reg=await navigator.serviceWorker?.getRegis
 $('notif').onclick=async()=>{if(Notifs.possible()){try{const ok=await Notifs.activer();toast(ok?'Notifs activées, un test arrive dans la minute':'Presque fini : relie ton téléphone en haut de la page')}catch(e){toast(e.message)}renderRaps();return}if(!('Notification' in window)){toast(/iPhone|iPad/.test(navigator.userAgent)?'Sur iPhone : ajoute d\'abord Ma vie à l\'écran d\'accueil, puis ouvre-la depuis l\'icône.':'Notifications non disponibles sur ce navigateur');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notifications activées':'Notifications refusées');renderRaps()};
 $('notifTest').onclick=()=>{if(window.Notification&&Notification.permission==='granted')notify('🔔 Test : ça marche !');else toast('Active d\'abord les notifications')};
 // « seulement si pas encore fait »
-function dejaFait(k){if(k==='prepa')return !Object.values(Store.peek('sport','prepasem')||{}).flatMap(s=>s.items||[]).some(x=>x.date===ds&&x.statut==='prevu');const J=Store.peek('repas','jours')[ds]?.repas||[];const h=r=>+(r.h||'0').slice(0,2);
+function dejaFait(k){if(k==='prepa')return !Object.values(Store.peek('sport','prepasem')||{}).flatMap(s=>s.items||[]).some(x=>x.date===ds&&x.statut==='prevu');if(k==='clarte'||k==='trad'||k==='calcul')return !!Routine.etat(ds).find(x=>x.k===k)?.fait;const J=Store.peek('repas','jours')[ds]?.repas||[];const h=r=>+(r.h||'0').slice(0,2);if(k==='repas0')return J.some(r=>h(r)>=5&&h(r)<11);
   if(k==='repas')return J.some(r=>h(r)>=11&&h(r)<16);if(k==='repas2')return J.some(r=>h(r)>=18);if(k==='ecran')return !!Store.peek('focus','ecran')[ds];
   if(k==='bilan')return !!(S&&S.bilanAuj);if(k==='journal'){const p=Store.peek('journal','pages')[ds];return !!(p&&(p.top||p.libre||p.humeur))}return false}
 function checkRappels(){if(Notifs.actif)return; // déjà envoyés de l'extérieur, app ouverte ou non
